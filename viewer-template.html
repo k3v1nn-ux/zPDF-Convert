@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#2b2f36;color:#eee;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;overflow:hidden}
+#stage{position:absolute;inset:0 0 64px 0;display:flex;align-items:center;justify-content:center;overflow:auto}
+#zoomwrap{transform-origin:center center;transition:transform .15s}
+#book{box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.page img{width:100%;height:100%;display:block;background:#fff}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:80px;border:0;background:rgba(0,0,0,.25);color:#fff;font-size:28px;cursor:pointer;border-radius:8px;z-index:5}
+.nav:hover{background:rgba(0,0,0,.5)}#prev{left:8px}#next{right:8px}
+#bar{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:2px;align-items:center;background:#fff;color:#333;border-radius:10px;padding:6px 10px;box-shadow:0 4px 16px rgba(0,0,0,.4);z-index:10}
+#bar button{border:0;background:none;width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:18px;color:#333}
+#bar button:hover{background:#eee}
+#pg{min-width:56px;text-align:center;font-size:14px}
+#loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#2b2f36;z-index:50}
+#loading .bar{width:260px;height:6px;background:#444;border-radius:3px;margin-top:14px;overflow:hidden}
+#loading .bar i{display:block;height:100%;width:0;background:#4caf7d}
+#side{position:absolute;top:0;bottom:64px;left:0;width:200px;background:#1f2227;overflow-y:auto;transform:translateX(-100%);transition:transform .2s;z-index:8;padding:8px}
+#side.open{transform:none}
+#side img{width:100%;margin-bottom:8px;cursor:pointer;border:2px solid transparent;background:#fff}
+#side img.cur{border-color:#4caf7d}
+#search{position:absolute;bottom:72px;left:50%;transform:translateX(-50%);background:#fff;color:#333;border-radius:10px;padding:8px;display:none;z-index:11;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+#search.open{display:block}
+#search input{width:220px;padding:6px;border:1px solid #ccc;border-radius:6px}
+#sres{font-size:12px;margin-top:6px;max-width:260px}
+#sres a{cursor:pointer;color:#1565c0;margin-right:6px}
+</style>
+</head>
+<body>
+<div id="loading"><div id="ltxt">Preparando…</div><div class="bar"><i id="lbar"></i></div></div>
+<div id="side"></div>
+<div id="stage"><div id="zoomwrap"><div id="book"></div></div></div>
+<button class="nav" id="prev" title="Anterior">‹</button>
+<button class="nav" id="next" title="Próxima">›</button>
+<div id="search"><input id="q" placeholder="Buscar no documento…"><div id="sres"></div></div>
+<div id="bar">
+ <button id="bThumb" title="Miniaturas">▦</button>
+ <span id="pg">1 / 1</span>
+ <button id="bIn" title="Ampliar">＋</button>
+ <button id="bOut" title="Reduzir">－</button>
+ <button id="bFs" title="Tela cheia">⛶</button>
+ <button id="bSearch" title="Buscar">🔍</button>
+ <button id="bDl" title="Baixar PDF">⬇</button>
+ <button id="bPrint" title="Imprimir">🖶</button>
+</div>
+
+<script type="text/plain" id="pdfdata">__PDFB64__</script>
+<script type="text/plain" id="pdfworker">__WORKER__</script>
+<script>__PDFJS__</script>
+<script>__FLIP__</script>
+<script>
+(async function(){
+const $=id=>document.getElementById(id);
+const title=document.title;
+function b64ToBytes(b){const s=atob(b.trim());const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+const bytes=b64ToBytes($('pdfdata').textContent);
+const pdfBlob=new Blob([bytes],{type:'application/pdf'});
+const pdfUrl=URL.createObjectURL(pdfBlob);
+pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([$('pdfworker').textContent],{type:'text/javascript'}));
+const pdf=await pdfjsLib.getDocument({data:bytes.slice()}).promise;
+const n=pdf.numPages;
+const first=await pdf.getPage(1);
+const vp1=first.getViewport({scale:1});
+const ratio=vp1.height/vp1.width;
+const targetW=Math.min(1400,Math.max(900,vp1.width*1.6));
+const imgs=[],thumbs=[];
+for(let i=1;i<=n;i++){
+  const p=await pdf.getPage(i);
+  const v0=p.getViewport({scale:1});
+  const sc=targetW/v0.width;
+  const v=p.getViewport({scale:sc});
+  const c=document.createElement('canvas');c.width=v.width;c.height=v.height;
+  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+  await p.render({canvasContext:ctx,viewport:v}).promise;
+  imgs.push(c.toDataURL('image/jpeg',0.88));
+  const t=document.createElement('canvas');t.width=120;t.height=Math.round(120*v0.height/v0.width);
+  t.getContext('2d').drawImage(c,0,0,t.width,t.height);thumbs.push(t.toDataURL('image/jpeg',0.7));
+  $('lbar').style.width=(i/n*100)+'%';$('ltxt').textContent='Preparando página '+i+' de '+n;
+  p.cleanup();
+}
+$('loading').remove();
+
+const book=$('book');
+function size(){
+  const sw=innerWidth,sh=innerHeight-64;
+  const portrait=sw<700;
+  let h=Math.min(sh-30,(portrait?sw-20:(sw-100)/2)*ratio);
+  return {w:Math.floor(h/ratio),h:Math.floor(h),portrait};
+}
+const s=size();
+const zw=$('zoomwrap');zw.style.width=(s.portrait?s.w:2*s.w)+'px';zw.style.height=s.h+'px';book.style.width='100%';book.style.height='100%';
+const flip=new St.PageFlip(book,{width:s.w,height:s.h,size:'stretch',minWidth:150,maxWidth:2400,minHeight:200,maxHeight:3200,showCover:true,usePortrait:true,maxShadowOpacity:.5,mobileScrollSupport:false,flippingTime:700});
+flip.loadFromImages(imgs);
+const upd=()=>{const i=flip.getCurrentPageIndex();
+  const o=flip.getOrientation()==='portrait'||i===0||i===n-1;
+  $('pg').textContent=(o?(i+1):(i+1)+'-'+Math.min(i+2,n))+' / '+n;
+  [...$('side').children].forEach((e,k)=>e.classList.toggle('cur',k===i||(!o&&k===i+1)));};
+flip.on('flip',upd);flip.on('init',upd);upd();
+$('prev').onclick=()=>flip.flipPrev();$('next').onclick=()=>flip.flipNext();
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
+  if(e.key==='ArrowRight')flip.flipNext();if(e.key==='ArrowLeft')flip.flipPrev();
+  if(e.key==='+')zoom(.2);if(e.key==='-')zoom(-.2);});
+let z=1;function zoom(d){z=Math.min(3,Math.max(.5,z+d));$('zoomwrap').style.transform='scale('+z+')';}
+$('bIn').onclick=()=>zoom(.2);$('bOut').onclick=()=>zoom(-.2);
+$('bFs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()};
+thumbs.forEach((t,i)=>{const im=new Image();im.src=t;im.title='Página '+(i+1);im.onclick=()=>flip.turnToPage(i);$('side').appendChild(im)});
+$('bThumb').onclick=()=>$('side').classList.toggle('open');
+$('bDl').onclick=()=>{const a=document.createElement('a');a.href=pdfUrl;a.download=title.replace(/[\\/:*?"<>|]/g,'_')+'.pdf';a.click()};
+$('bPrint').onclick=()=>{const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';f.src=pdfUrl;document.body.appendChild(f);f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){window.open(pdfUrl)}}};
+// busca
+let texts=null;
+async function loadTexts(){if(texts)return;texts=[];for(let i=1;i<=n;i++){const p=await pdf.getPage(i);const c=await p.getTextContent();texts.push(c.items.map(x=>x.str).join(' ').toLowerCase())}}
+$('bSearch').onclick=()=>{$('search').classList.toggle('open');if($('search').classList.contains('open'))$('q').focus()};
+$('q').oninput=async()=>{const q=$('q').value.trim().toLowerCase();const r=$('sres');r.textContent='';if(q.length<2)return;
+  r.textContent='Buscando…';await loadTexts();r.textContent='';
+  const hits=[];texts.forEach((t,i)=>{if(t.includes(q))hits.push(i)});
+  if(!hits.length){r.textContent='Nada encontrado.';return}
+  r.append('Páginas: ');hits.slice(0,40).forEach(i=>{const a=document.createElement('a');a.textContent=i+1;a.onclick=()=>flip.turnToPage(i);r.append(a)});};
+addEventListener('resize',()=>{});
+})().catch(e=>{document.body.innerHTML='<p style="padding:30px">Erro ao abrir o documento: '+e.message+'</p>'});
+</script>
+</body>
+</html>

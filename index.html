@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conversor PDF → Flipbook</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f3f5f7;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#222}
+main{width:min(560px,92vw);background:#fff;border-radius:14px;padding:32px;box-shadow:0 6px 30px rgba(0,0,0,.08)}
+h1{margin:0 0 6px;font-size:22px}
+p.sub{margin:0 0 22px;color:#666;font-size:14px}
+#drop{border:2px dashed #9aa5b1;border-radius:12px;padding:44px 16px;text-align:center;cursor:pointer;transition:.15s}
+#drop.over,#drop:hover{border-color:#2e7d5b;background:#f0f8f4}
+#status{margin-top:18px;font-size:14px;min-height:20px}
+.bar{height:6px;background:#e5e8eb;border-radius:3px;overflow:hidden;margin-top:10px;display:none}
+.bar i{display:block;height:100%;width:0;background:#2e7d5b}
+button.dl{margin-top:14px;padding:10px 18px;border:0;border-radius:8px;background:#2e7d5b;color:#fff;font-size:15px;cursor:pointer;display:none}
+.priv{margin-top:22px;font-size:12px;color:#2e7d5b}
+</style>
+</head>
+<body>
+<main>
+<h1>PDF → Flipbook</h1>
+<p class="sub">Escolha um PDF e receba um arquivo .html de flipbook que abre em qualquer navegador, inclusive sem internet.</p>
+<div id="drop">Arraste o PDF aqui ou clique para escolher</div>
+<input type="file" id="file" accept="application/pdf,.pdf" hidden>
+<div id="status"></div>
+<div class="bar" id="bar"><i id="bi"></i></div>
+<button class="dl" id="dl">Baixar novamente</button>
+<div class="priv">🔒 A conversão acontece inteiramente no seu navegador. O arquivo não é enviado a nenhum servidor.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const drop=$('drop'),file=$('file');
+drop.onclick=()=>file.click();
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files[0])convert(e.dataTransfer.files[0])};
+file.onchange=()=>{if(file.files[0])convert(file.files[0]);file.value=''};
+
+const cache={};
+async function txt(u){return cache[u]||(cache[u]=await fetch(u).then(r=>{if(!r.ok)throw new Error('Falha ao carregar '+u);return r.text()}))}
+const safe=s=>s.replace(/<\/script/gi,'<\\/script');
+function toB64(buf){const a=new Uint8Array(buf);let out=[];const C=0x8000;for(let i=0;i<a.length;i+=C)out.push(String.fromCharCode.apply(null,a.subarray(i,i+C)));return btoa(out.join(''))}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+let lastUrl=null,lastName='';
+
+async function convert(f){
+  if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){$('status').textContent='Selecione um arquivo PDF.';return}
+  $('dl').style.display='none';$('bar').style.display='block';
+  const set=(m,p)=>{$('status').textContent=m;$('bi').style.width=p+'%'};
+  try{
+    set('Lendo o PDF…',10);
+    const buf=await f.arrayBuffer();
+    set('Carregando o leitor…',30);
+    const [tpl,pdfjs,worker,flip]=await Promise.all([txt('viewer-template.html'),txt('vendor/pdf.min.js'),txt('vendor/pdf.worker.min.js'),txt('vendor/page-flip.browser.js')]);
+    set('Embutindo o documento…',60);
+    const b64=toB64(buf);
+    const title=f.name.replace(/\.pdf$/i,'');
+    set('Montando o flipbook…',85);
+    const html=tpl
+      .replace('__TITLE__',()=>esc(title))
+      .replace('__PDFJS__',()=>safe(pdfjs))
+      .replace('__FLIP__',()=>safe(flip))
+      .replace('__WORKER__',()=>safe(worker))
+      .replace('__PDFB64__',()=>b64);
+    if(lastUrl)URL.revokeObjectURL(lastUrl);
+    lastUrl=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+    lastName=title+' - flipbook.html';
+    save();
+    set('Pronto! "'+lastName+'" foi baixado ('+(html.length/1048576).toFixed(1)+' MB).',100);
+    $('dl').style.display='inline-block';
+  }catch(e){set('Erro: '+e.message,0)}
+}
+function save(){const a=document.createElement('a');a.href=lastUrl;a.download=lastName;document.body.appendChild(a);a.click();a.remove()}
+$('dl').onclick=save;
+</script>
+</body>
+</html>
