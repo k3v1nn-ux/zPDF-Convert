@@ -1,4 +1,4 @@
-# Conversor PDF → Flipbook
+# Conversor PDF → Flipbook (v1.0.0)
 
 Escolha um PDF e receba um único arquivo `.html` com o flipbook (capa sozinha, páginas em par, miniaturas, zoom, tela cheia, busca, baixar e imprimir). O arquivo gerado abre com dois cliques em qualquer navegador, inclusive sem internet.
 
@@ -17,3 +17,9 @@ Para testar localmente use um servidor (`python3 -m http.server`) e abra `http:/
 - `index.html`: tela do conversor
 - `viewer-template.html`: modelo do flipbook (o conversor embute o PDF e as bibliotecas nele)
 - `vendor/`: pdf.js 3.11.174 e page-flip 2.0.7
+
+## Versões
+Número de versão (`MAIOR.MENOR.CORREÇÃO`) exibido no conversor e no canto de cada flipbook; o histórico está em `CHANGELOG.md`. Para subir a versão, altere `VERSION` em `index.html`, registre no `CHANGELOG.md` e crie a tag (`git tag vX.Y.Z`).
+
+## Telas
+O leitor ajusta a interface ao tamanho da tela (notebook, monitor 4K, telas interativas de 75", tablet e celular), escolhe sozinho entre páginas em par ou página única e se reajusta ao redimensionar. Pensado para computador; não abre dentro do WhatsApp/visualização rápida (bloqueiam JavaScript).

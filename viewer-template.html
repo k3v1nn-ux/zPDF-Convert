@@ -4,33 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>__TITLE__</title>
+<meta name="generator" content="PDF to FlipBooks __VERSION__">
 <style>
+:root{--ui:1}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#2b2f36;color:#eee;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;overflow:hidden}
-#stage{position:absolute;inset:0 0 64px 0;display:flex;align-items:center;justify-content:center;overflow:auto}
-#zoomwrap{transform-origin:center center;transition:transform .15s}
-#book{box-shadow:0 10px 40px rgba(0,0,0,.5)}
+html,body{margin:0;height:100%;background:#2b2f36;color:#eee;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#stage{position:absolute;inset:0 0 calc(64px*var(--ui)) 0;display:flex;overflow:auto}
+#zoomwrap{margin:auto;flex:none;transition:transform .35s}
+#book{box-shadow:0 calc(10px*var(--ui)) calc(40px*var(--ui)) rgba(0,0,0,.5)}
 .page img{width:100%;height:100%;display:block;background:#fff}
-.nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:80px;border:0;background:rgba(0,0,0,.25);color:#fff;font-size:28px;cursor:pointer;border-radius:8px;z-index:5}
-.nav:hover{background:rgba(0,0,0,.5)}#prev{left:8px}#next{right:8px}
-#bar{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:2px;align-items:center;background:#fff;color:#333;border-radius:10px;padding:6px 10px;box-shadow:0 4px 16px rgba(0,0,0,.4);z-index:10}
-#bar button{border:0;background:none;width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:18px;color:#333}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:calc(44px*var(--ui));height:calc(80px*var(--ui));border:0;background:rgba(0,0,0,.25);color:#fff;font-size:calc(28px*var(--ui));cursor:pointer;border-radius:calc(8px*var(--ui));z-index:5}
+.nav:hover{background:rgba(0,0,0,.5)}#prev{left:calc(8px*var(--ui))}#next{right:calc(8px*var(--ui))}
+#bar{position:absolute;bottom:calc(10px*var(--ui));left:50%;transform:translateX(-50%);display:flex;gap:calc(2px*var(--ui));align-items:center;background:#fff;color:#333;border-radius:calc(12px*var(--ui));padding:calc(6px*var(--ui)) calc(10px*var(--ui));box-shadow:0 calc(4px*var(--ui)) calc(16px*var(--ui)) rgba(0,0,0,.4);z-index:10}
+#bar button{border:0;background:none;width:calc(36px*var(--ui));height:calc(36px*var(--ui));border-radius:calc(8px*var(--ui));cursor:pointer;font-size:calc(18px*var(--ui));color:#333}
 #bar button:hover{background:#eee}
-#pg{min-width:56px;text-align:center;font-size:14px}
-#loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#2b2f36;z-index:50}
-#loading .bar{width:260px;height:6px;background:#444;border-radius:3px;margin-top:14px;overflow:hidden}
+#pg{min-width:calc(56px*var(--ui));text-align:center;font-size:calc(14px*var(--ui))}
+#loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#2b2f36;z-index:50;font-size:calc(16px*var(--ui))}
+#loading .bar{width:calc(260px*var(--ui));height:calc(6px*var(--ui));background:#444;border-radius:3px;margin-top:calc(14px*var(--ui));overflow:hidden}
 #loading .bar i{display:block;height:100%;width:0;background:#4caf7d}
-#lhint{margin-top:22px;max-width:320px;text-align:center;font-size:13px;color:#aab;line-height:1.45;opacity:0;animation:showhint .4s 5s forwards}
+#lhint{margin-top:calc(22px*var(--ui));max-width:calc(320px*var(--ui));text-align:center;font-size:calc(13px*var(--ui));color:#aab;line-height:1.45;opacity:0;animation:showhint .4s 5s forwards}
 @keyframes showhint{to{opacity:1}}
-#side{position:absolute;top:0;bottom:64px;left:0;width:200px;background:#1f2227;overflow-y:auto;transform:translateX(-100%);transition:transform .2s;z-index:8;padding:8px}
+#vtag{position:absolute;right:calc(10px*var(--ui));bottom:calc(6px*var(--ui));font-size:calc(11px*var(--ui));color:#8a93a0;z-index:3;pointer-events:none}
+#side{position:absolute;top:0;bottom:calc(64px*var(--ui));left:0;width:calc(200px*var(--ui));background:#1f2227;overflow-y:auto;transform:translateX(-100%);transition:transform .2s;z-index:8;padding:calc(8px*var(--ui))}
 #side.open{transform:none}
-#side img{width:100%;margin-bottom:8px;cursor:pointer;border:2px solid transparent;background:#fff}
+#side img{width:100%;margin-bottom:calc(8px*var(--ui));cursor:pointer;border:calc(2px*var(--ui)) solid transparent;background:#fff}
 #side img.cur{border-color:#4caf7d}
-#search{position:absolute;bottom:72px;left:50%;transform:translateX(-50%);background:#fff;color:#333;border-radius:10px;padding:8px;display:none;z-index:11;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+#search{position:absolute;bottom:calc(72px*var(--ui));left:50%;transform:translateX(-50%);background:#fff;color:#333;border-radius:calc(10px*var(--ui));padding:calc(8px*var(--ui));display:none;z-index:11;box-shadow:0 calc(4px*var(--ui)) calc(16px*var(--ui)) rgba(0,0,0,.4);font-size:calc(14px*var(--ui))}
 #search.open{display:block}
-#search input{width:220px;padding:6px;border:1px solid #ccc;border-radius:6px}
-#sres{font-size:12px;margin-top:6px;max-width:260px}
-#sres a{cursor:pointer;color:#1565c0;margin-right:6px}
+#search input{width:calc(220px*var(--ui));padding:calc(6px*var(--ui));border:1px solid #ccc;border-radius:calc(6px*var(--ui));font-size:inherit}
+#sres{font-size:calc(12px*var(--ui));margin-top:calc(6px*var(--ui));max-width:calc(260px*var(--ui))}
+#sres a{cursor:pointer;color:#1565c0;margin-right:calc(6px*var(--ui))}
 </style>
 </head>
 <body>
@@ -42,6 +45,7 @@ html,body{margin:0;height:100%;background:#2b2f36;color:#eee;font-family:-apple-
 <button class="nav" id="prev" title="Anterior">‹</button>
 <button class="nav" id="next" title="Próxima">›</button>
 <div id="search"><input id="q" placeholder="Buscar no documento…"><div id="sres"></div></div>
+<div id="vtag">v__VERSION__</div>
 <div id="bar">
  <button id="bThumb" title="Miniaturas">▦</button>
  <span id="pg">1 / 1</span>
@@ -71,11 +75,27 @@ const pdfUrl=URL.createObjectURL(pdfBlob);
 pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';
 const pdf=await pdfjsLib.getDocument({data:bytes.slice()}).promise;
 const n=pdf.numPages;
+// Escala da interface proporcional à tela (de notebook até telas interativas de 75")
+function uiScale(){return Math.max(1,Math.min(3,Math.min(innerWidth/1536,innerHeight/864)))}
+function applyUi(){document.documentElement.style.setProperty('--ui',uiScale().toFixed(3))}
+applyUi();
 const first=await pdf.getPage(1);
 const vp1=first.getViewport({scale:1});
 const ratio=vp1.height/vp1.width;
-// alta resolução (~300 dpi em A4); reduz só em documentos muito longos para poupar memória
-const targetW=n>120?1800:(n>60?2200:2600);
+let z=1;
+const ratioPx=Math.max(2,Math.min(3,window.devicePixelRatio||1));
+function size(){
+  const u=uiScale(),sw=innerWidth,sh=innerHeight-64*u;
+  // escolhe páginas em par ou página única, o que der página maior na tela (tablet/tela vertical -> página única)
+  const spreadH=Math.min(sh-30*u,(sw-110*u)/2*ratio);
+  const singleH=Math.min(sh-30*u,(sw-20*u)*ratio);
+  const portrait=sw<700||singleH>spreadH*1.25;
+  const h=(portrait?singleH:spreadH)*z;
+  return {w:Math.floor(h/ratio),h:Math.floor(h),portrait};
+}
+// resolução proporcional ao tamanho em que a página será exibida (nítido em 4K/75"), com teto por nº de páginas
+const cap=n>120?2000:(n>60?2800:3800);
+const targetW=Math.min(cap,Math.max(1800,Math.ceil(size().w*ratioPx*1.25)));
 const imgs=[],thumbs=[];
 for(let i=1;i<=n;i++){
   const p=await pdf.getPage(i);
@@ -94,41 +114,42 @@ for(let i=1;i<=n;i++){
 $('loading').remove();
 
 const book=$('book');
-function size(){
-  const sw=innerWidth,sh=innerHeight-64;
-  const portrait=sw<700;
-  let h=Math.min(sh-30,(portrait?sw-20:(sw-100)/2)*ratio);
-  return {w:Math.floor(h/ratio),h:Math.floor(h),portrait};
-}
 const s=size();
 const zw=$('zoomwrap');zw.style.width=(s.portrait?s.w:2*s.w)+'px';zw.style.height=s.h+'px';book.style.width='100%';book.style.height='100%';
-const flip=new St.PageFlip(book,{width:s.w,height:s.h,size:'stretch',minWidth:150,maxWidth:2400,minHeight:200,maxHeight:3200,showCover:true,usePortrait:true,maxShadowOpacity:.5,mobileScrollSupport:false,flippingTime:700});
+const flip=new St.PageFlip(book,{width:s.w,height:s.h,size:'stretch',minWidth:Math.floor(s.w*(s.portrait?0.75:0.5)),maxWidth:4500,minHeight:200,maxHeight:6000,showCover:true,usePortrait:true,maxShadowOpacity:.5,mobileScrollSupport:false,flippingTime:700});
 flip.loadFromImages(imgs);
 // A biblioteca desenha 1 px de canvas por px de CSS, o que borra em telas retina e no zoom.
 // Aqui o canvas passa a ter resolução real (supersampling), mantendo as medidas lógicas.
 (function(){
   const cv=book.querySelector('canvas');if(!cv)return;
-  const S=Math.min(3,Math.max(2,window.devicePixelRatio||1));
+  const dpr=window.devicePixelRatio||1;
+  const scaleFor=(w,h)=>{let S=Math.min(3,Math.max(2,dpr));const lo=Math.max(1,dpr);while(w*h*S*S>14e6&&S>lo)S=Math.max(S-.25,lo);return S};
+  let S=2;
   const proto=HTMLCanvasElement.prototype;
   const dW=Object.getOwnPropertyDescriptor(proto,'width'),dH=Object.getOwnPropertyDescriptor(proto,'height');
   let lw=cv.width,lh=cv.height;const ctx=cv.getContext('2d');
-  const apply=()=>{dW.set.call(cv,Math.round(lw*S));dH.set.call(cv,Math.round(lh*S));
-    cv.style.width=lw+'px';cv.style.height=lh+'px';
+  const apply=()=>{S=scaleFor(lw,lh);dW.set.call(cv,Math.round(lw*S));dH.set.call(cv,Math.round(lh*S));
     ctx.setTransform(S,0,0,S,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';};
   Object.defineProperty(cv,'width',{get(){return lw},set(v){lw=v;apply()},configurable:true});
   Object.defineProperty(cv,'height',{get(){return lh},set(v){lh=v;apply()},configurable:true});
   apply();
 })();
 const upd=()=>{const i=flip.getCurrentPageIndex();
-  const o=flip.getOrientation()==='portrait'||i===0||i===n-1;
+  const single=size().portrait;
+  const o=single||i===0||i===n-1;
   $('pg').textContent=(o?(i+1):(i+1)+'-'+Math.min(i+2,n))+' / '+n;
+  // capa e contracapa isoladas: esconde a meia página vazia e centraliza
+  const land=!single,bk=$('book');
+  let tx=0,clip='none';
+  if(land&&n>1){ if(i===0){tx=-25;clip='inset(0 0 0 50%)'} else if(i===n-1&&n%2===0){tx=25;clip='inset(0 50% 0 0)'} }
+  zw.style.transform='translateX('+tx+'%)';bk.style.clipPath=clip;
   [...$('side').children].forEach((e,k)=>e.classList.toggle('cur',k===i||(!o&&k===i+1)));};
 flip.on('flip',upd);flip.on('init',upd);upd();
 $('prev').onclick=()=>flip.flipPrev();$('next').onclick=()=>flip.flipNext();
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
   if(e.key==='ArrowRight')flip.flipNext();if(e.key==='ArrowLeft')flip.flipPrev();
   if(e.key==='+')zoom(.2);if(e.key==='-')zoom(-.2);});
-let z=1;function zoom(d){z=Math.min(2.5,Math.max(.5,z+d));$('zoomwrap').style.transform='scale('+z+')';}
+function zoom(d){z=Math.min(2.5,Math.max(.6,+(z+d).toFixed(2)));relayout();}
 $('bIn').onclick=()=>zoom(.2);$('bOut').onclick=()=>zoom(-.2);
 $('bFs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()};
 thumbs.forEach((t,i)=>{const im=new Image();im.src=t;im.title='Página '+(i+1);im.onclick=()=>flip.turnToPage(i);$('side').appendChild(im)});
@@ -144,7 +165,16 @@ $('q').oninput=async()=>{const q=$('q').value.trim().toLowerCase();const r=$('sr
   const hits=[];texts.forEach((t,i)=>{if(t.includes(q))hits.push(i)});
   if(!hits.length){r.textContent='Nada encontrado.';return}
   r.append('Páginas: ');hits.slice(0,40).forEach(i=>{const a=document.createElement('a');a.textContent=i+1;a.onclick=()=>flip.turnToPage(i);r.append(a)});};
-addEventListener('resize',()=>{});
+let rt=null;
+function relayout(){
+  applyUi();const ns=size();
+  zw.style.width=(ns.portrait?ns.w:2*ns.w)+'px';zw.style.height=ns.h+'px';
+  try{flip.getSettings().minWidth=Math.floor(ns.w*(ns.portrait?0.75:0.5));
+  const ui=flip.getUI?flip.getUI():flip.ui;if(ui&&ui.update)ui.update();flip.update()}catch(e){console.error(e)}
+  upd();
+}
+addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(relayout,120)});
+document.addEventListener('fullscreenchange',()=>{clearTimeout(rt);rt=setTimeout(relayout,200)});
 })().catch(e=>{document.body.innerHTML='<p style="padding:30px">Erro ao abrir o documento: '+e.message+'</p>'});
 </script>
 </body>
