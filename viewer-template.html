@@ -20,6 +20,8 @@ html,body{margin:0;height:100%;background:#2b2f36;color:#eee;font-family:-apple-
 #loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#2b2f36;z-index:50}
 #loading .bar{width:260px;height:6px;background:#444;border-radius:3px;margin-top:14px;overflow:hidden}
 #loading .bar i{display:block;height:100%;width:0;background:#4caf7d}
+#lhint{margin-top:22px;max-width:320px;text-align:center;font-size:13px;color:#aab;line-height:1.45;opacity:0;animation:showhint .4s 5s forwards}
+@keyframes showhint{to{opacity:1}}
 #side{position:absolute;top:0;bottom:64px;left:0;width:200px;background:#1f2227;overflow-y:auto;transform:translateX(-100%);transition:transform .2s;z-index:8;padding:8px}
 #side.open{transform:none}
 #side img{width:100%;margin-bottom:8px;cursor:pointer;border:2px solid transparent;background:#fff}
@@ -33,7 +35,7 @@ html,body{margin:0;height:100%;background:#2b2f36;color:#eee;font-family:-apple-
 </head>
 <body>
 <div id="loading"><div id="ltxt">Preparando…</div><div class="bar"><i id="lbar"></i></div>
-<div id="lhint" style="display:none;margin-top:22px;max-width:300px;text-align:center;font-size:13px;color:#aab;line-height:1.4">Está demorando? Se você abriu pelo WhatsApp ou pela visualização rápida, toque em compartilhar e escolha <b>Abrir no Safari</b> (ou Chrome).</div>
+<div id="lhint">Se esta tela não avançar, o aplicativo em que você abriu (WhatsApp, visualização rápida) está bloqueando o leitor. Abra o arquivo no <b>Safari, Chrome ou Edge</b>. No computador: clique com o botão direito no arquivo → <b>Abrir com</b>.</div>
 <noscript><div style="margin-top:20px;max-width:300px;text-align:center">Este arquivo precisa de JavaScript. Abra-o no Safari ou no Chrome.</div></noscript></div>
 <div id="side"></div>
 <div id="stage"><div id="zoomwrap"><div id="book"></div></div></div>
@@ -52,6 +54,7 @@ html,body{margin:0;height:100%;background:#2b2f36;color:#eee;font-family:-apple-
 </div>
 
 <script type="text/plain" id="pdfdata">__PDFB64__</script>
+<script>window.Worker=undefined;/* pdf.js roda sem Web Worker: funciona em qualquer visualizador */</script>
 <script>__PDFJS__</script>
 <script>__WORKER__</script>
 <script>window.pdfjsWorker=window['pdfjs-dist/build/pdf.worker'];</script>
@@ -59,7 +62,6 @@ html,body{margin:0;height:100%;background:#2b2f36;color:#eee;font-family:-apple-
 <script>
 (async function(){
 const $=id=>document.getElementById(id);
-setTimeout(()=>{const h=$('lhint');if(h&&$('loading'))h.style.display='block'},8000);
 const title=document.title;
 function b64ToBytes(b){const s=atob(b.trim());const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 const bytes=b64ToBytes($('pdfdata').textContent);
