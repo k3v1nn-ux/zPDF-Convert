@@ -8,6 +8,10 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f3f5f7;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#222}
 main{width:min(560px,92vw);background:#fff;border-radius:14px;padding:32px;box-shadow:0 6px 30px rgba(0,0,0,.08)}
+.org{text-align:center;padding-bottom:16px;margin-bottom:20px;border-bottom:3px solid #2e7d5b;line-height:1.35}
+.org .o1{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#555}
+.org .o2{font-size:13px;font-weight:700;text-transform:uppercase;color:#1b3a2d;margin:2px 0 4px}
+.org .o3{font-size:12px;color:#555}
 h1{margin:0 0 6px;font-size:22px}
 p.sub{margin:0 0 22px;color:#666;font-size:14px}
 #drop{border:2px dashed #9aa5b1;border-radius:12px;padding:44px 16px;text-align:center;cursor:pointer;transition:.15s}
@@ -21,6 +25,12 @@ button.dl{margin-top:14px;padding:10px 18px;border:0;border-radius:8px;backgroun
 </head>
 <body>
 <main>
+<header class="org">
+<div class="o2">DIRMTIC</div>
+<div class="o3">Diretoria de Modernização, Tecnologia da Informação e Comunicação</div>
+<div class="o2" style="margin-top:8px">DIVINF</div>
+<div class="o3">Divisão de Infraestrutura de TI</div>
+</header>
 <h1>PDF → Flipbook</h1>
 <p class="sub">Escolha um PDF e receba um arquivo .html de flipbook que abre em qualquer navegador, inclusive sem internet.</p>
 <div id="drop">Arraste o PDF aqui ou clique para escolher</div>
