@@ -104,6 +104,21 @@ const s=size();
 const zw=$('zoomwrap');zw.style.width=(s.portrait?s.w:2*s.w)+'px';zw.style.height=s.h+'px';book.style.width='100%';book.style.height='100%';
 const flip=new St.PageFlip(book,{width:s.w,height:s.h,size:'stretch',minWidth:150,maxWidth:2400,minHeight:200,maxHeight:3200,showCover:true,usePortrait:true,maxShadowOpacity:.5,mobileScrollSupport:false,flippingTime:700});
 flip.loadFromImages(imgs);
+// A biblioteca desenha 1 px de canvas por px de CSS, o que borra em telas retina e no zoom.
+// Aqui o canvas passa a ter resolução real (supersampling), mantendo as medidas lógicas.
+(function(){
+  const cv=book.querySelector('canvas');if(!cv)return;
+  const S=Math.min(3,Math.max(2,window.devicePixelRatio||1));
+  const proto=HTMLCanvasElement.prototype;
+  const dW=Object.getOwnPropertyDescriptor(proto,'width'),dH=Object.getOwnPropertyDescriptor(proto,'height');
+  let lw=cv.width,lh=cv.height;const ctx=cv.getContext('2d');
+  const apply=()=>{dW.set.call(cv,Math.round(lw*S));dH.set.call(cv,Math.round(lh*S));
+    cv.style.width=lw+'px';cv.style.height=lh+'px';
+    ctx.setTransform(S,0,0,S,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';};
+  Object.defineProperty(cv,'width',{get(){return lw},set(v){lw=v;apply()},configurable:true});
+  Object.defineProperty(cv,'height',{get(){return lh},set(v){lh=v;apply()},configurable:true});
+  apply();
+})();
 const upd=()=>{const i=flip.getCurrentPageIndex();
   const o=flip.getOrientation()==='portrait'||i===0||i===n-1;
   $('pg').textContent=(o?(i+1):(i+1)+'-'+Math.min(i+2,n))+' / '+n;
@@ -113,7 +128,7 @@ $('prev').onclick=()=>flip.flipPrev();$('next').onclick=()=>flip.flipNext();
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
   if(e.key==='ArrowRight')flip.flipNext();if(e.key==='ArrowLeft')flip.flipPrev();
   if(e.key==='+')zoom(.2);if(e.key==='-')zoom(-.2);});
-let z=1;function zoom(d){z=Math.min(3,Math.max(.5,z+d));$('zoomwrap').style.transform='scale('+z+')';}
+let z=1;function zoom(d){z=Math.min(2.5,Math.max(.5,z+d));$('zoomwrap').style.transform='scale('+z+')';}
 $('bIn').onclick=()=>zoom(.2);$('bOut').onclick=()=>zoom(-.2);
 $('bFs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()};
 thumbs.forEach((t,i)=>{const im=new Image();im.src=t;im.title='Página '+(i+1);im.onclick=()=>flip.turnToPage(i);$('side').appendChild(im)});
