@@ -32,7 +32,9 @@ html,body{margin:0;height:100%;background:#2b2f36;color:#eee;font-family:-apple-
 </style>
 </head>
 <body>
-<div id="loading"><div id="ltxt">Preparando…</div><div class="bar"><i id="lbar"></i></div></div>
+<div id="loading"><div id="ltxt">Preparando…</div><div class="bar"><i id="lbar"></i></div>
+<div id="lhint" style="display:none;margin-top:22px;max-width:300px;text-align:center;font-size:13px;color:#aab;line-height:1.4">Está demorando? Se você abriu pelo WhatsApp ou pela visualização rápida, toque em compartilhar e escolha <b>Abrir no Safari</b> (ou Chrome).</div>
+<noscript><div style="margin-top:20px;max-width:300px;text-align:center">Este arquivo precisa de JavaScript. Abra-o no Safari ou no Chrome.</div></noscript></div>
 <div id="side"></div>
 <div id="stage"><div id="zoomwrap"><div id="book"></div></div></div>
 <button class="nav" id="prev" title="Anterior">‹</button>
@@ -50,18 +52,21 @@ html,body{margin:0;height:100%;background:#2b2f36;color:#eee;font-family:-apple-
 </div>
 
 <script type="text/plain" id="pdfdata">__PDFB64__</script>
-<script type="text/plain" id="pdfworker">__WORKER__</script>
 <script>__PDFJS__</script>
+<script>__WORKER__</script>
+<script>window.pdfjsWorker=window['pdfjs-dist/build/pdf.worker'];</script>
 <script>__FLIP__</script>
 <script>
 (async function(){
 const $=id=>document.getElementById(id);
+setTimeout(()=>{const h=$('lhint');if(h&&$('loading'))h.style.display='block'},8000);
 const title=document.title;
 function b64ToBytes(b){const s=atob(b.trim());const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 const bytes=b64ToBytes($('pdfdata').textContent);
 const pdfBlob=new Blob([bytes],{type:'application/pdf'});
 const pdfUrl=URL.createObjectURL(pdfBlob);
-pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([$('pdfworker').textContent],{type:'text/javascript'}));
+// worker roda na própria página (sem Web Worker/blob), compatível com visualizadores restritos (WhatsApp, iOS)
+pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';
 const pdf=await pdfjsLib.getDocument({data:bytes.slice()}).promise;
 const n=pdf.numPages;
 const first=await pdf.getPage(1);
