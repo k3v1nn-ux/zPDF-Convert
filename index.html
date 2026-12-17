@@ -64,7 +64,7 @@ button.dl:hover{background:var(--g1)}
    </div>
   </div>
 
-  <div id="drop">
+  <div id="drop" role="button" tabindex="0" aria-label="Escolher arquivo PDF">
    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#2e9a6b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-5m0 0-2 2m2-2 2 2"/></svg>
    <b>Arraste o PDF aqui</b>
    <span>ou clique para escolher o arquivo</span>
@@ -90,31 +90,50 @@ button.dl:hover{background:var(--g1)}
 <script>
 const $=id=>document.getElementById(id);
 const drop=$('drop'),file=$('file');
-drop.onclick=()=>file.click();
+drop.onclick=()=>{if(!busy)file.click()};
+drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();drop.click()}};
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
 drop.ondragleave=()=>drop.classList.remove('over');
-drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files[0])convert(e.dataTransfer.files[0])};
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f)convert(f)};
 file.onchange=()=>{if(file.files[0])convert(file.files[0]);file.value=''};
 
-const VERSION='1.0.0';
+const VERSION='1.1.0';
 // escala proporcional ao tamanho da tela (notebook até telas interativas de 75")
 function fit(){const u=Math.max(1,Math.min(3,Math.min(innerWidth/1536,innerHeight/864)));document.querySelector('.card').style.zoom=u.toFixed(3)}
 fit();addEventListener('resize',fit);
 document.querySelectorAll('.ver').forEach(e=>e.textContent='v'+VERSION);
+// pdf.js usado só para validar o PDF antes de converter
+{const sc=document.createElement('script');sc.src='vendor/pdf.min.js?v='+VERSION;document.head.appendChild(sc)}
 const cache={};
-async function txt(u){return cache[u]||(cache[u]=await fetch(u).then(r=>{if(!r.ok)throw new Error('Falha ao carregar '+u);return r.text()}))}
+// ?v= evita misturar conversor novo com leitor antigo guardado em cache após uma atualização
+async function txt(u){return cache[u]||(cache[u]=await fetch(u+'?v='+VERSION,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('Falha ao carregar '+u);return r.text()}).catch(e=>{delete cache[u];throw location.protocol==='file:'?new Error('abra o conversor pelo site (o arquivo local não consegue carregar o leitor).'):e}))}
 const safe=s=>s.replace(/<\/script/gi,'<\\/script');
 function toB64(buf){const a=new Uint8Array(buf);let out=[];const C=0x8000;for(let i=0;i<a.length;i+=C)out.push(String.fromCharCode.apply(null,a.subarray(i,i+C)));return btoa(out.join(''))}
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-let lastUrl=null,lastName='';
+let lastUrl=null,lastName='',busy=false;
+// valida o PDF antes de gerar (arquivo corrompido, senha, nº de páginas)
+async function inspect(buf){
+  if(!window.pdfjsLib)return {pages:null};
+  pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js?v='+VERSION;
+  const task=pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0)),isEvalSupported:false});
+  let locked=false;task.onPassword=()=>{locked=true;task.destroy()};
+  try{const d=await task.promise;const pages=d.numPages;d.destroy();return {pages}}
+  catch(e){if(locked||e.name==='PasswordException')return {pages:null,locked:true};throw new Error('o arquivo não parece ser um PDF válido ('+e.message+').')}
+}
 
 async function convert(f){
+  if(busy)return;
   if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){$('status').textContent='Selecione um arquivo PDF.';return}
+  busy=true;drop.style.opacity=.55;
   $('dl').style.display='none';$('bar').style.display='block';
   const set=(m,p)=>{$('status').textContent=m;$('bi').style.width=p+'%'};
   try{
     set('Lendo o PDF…',10);
     const buf=await f.arrayBuffer();
+    const head=new TextDecoder().decode(new Uint8Array(buf.slice(0,1024)));
+    if(!head.includes('%PDF'))throw new Error('o arquivo não é um PDF.');
+    set('Verificando o PDF…',20);
+    const info=await inspect(buf);
     set('Carregando o leitor…',30);
     const [tpl,pdfjs,worker,flip]=await Promise.all([txt('viewer-template.html'),txt('vendor/pdf.min.js'),txt('vendor/pdf.worker.min.js'),txt('vendor/page-flip.browser.js')]);
     set('Embutindo o documento…',60);
@@ -132,9 +151,10 @@ async function convert(f){
     lastUrl=URL.createObjectURL(new Blob([html],{type:'text/html'}));
     lastName=title+' - flipbook.html';
     save();
-    set('Pronto! "'+lastName+'" foi baixado ('+(html.length/1048576).toFixed(1)+' MB).',100);
+    set('Pronto! "'+lastName+'" foi baixado ('+(info.pages?info.pages+(info.pages===1?' página, ':' páginas, '):'')+(html.length/1048576).toFixed(1)+' MB).'+(info.locked?' Atenção: o PDF tem senha; quem abrir o flipbook precisará digitá-la.':''),100);
     $('dl').style.display='inline-block';
   }catch(e){set('Erro: '+e.message,0)}
+  finally{busy=false;drop.style.opacity=''}
 }
 function save(){const a=document.createElement('a');a.href=lastUrl;a.download=lastName;document.body.appendChild(a);a.click();a.remove()}
 $('dl').onclick=save;

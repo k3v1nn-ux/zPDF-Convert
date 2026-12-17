@@ -1,4 +1,4 @@
-# Conversor PDF → Flipbook (v1.0.0)
+# Conversor PDF → Flipbook (v1.1.0)
 
 Escolha um PDF e receba um único arquivo `.html` com o flipbook (capa sozinha, páginas em par, miniaturas, zoom, tela cheia, busca, baixar e imprimir). O arquivo gerado abre com dois cliques em qualquer navegador, inclusive sem internet.
 

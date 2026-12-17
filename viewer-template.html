@@ -18,12 +18,16 @@ html,body{margin:0;height:100%;background:#2b2f36;color:#eee;font-family:-apple-
 #bar{position:absolute;bottom:calc(10px*var(--ui));left:50%;transform:translateX(-50%);display:flex;gap:calc(2px*var(--ui));align-items:center;background:#fff;color:#333;border-radius:calc(12px*var(--ui));padding:calc(6px*var(--ui)) calc(10px*var(--ui));box-shadow:0 calc(4px*var(--ui)) calc(16px*var(--ui)) rgba(0,0,0,.4);z-index:10}
 #bar button{border:0;background:none;width:calc(36px*var(--ui));height:calc(36px*var(--ui));border-radius:calc(8px*var(--ui));cursor:pointer;font-size:calc(18px*var(--ui));color:#333}
 #bar button:hover{background:#eee}
+#bar button svg{width:58%;height:58%;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#bar button[hidden]{display:none}
+button:focus-visible{outline:3px solid #4caf7d;outline-offset:2px}
 #pg{min-width:calc(56px*var(--ui));text-align:center;font-size:calc(14px*var(--ui))}
 #loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#2b2f36;z-index:50;font-size:calc(16px*var(--ui))}
 #loading .bar{width:calc(260px*var(--ui));height:calc(6px*var(--ui));background:#444;border-radius:3px;margin-top:calc(14px*var(--ui));overflow:hidden}
 #loading .bar i{display:block;height:100%;width:0;background:#4caf7d}
 #lhint{margin-top:calc(22px*var(--ui));max-width:calc(320px*var(--ui));text-align:center;font-size:calc(13px*var(--ui));color:#aab;line-height:1.45;opacity:0;animation:showhint .4s 5s forwards}
 @keyframes showhint{to{opacity:1}}
+#bgprog{position:absolute;top:calc(10px*var(--ui));left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#dfe5ea;font-size:calc(12px*var(--ui));padding:calc(5px*var(--ui)) calc(12px*var(--ui));border-radius:999px;z-index:12;pointer-events:none}
 #vtag{position:absolute;right:calc(10px*var(--ui));bottom:calc(6px*var(--ui));font-size:calc(11px*var(--ui));color:#8a93a0;z-index:3;pointer-events:none}
 #side{position:absolute;top:0;bottom:calc(64px*var(--ui));left:0;width:calc(200px*var(--ui));background:#1f2227;overflow-y:auto;transform:translateX(-100%);transition:transform .2s;z-index:8;padding:calc(8px*var(--ui))}
 #side.open{transform:none}
@@ -42,19 +46,19 @@ html,body{margin:0;height:100%;background:#2b2f36;color:#eee;font-family:-apple-
 <noscript><div style="margin-top:20px;max-width:300px;text-align:center">Este arquivo precisa de JavaScript. Abra-o no Safari ou no Chrome.</div></noscript></div>
 <div id="side"></div>
 <div id="stage"><div id="zoomwrap"><div id="book"></div></div></div>
-<button class="nav" id="prev" title="Anterior">‹</button>
-<button class="nav" id="next" title="Próxima">›</button>
-<div id="search"><input id="q" placeholder="Buscar no documento…"><div id="sres"></div></div>
+<button class="nav" id="prev" title="Anterior" aria-label="Página anterior">‹</button>
+<button class="nav" id="next" title="Próxima" aria-label="Próxima página">›</button>
+<div id="search"><input id="q" placeholder="Buscar no documento…" aria-label="Buscar no documento"><div id="sres"></div></div>
 <div id="vtag">v__VERSION__</div>
 <div id="bar">
- <button id="bThumb" title="Miniaturas">▦</button>
- <span id="pg">1 / 1</span>
- <button id="bIn" title="Ampliar">＋</button>
- <button id="bOut" title="Reduzir">－</button>
- <button id="bFs" title="Tela cheia">⛶</button>
- <button id="bSearch" title="Buscar">🔍</button>
- <button id="bDl" title="Baixar PDF">⬇</button>
- <button id="bPrint" title="Imprimir">🖶</button>
+ <button id="bThumb" title="Miniaturas" aria-label="Miniaturas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+ <span id="pg" aria-live="polite">1 / 1</span>
+ <button id="bIn" title="Ampliar" aria-label="Ampliar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg></button>
+ <button id="bOut" title="Reduzir" aria-label="Reduzir"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6"/></svg></button>
+ <button id="bFs" title="Tela cheia" aria-label="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+ <button id="bSearch" title="Buscar" aria-label="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
+ <button id="bDl" title="Baixar PDF" aria-label="Baixar PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+ <button id="bPrint" title="Imprimir" aria-label="Imprimir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/></svg></button>
 </div>
 
 <script type="text/plain" id="pdfdata">__PDFB64__</script>
@@ -67,68 +71,85 @@ html,body{margin:0;height:100%;background:#2b2f36;color:#eee;font-family:-apple-
 (async function(){
 const $=id=>document.getElementById(id);
 const title=document.title;
-function b64ToBytes(b){const s=atob(b.trim());const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
-const bytes=b64ToBytes($('pdfdata').textContent);
-const pdfBlob=new Blob([bytes],{type:'application/pdf'});
-const pdfUrl=URL.createObjectURL(pdfBlob);
-// worker roda na própria página (sem Web Worker/blob), compatível com visualizadores restritos (WhatsApp, iOS)
-pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';
-const pdf=await pdfjsLib.getDocument({data:bytes.slice()}).promise;
-const n=pdf.numPages;
 // Escala da interface proporcional à tela (de notebook até telas interativas de 75")
 function uiScale(){return Math.max(1,Math.min(3,Math.min(innerWidth/1536,innerHeight/864)))}
 function applyUi(){document.documentElement.style.setProperty('--ui',uiScale().toFixed(3))}
 applyUi();
+function b64ToBytes(b){const s=atob(b.trim());const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+const bytes=b64ToBytes($('pdfdata').textContent);
+$('pdfdata').textContent='';
+const pdfUrl=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+// pdf.js roda na própria página (sem Web Worker/blob), compatível com visualizadores restritos
+pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';
+// isEvalSupported:false protege contra PDFs maliciosos (CVE-2024-4367)
+const task=pdfjsLib.getDocument({data:bytes.slice(),isEvalSupported:false});
+let tries=0;
+task.onPassword=(cb,reason)=>{tries++;
+  if(tries>3){task.destroy();return}
+  const msg=(reason===pdfjsLib.PasswordResponses.INCORRECT_PASSWORD?'Senha incorreta. ':'')+'Este documento é protegido por senha. Digite a senha:';
+  const pw=prompt(msg);if(pw===null){task.destroy();return}cb(pw)};
+const pdf=await task.promise;
+const n=pdf.numPages;
 const first=await pdf.getPage(1);
 const vp1=first.getViewport({scale:1});
-const ratio=vp1.height/vp1.width;
+const ratio=vp1.height/vp1.width; // proporção da caixa de página (definida pela 1ª página)
 let z=1;
-const ratioPx=Math.max(2,Math.min(3,window.devicePixelRatio||1));
+const dprNow=()=>window.devicePixelRatio||1;
 function size(){
   const u=uiScale(),sw=innerWidth,sh=innerHeight-64*u;
   // escolhe páginas em par ou página única, o que der página maior na tela (tablet/tela vertical -> página única)
   const spreadH=Math.min(sh-30*u,(sw-110*u)/2*ratio);
   const singleH=Math.min(sh-30*u,(sw-20*u)*ratio);
-  const portrait=sw<700||singleH>spreadH*1.25;
-  const h=(portrait?singleH:spreadH)*z;
+  const portrait=n===1||sw<700||singleH>spreadH*1.25; // documento de 1 página: sempre página única
+  const h=Math.max(100,(portrait?singleH:spreadH)*z);
   return {w:Math.floor(h/ratio),h:Math.floor(h),portrait};
 }
-// resolução proporcional ao tamanho em que a página será exibida (nítido em 4K/75"), com teto por nº de páginas
-const cap=n>120?2000:(n>60?2800:3800);
-const targetW=Math.min(cap,Math.max(1800,Math.ceil(size().w*ratioPx*1.25)));
-const imgs=[],thumbs=[];
-for(let i=1;i<=n;i++){
-  const p=await pdf.getPage(i);
+// Resolução: proporcional ao tamanho exibido (nítido em 4K/75"), limitada por um orçamento
+// total de pixels para documentos grandes não esgotarem a memória do navegador.
+const need=Math.ceil(size().w*Math.max(2,Math.min(3,dprNow()))*1.25);
+const budget=Math.floor(Math.sqrt(260e6/(n*ratio)));
+const targetW=Math.max(1200,Math.min(3800,need,budget));
+const targetH=Math.round(targetW*ratio);
+// placeholder branco para páginas ainda não preparadas
+const blank=(()=>{const c=document.createElement('canvas');c.width=40;c.height=Math.round(40*ratio);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.6)})();
+const imgs=new Array(n).fill(blank),thumbs=new Array(n).fill(blank),done=new Array(n).fill(false);
+async function renderPage(k){ // k: índice 0..n-1
+  const p=k===0?first:await pdf.getPage(k+1);
   const v0=p.getViewport({scale:1});
-  const sc=targetW/v0.width;
+  // encaixa a página na caixa padrão sem distorcer (páginas de tamanhos/orientações diferentes)
+  const sc=Math.min(targetW/v0.width,targetH/v0.height);
   const v=p.getViewport({scale:sc});
-  const c=document.createElement('canvas');c.width=v.width;c.height=v.height;
+  const c=document.createElement('canvas');c.width=targetW;c.height=targetH;
   const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
-  await p.render({canvasContext:ctx,viewport:v}).promise;
-  imgs.push(c.toDataURL('image/jpeg',0.95));
-  const t=document.createElement('canvas');t.width=120;t.height=Math.round(120*v0.height/v0.width);
-  t.getContext('2d').drawImage(c,0,0,t.width,t.height);thumbs.push(t.toDataURL('image/jpeg',0.7));
-  $('lbar').style.width=(i/n*100)+'%';$('ltxt').textContent='Preparando página '+i+' de '+n;
-  p.cleanup();
+  const ox=Math.round((targetW-v.width)/2),oy=Math.round((targetH-v.height)/2);
+  await p.render({canvasContext:ctx,viewport:v,transform:[1,0,0,1,ox,oy]}).promise;
+  imgs[k]=c.toDataURL('image/jpeg',0.92);
+  const t=document.createElement('canvas');t.width=240;t.height=Math.round(240*ratio);
+  const tc=t.getContext('2d');tc.imageSmoothingQuality='high';tc.drawImage(c,0,0,t.width,t.height);thumbs[k]=t.toDataURL('image/jpeg',0.75);
+  c.width=c.height=0;p.cleanup();done[k]=true;
+}
+// abre o livro assim que as primeiras páginas estão prontas; o resto é preparado em segundo plano
+const initial=Math.min(n,4);
+for(let k=0;k<initial;k++){
+  await renderPage(k);
+  $('lbar').style.width=((k+1)/initial*100)+'%';$('ltxt').textContent='Preparando página '+(k+1)+' de '+n;
 }
 $('loading').remove();
 
 const book=$('book');
 const s=size();
 const zw=$('zoomwrap');zw.style.width=(s.portrait?s.w:2*s.w)+'px';zw.style.height=s.h+'px';book.style.width='100%';book.style.height='100%';
-const flip=new St.PageFlip(book,{width:s.w,height:s.h,size:'stretch',minWidth:Math.floor(s.w*(s.portrait?0.75:0.5)),maxWidth:4500,minHeight:200,maxHeight:6000,showCover:true,usePortrait:true,maxShadowOpacity:.5,mobileScrollSupport:false,flippingTime:700});
+const flip=new St.PageFlip(book,{width:s.w,height:s.h,size:'stretch',minWidth:Math.floor(s.w*(s.portrait?0.75:0.5)),maxWidth:9000,minHeight:100,maxHeight:12000,showCover:true,usePortrait:true,maxShadowOpacity:.5,mobileScrollSupport:false,flippingTime:700});
 flip.loadFromImages(imgs);
 // A biblioteca desenha 1 px de canvas por px de CSS, o que borra em telas retina e no zoom.
 // Aqui o canvas passa a ter resolução real (supersampling), mantendo as medidas lógicas.
 (function(){
   const cv=book.querySelector('canvas');if(!cv)return;
-  const dpr=window.devicePixelRatio||1;
-  const scaleFor=(w,h)=>{let S=Math.min(3,Math.max(2,dpr));const lo=Math.max(1,dpr);while(w*h*S*S>14e6&&S>lo)S=Math.max(S-.25,lo);return S};
-  let S=2;
+  const scaleFor=(w,h)=>{const dpr=dprNow();let S=Math.min(3,Math.max(2,dpr));const lo=Math.max(1,Math.min(dpr,3));while(w*h*S*S>16e6&&S>lo)S=Math.max(S-.25,lo);return S};
   const proto=HTMLCanvasElement.prototype;
   const dW=Object.getOwnPropertyDescriptor(proto,'width'),dH=Object.getOwnPropertyDescriptor(proto,'height');
   let lw=cv.width,lh=cv.height;const ctx=cv.getContext('2d');
-  const apply=()=>{S=scaleFor(lw,lh);dW.set.call(cv,Math.round(lw*S));dH.set.call(cv,Math.round(lh*S));
+  const apply=()=>{const S=scaleFor(lw,lh);dW.set.call(cv,Math.round(lw*S));dH.set.call(cv,Math.round(lh*S));
     ctx.setTransform(S,0,0,S,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';};
   Object.defineProperty(cv,'width',{get(){return lw},set(v){lw=v;apply()},configurable:true});
   Object.defineProperty(cv,'height',{get(){return lh},set(v){lh=v;apply()},configurable:true});
@@ -138,33 +159,54 @@ const upd=()=>{const i=flip.getCurrentPageIndex();
   const single=size().portrait;
   const o=single||i===0||i===n-1;
   $('pg').textContent=(o?(i+1):(i+1)+'-'+Math.min(i+2,n))+' / '+n;
-  // capa e contracapa isoladas: esconde a meia página vazia e centraliza
-  const land=!single,bk=$('book');
+  // capa e contracapa isoladas: esconde a meia página vazia e centraliza (sem deslocar quando ampliado)
   let tx=0,clip='none';
-  if(land&&n>1){ if(i===0){tx=-25;clip='inset(0 0 0 50%)'} else if(i===n-1&&n%2===0){tx=25;clip='inset(0 50% 0 0)'} }
-  zw.style.transform='translateX('+tx+'%)';bk.style.clipPath=clip;
+  if(!single){ if(i===0){tx=-25;clip='inset(0 0 0 50%)'} else if(i===n-1&&n%2===0){tx=25;clip='inset(0 50% 0 0)'} }
+  zw.style.transform=(z>1?'none':'translateX('+tx+'%)');book.style.clipPath=clip;
+  $('stage').style.overflow=z>1?'auto':'hidden'; // rolagem só quando ampliado
   [...$('side').children].forEach((e,k)=>e.classList.toggle('cur',k===i||(!o&&k===i+1)));};
-flip.on('flip',upd);flip.on('init',upd);upd();
+const goTo=i=>{flip.turnToPage(Math.max(0,Math.min(n-1,i)));setTimeout(upd,0)};
+flip.on('flip',upd);flip.on('init',upd);flip.on('changeOrientation',upd);upd();
 $('prev').onclick=()=>flip.flipPrev();$('next').onclick=()=>flip.flipNext();
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
-  if(e.key==='ArrowRight')flip.flipNext();if(e.key==='ArrowLeft')flip.flipPrev();
-  if(e.key==='+')zoom(.2);if(e.key==='-')zoom(-.2);});
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){$('search').classList.remove('open');$('side').classList.remove('open');return}
+  if(e.target.tagName==='INPUT')return;
+  switch(e.key){
+    case 'ArrowRight':case 'PageDown':case ' ':e.preventDefault();flip.flipNext();break;
+    case 'ArrowLeft':case 'PageUp':e.preventDefault();flip.flipPrev();break;
+    case 'Home':goTo(0);break;
+    case 'End':goTo(n-1);break;
+    case '+':case '=':zoom(.2);break;
+    case '-':case '_':zoom(-.2);break;
+  }});
 function zoom(d){z=Math.min(2.5,Math.max(.6,+(z+d).toFixed(2)));relayout();}
 $('bIn').onclick=()=>zoom(.2);$('bOut').onclick=()=>zoom(-.2);
-$('bFs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()};
-thumbs.forEach((t,i)=>{const im=new Image();im.src=t;im.title='Página '+(i+1);im.onclick=()=>flip.turnToPage(i);$('side').appendChild(im)});
+// tela cheia (com prefixo para Safari); oculta o botão onde não existe (ex.: iPhone)
+const de=document.documentElement;
+const fsReq=de.requestFullscreen||de.webkitRequestFullscreen;
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const fsExit=()=>(document.exitFullscreen||document.webkitExitFullscreen).call(document);
+if(!fsReq)$('bFs').hidden=true;
+$('bFs').onclick=()=>{try{fsEl()?fsExit():fsReq.call(de)}catch(e){}};
+thumbs.forEach((t,i)=>{const im=new Image();im.src=t;im.loading='lazy';im.alt='Página '+(i+1);im.title='Página '+(i+1);im.onclick=()=>goTo(i);$('side').appendChild(im)});
 $('bThumb').onclick=()=>$('side').classList.toggle('open');
-$('bDl').onclick=()=>{const a=document.createElement('a');a.href=pdfUrl;a.download=title.replace(/[\\/:*?"<>|]/g,'_')+'.pdf';a.click()};
-$('bPrint').onclick=()=>{const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';f.src=pdfUrl;document.body.appendChild(f);f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){window.open(pdfUrl)}}};
-// busca
-let texts=null;
-async function loadTexts(){if(texts)return;texts=[];for(let i=1;i<=n;i++){const p=await pdf.getPage(i);const c=await p.getTextContent();texts.push(c.items.map(x=>x.str).join(' ').toLowerCase())}}
+$('bDl').onclick=()=>{const a=document.createElement('a');a.href=pdfUrl;a.download=title.replace(/[\\/:*?"<>|]/g,'_')+'.pdf';document.body.appendChild(a);a.click();a.remove()};
+$('bPrint').onclick=()=>{const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';f.src=pdfUrl;document.body.appendChild(f);
+  f.onload=()=>setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){window.open(pdfUrl)}setTimeout(()=>f.remove(),60000)},400)};
+// busca (ignora maiúsculas e acentos)
+const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let textsP=null;
+const loadTexts=()=>textsP||(textsP=(async()=>{const out=[];for(let i=1;i<=n;i++){const p=await pdf.getPage(i);const c=await p.getTextContent();out.push(norm(c.items.map(x=>x.str).join(' ')))}return out})());
 $('bSearch').onclick=()=>{$('search').classList.toggle('open');if($('search').classList.contains('open'))$('q').focus()};
-$('q').oninput=async()=>{const q=$('q').value.trim().toLowerCase();const r=$('sres');r.textContent='';if(q.length<2)return;
-  r.textContent='Buscando…';await loadTexts();r.textContent='';
+let seq=0,firstHit=-1;
+$('q').oninput=async()=>{const my=++seq;const q=norm($('q').value.trim());const r=$('sres');r.textContent='';firstHit=-1;if(q.length<2)return;
+  r.textContent='Buscando…';const texts=await loadTexts();if(my!==seq)return;r.textContent='';
   const hits=[];texts.forEach((t,i)=>{if(t.includes(q))hits.push(i)});
   if(!hits.length){r.textContent='Nada encontrado.';return}
-  r.append('Páginas: ');hits.slice(0,40).forEach(i=>{const a=document.createElement('a');a.textContent=i+1;a.onclick=()=>flip.turnToPage(i);r.append(a)});};
+  firstHit=hits[0];
+  r.append('Páginas: ');hits.slice(0,40).forEach(i=>{const a=document.createElement('a');a.textContent=i+1;a.onclick=()=>goTo(i);r.append(a)});
+  if(hits.length>40)r.append(' …');};
+$('q').onkeydown=e=>{if(e.key==='Enter'&&firstHit>=0)goTo(firstHit)};
 let rt=null;
 function relayout(){
   applyUi();const ns=size();
@@ -173,9 +215,32 @@ function relayout(){
   const ui=flip.getUI?flip.getUI():flip.ui;if(ui&&ui.update)ui.update();flip.update()}catch(e){console.error(e)}
   upd();
 }
-addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(relayout,120)});
-document.addEventListener('fullscreenchange',()=>{clearTimeout(rt);rt=setTimeout(relayout,200)});
-})().catch(e=>{document.body.innerHTML='<p style="padding:30px">Erro ao abrir o documento: '+e.message+'</p>'});
+const later=ms=>{clearTimeout(rt);rt=setTimeout(relayout,ms)};
+addEventListener('resize',()=>later(120));
+document.addEventListener('fullscreenchange',()=>later(200));
+document.addEventListener('webkitfullscreenchange',()=>later(200));
+// preparação das páginas restantes, priorizando as próximas de onde o leitor está
+if(initial<n){
+  const prog=document.createElement('div');prog.id='bgprog';document.body.appendChild(prog);
+  let left=n-initial;
+  const show=()=>{prog.textContent='Preparando páginas… '+(n-left)+' / '+n};show();
+  while(left>0){
+    const cur=flip.getCurrentPageIndex();let best=-1,bd=1e9;
+    for(let k=0;k<n;k++)if(!done[k]){const d=k>=cur?k-cur:(cur-k)*1.5+.5;if(d<bd){bd=d;best=k}}
+    try{await renderPage(best)}catch(e){console.error('página',best+1,e);done[best]=true}
+    try{flip.getPage(best).image.src=imgs[best]}catch(e){}
+    const th=$('side').children[best];if(th)th.src=thumbs[best];
+    left--;show();
+    await new Promise(r=>setTimeout(r,0));
+  }
+  prog.remove();
+}
+})().catch(e=>{
+  const pw=e&&e.name==='PasswordException';
+  const box=document.createElement('p');box.style.cssText='padding:30px;font-size:18px;max-width:640px;margin:auto';
+  box.textContent=pw?'Documento protegido por senha: não foi possível abrir sem a senha correta. Recarregue a página para tentar de novo.':'Erro ao abrir o documento: '+((e&&e.message)||e);
+  document.body.innerHTML='';document.body.style.overflow='auto';document.body.appendChild(box);
+});
 </script>
 </body>
 </html>
