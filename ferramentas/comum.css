@@ -146,3 +146,22 @@ html[data-theme=dark] .drop svg path{stroke:#4fc08c}
 #upd button{padding:8px 14px;font-size:13.5px}
 
 .confirm{text-align:justify;hyphens:auto}
+
+/* destaque de atenção e janela "Base de apoio" */
+.destaque{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--warnbg);border:2px solid var(--warnline);color:var(--warntx);font-size:14px;line-height:1.55;text-align:justify;hyphens:auto}
+.destaque b.t{display:block;margin-bottom:4px;font-size:15px}
+.destaque a,.destaque button.lnk{color:inherit;font:inherit;font-weight:700;text-decoration:underline;background:none;border:0;padding:0;cursor:pointer}
+#apoio{width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 40px);padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}
+#apoio::backdrop{background:rgba(0,0,0,.55)}
+#apoio .ap-h{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:16px}
+#apoio .ap-x{font:inherit;font-size:13.5px;font-weight:600;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft2);color:var(--ink);cursor:pointer}
+#apoio .ap-av{margin:10px 0;font-size:12.5px;line-height:1.5;color:var(--mute);text-align:justify;hyphens:auto}
+#apoio details{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--soft2)}
+#apoio summary{cursor:pointer;font-weight:700;font-size:14px}
+#apoio blockquote{margin:8px 0 0;padding:8px 12px;border-left:3px solid var(--g3);background:rgba(127,127,127,.08);border-radius:0 8px 8px 0;font-size:13px;line-height:1.5;text-align:justify;hyphens:auto}
+#apoio blockquote small{display:block;margin-top:4px;color:var(--mute);font-weight:600;text-align:left}
+#apoio .ap-l{display:inline-block;margin-top:10px;font-size:13px;color:var(--g2);font-weight:600}
+
+.tcard.apoio{background:rgba(201,162,39,.13);border-color:#c9a227}
+.tcard.apoio:hover{background:rgba(201,162,39,.22);border-color:#b8901a;box-shadow:0 8px 20px rgba(201,162,39,.2)}
+.tcard.apoio .ic{background:linear-gradient(135deg,#b8901a,#d9b440)}

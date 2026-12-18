@@ -1,7 +1,7 @@
 /* Service worker do Ant4res PDF Convert: deixa o site instalável e funcionando sem internet.
    Nada é enviado a servidor: ele só guarda, neste computador, os arquivos do próprio site.
    >>> A cada versão nova: atualizar VERSION (igual a comum.js e flipbook.html) e conferir as listas abaixo. */
-const VERSION='2.4.3';
+const VERSION='2.4.4';
 const CACHE='zpdf-'+VERSION;
 const CORE=["./", "index.html", "flipbook.html", "novidades.html", "viewer-template.html", "manifest.webmanifest", "icons/icone-192.png", "icons/icone-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png", "ferramentas/comum.css", "ferramentas/comum.js", "ferramentas/vendor/pdf-lib.min.js", "ferramentas/vendor/jszip.min.js", "vendor/pdf.min.js", "vendor/pdf.worker.min.js", "vendor/page-flip.browser.js", "ferramentas/assinar.html", "ferramentas/comprimir.html", "ferramentas/cortar.html", "ferramentas/girar.html", "ferramentas/imagem-para-pdf.html", "ferramentas/juntar.html", "ferramentas/marca-dagua.html", "ferramentas/numerar.html", "ferramentas/ocr.html", "ferramentas/organizar.html", "ferramentas/pdf-para-imagem.html", "ferramentas/pdf-para-texto.html", "ferramentas/senha.html", "ferramentas/tarja.html"];
 // arquivos grandes (OCR e senha): baixados junto, mas a instalação não falha se algum não vier

@@ -1,5 +1,5 @@
 /* Funções comuns das ferramentas PDF. Tudo roda no navegador; nada é enviado a servidor. */
-const VERSION='2.4.3'; // manter igual à constante de ../index.html
+const VERSION='2.4.4'; // manter igual à constante de ../index.html
 const $=id=>document.getElementById(id);
 
 /* Tema claro/escuro: segue o sistema até a pessoa escolher; a escolha fica salva neste navegador */
@@ -304,4 +304,42 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
       reg.update().catch(()=>{});
     }).catch(()=>{});
   });
+}
+
+/* ===== Base de apoio (LGPD, LAI e decreto) — janela com trechos de referência ===== */
+const BASE_APOIO=[
+ {t:'LGPD — Lei 13.709/2018',u:'https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm',i:[
+  ['Art. 5º, I','Dado pessoal: “informação relacionada a pessoa natural identificada ou identificável;”'],
+  ['Art. 5º, XI','Anonimização: “utilização de meios técnicos razoáveis e disponíveis no momento do tratamento, por meio dos quais um dado perde a possibilidade de associação, direta ou indireta, a um indivíduo;”'],
+  ['Art. 6º, III (necessidade)','“limitação do tratamento ao mínimo necessário para a realização de suas finalidades, com abrangência dos dados pertinentes, proporcionais e não excessivos em relação às finalidades do tratamento de dados;”'],
+  ['Art. 6º, VII (segurança)','“utilização de medidas técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou difusão;”'],
+  ['Art. 12, caput','“Os dados anonimizados não serão considerados dados pessoais, para os fins desta Lei, salvo quando o processo de anonimização ao qual foram submetidos for revertido, utilizando exclusivamente meios próprios, ou quando, com esforços razoáveis, puder ser revertido.”'],
+  ['Art. 46, caput','“Os agentes de tratamento devem adotar medidas de segurança, técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou difusão.”'],
+  ['Art. 4º, III, “a”, e § 1º (segurança pública)','A LGPD não se aplica ao tratamento de dados pessoais “realizado para fins exclusivos de: a) segurança pública;”, que “será regido por legislação específica, que deverá prever medidas proporcionais e estritamente necessárias ao atendimento do interesse público, observados o devido processo legal, os princípios gerais de proteção e os direitos do titular previstos nesta Lei.”']]},
+ {t:'LAI — Lei 12.527/2011 (Acesso à Informação)',u:'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12527.htm',i:[
+  ['Art. 7º, § 2º','“Quando não for autorizado acesso integral à informação por ser ela parcialmente sigilosa, é assegurado o acesso à parte não sigilosa por meio de certidão, extrato ou cópia com ocultação da parte sob sigilo.”'],
+  ['Art. 25, caput','“É dever do Estado controlar o acesso e a divulgação de informações sigilosas produzidas por seus órgãos e entidades, assegurando a sua proteção.”'],
+  ['Art. 31, caput','“O tratamento das informações pessoais deve ser feito de forma transparente e com respeito à intimidade, vida privada, honra e imagem das pessoas, bem como às liberdades e garantias individuais.”'],
+  ['Art. 31, § 1º, I','As informações pessoais “terão seu acesso restrito, independentemente de classificação de sigilo e pelo prazo máximo de 100 (cem) anos a contar da sua data de produção, a agentes públicos legalmente autorizados e à pessoa a que elas se referirem;”']]},
+ {t:'Decreto 7.845/2012 (informação classificada)',u:'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/decreto/d7845.htm',i:[
+  ['Art. 1º (objeto)','Regulamenta “procedimentos para credenciamento de segurança e tratamento de informação classificada em qualquer grau de sigilo”, no âmbito do Poder Executivo federal.'],
+  ['Observação','O Decreto 7.724/2012 regulamenta a LAI no âmbito federal. Por serem normas federais, o órgão estadual deve consultar também o regulamento da LAI do próprio Estado. Peça ao jurídico a norma interna aplicável antes de classificar ou marcar documentos.']]}
+];
+function baseApoio(){
+  let d=document.getElementById('apoio');
+  if(!d){
+    d=document.createElement('dialog');d.id='apoio';
+    const h=document.createElement('div');h.className='ap-h';const t=document.createElement('b');t.textContent='Base de apoio: LGPD, LAI e decreto';
+    const x=document.createElement('button');x.type='button';x.className='ap-x';x.textContent='Fechar';x.onclick=()=>d.close();h.append(t,x);
+    const av=document.createElement('p');av.className='ap-av';av.textContent='Transcrições de referência, para consulta rápida. Não substituem o texto oficial nem o parecer do jurídico/encarregado de dados. Confira sempre no site do Planalto.';
+    d.append(h,av);
+    BASE_APOIO.forEach((s,k)=>{
+      const det=document.createElement('details');if(!k)det.open=true;const sm=document.createElement('summary');sm.textContent=s.t;det.append(sm);
+      s.i.forEach(([r,tx])=>{const q=document.createElement('blockquote');q.append(document.createTextNode(tx));const sg=document.createElement('small');sg.textContent=r;q.append(sg);det.append(q)});
+      const a=document.createElement('a');a.href=s.u;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Texto oficial no Planalto ↗';a.className='ap-l';det.append(a);d.append(det);
+    });
+    d.addEventListener('click',e=>{if(e.target===d)d.close()});
+    document.body.append(d);
+  }
+  d.showModal();
 }
