@@ -3,161 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Conversor PDF → Flipbook</title>
-<style>
-:root{--g1:#0f3d2b;--g2:#1f6b4a;--g3:#2e9a6b;--gold:#f2b705;--ink:#17231d;--mute:#5d6b64;--line:#e3ebe6}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 16px;
- font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);
- background:
-  radial-gradient(900px 500px at 85% -10%,rgba(242,183,5,.18),transparent 60%),
-  radial-gradient(800px 600px at -10% 110%,rgba(46,154,107,.35),transparent 60%),
-  linear-gradient(160deg,var(--g1),#0a2a1e 70%)}
-.card{width:min(620px,100%);background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35)}
-.org{padding:22px 32px 20px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;position:relative}
-.org::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--gold),#ffd95a 40%,var(--g3))}
-.org .row{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;line-height:1.35}
-.org .row+.row{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.18)}
-.org .full{font-size:13.5px;opacity:.92}
-.org .sig{font-size:12px;font-weight:800;letter-spacing:.08em;background:var(--gold);color:#3a2d00;border-radius:6px;padding:2px 8px}
-.body{padding:30px 32px 26px}
-.hero{display:flex;gap:16px;align-items:center;margin-bottom:22px}
-.logo{flex:none;width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,var(--g2),var(--g3));display:grid;place-items:center;box-shadow:0 8px 20px rgba(31,107,74,.35)}
-h1{margin:0;font-size:26px;letter-spacing:-.02em}
-.sub{margin:4px 0 0;color:var(--mute);font-size:14.5px;line-height:1.45}
-#drop{position:relative;border:2px dashed #b7c9be;border-radius:16px;padding:38px 16px;text-align:center;cursor:pointer;
- background:linear-gradient(180deg,#fafdfb,#f2f8f4);transition:.18s}
-#drop:hover,#drop.over{border-color:var(--g3);background:#eaf6ef;transform:translateY(-1px)}
-#drop svg{display:block;margin:0 auto 10px}
-#drop b{display:block;font-size:16px}
-#drop span{font-size:13px;color:var(--mute)}
-#status{margin-top:16px;font-size:14px;min-height:20px;color:var(--ink)}
-.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:10px;display:none}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g2),var(--g3));transition:width .25s}
-button.dl{margin-top:14px;padding:11px 20px;border:0;border-radius:10px;background:var(--g2);color:#fff;font-size:14.5px;font-weight:600;cursor:pointer;display:none;transition:.15s}
-button.dl:hover{background:var(--g1)}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:24px}
-.steps div{background:#f6faf7;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12.5px;color:var(--mute);line-height:1.35}
-.steps b{display:block;color:var(--g2);font-size:12px;margin-bottom:3px}
-.priv{display:flex;gap:10px;align-items:center;margin-top:18px;padding:12px 14px;border-radius:12px;background:#eef8f2;color:#1b5a3f;font-size:12.5px;line-height:1.4}
-.priv svg{flex:none}
-.foot{padding:12px 32px 16px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mute);display:flex;justify-content:space-between;background:#fafcfb}
-.foot .ver{font-weight:700;color:var(--g2)}
-@media(max-width:520px){.steps{grid-template-columns:1fr}.body,.org{padding-left:20px;padding-right:20px}}
-</style>
+<title>zPDF Convert</title>
+<link rel="stylesheet" href="ferramentas/comum.css?v=2.0.0">
 </head>
 <body>
-<div class="card">
- <header class="org">
-  <div class="row"><span class="full">Diretoria de Modernização, Tecnologia da Informação e Comunicação</span><span class="sig">DIRMTIC</span></div>
-  <div class="row"><span class="full">Divisão de Infraestrutura de TI</span><span class="sig">DIVINF</span></div>
- </header>
- <div class="body">
-  <div class="hero">
-   <div class="logo">
-    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.500-2 10-.5V19c-2.500-1.500-6-1.500-10 .5-4-2-7.500-2-10-.5z"/><path d="M12 6v13.500"/></svg>
-   </div>
-   <div>
-    <h1>PDF → Flipbook</h1>
-    <p class="sub">Transforme um PDF em um livro virtual com virada de página, em um único arquivo que abre em qualquer navegador.</p>
-   </div>
-  </div>
-
-  <div id="drop" role="button" tabindex="0" aria-label="Escolher arquivo PDF">
-   <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#2e9a6b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-5m0 0-2 2m2-2 2 2"/></svg>
-   <b>Arraste o PDF aqui</b>
-   <span>ou clique para escolher o arquivo</span>
-  </div>
-  <input type="file" id="file" accept="application/pdf,.pdf" hidden>
-  <div id="status"></div>
-  <div class="bar" id="bar"><i id="bi"></i></div>
-  <button class="dl" id="dl">⬇ Baixar novamente</button>
-
-  <div class="steps">
-   <div><b>1 · Escolha</b>Selecione o PDF do seu computador.</div>
-   <div><b>2 · Converta</b>A conversão é automática e leva poucos segundos.</div>
-   <div><b>3 · Use</b>O arquivo .html é baixado e abre em qualquer lugar.</div>
-  </div>
-
-  <div class="priv">
-   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1b5a3f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-   <span><b>Documentos protegidos.</b> A conversão acontece no seu navegador. O arquivo não é enviado a nenhum servidor.</span>
-  </div>
- </div>
- <footer class="foot"><span>DIRMTIC · DIVINF · <a href="ferramentas/" style="color:inherit">Mais ferramentas PDF →</a></span> <span class="ver"></span></footer>
+<div id="content">
+<div class="tools-grid">
+ <a class="tcard" href="flipbook.html"><div class="ic"><svg viewBox="0 0 24 24"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg></div><div><b>PDF → Flipbook</b><span>Livro virtual com virada de página, em um único arquivo.</span></div></a>
+ <a class="tcard" href="ferramentas/pdf-para-imagem.html"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-8 8"/></svg></div><div><b>PDF → Imagem</b><span>Cada página vira PNG ou JPG (ZIP se houver várias).</span></div></a>
+ <a class="tcard" href="ferramentas/imagem-para-pdf.html"><div class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m8 17 3-3 2 2 2-2 2 3"/></svg></div><div><b>Imagem → PDF</b><span>Junte fotos e digitalizações em um único PDF.</span></div></a>
+ <a class="tcard" href="ferramentas/juntar.html"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="9" height="12" rx="1.5"/><rect x="12" y="9" width="9" height="12" rx="1.5"/></svg></div><div><b>Juntar PDFs</b><span>Una vários PDFs em um só, na ordem que quiser.</span></div></a>
+ <a class="tcard" href="ferramentas/organizar.html"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="9" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17h7m-3-3 3 3-3 3"/></svg></div><div><b>Dividir e organizar</b><span>Reordene, gire, exclua e separe páginas.</span></div></a>
+ <a class="tcard" href="ferramentas/comprimir.html"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 14h6v6m10-10h-6V4M14 10l7-7M3 21l7-7"/></svg></div><div><b>Comprimir PDF</b><span>Reduza o tamanho para enviar por e-mail ou sistema.</span></div></a>
+ <a class="tcard" href="ferramentas/pdf-para-texto.html"><div class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg></div><div><b>PDF → Texto</b><span>Extraia o texto do PDF para um arquivo .txt.</span></div></a>
+ <a class="tcard" href="ferramentas/marca-dagua.html"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></div><div><b>Marca d'água</b><span>Aplique um texto ou uma imagem sobre as páginas.</span></div></a>
+ <a class="tcard" href="ferramentas/numerar.html"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9l2-1.5V16M13 16h4"/></svg></div><div><b>Numerar páginas</b><span>Acrescente o número em cada página do PDF.</span></div></a>
+ <a class="tcard" href="ferramentas/ocr.html"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></div><div><b>OCR · Digitalizados</b><span>Reconheça o texto de PDFs escaneados e gere PDF pesquisável.</span></div></a>
 </div>
-<script>
-const $=id=>document.getElementById(id);
-const drop=$('drop'),file=$('file');
-drop.onclick=()=>{if(!busy)file.click()};
-drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();drop.click()}};
-drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
-drop.ondragleave=()=>drop.classList.remove('over');
-drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f)convert(f)};
-file.onchange=()=>{if(file.files[0])convert(file.files[0]);file.value=''};
-
-const VERSION='1.4.0';
-// escala proporcional ao tamanho da tela (notebook até telas interativas de 75")
-function fit(){const u=Math.max(1,Math.min(3,Math.min(innerWidth/1536,innerHeight/864)));document.querySelector('.card').style.zoom=u.toFixed(3)}
-fit();addEventListener('resize',fit);
-document.querySelectorAll('.ver').forEach(e=>e.textContent='v'+VERSION);
-// pdf.js usado só para validar o PDF antes de converter
-{const sc=document.createElement('script');sc.src='vendor/pdf.min.js?v='+VERSION;document.head.appendChild(sc)}
-const cache={};
-// ?v= evita misturar conversor novo com leitor antigo guardado em cache após uma atualização
-async function txt(u){return cache[u]||(cache[u]=await fetch(u+'?v='+VERSION,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('Falha ao carregar '+u);return r.text()}).catch(e=>{delete cache[u];throw location.protocol==='file:'?new Error('abra o conversor pelo site (o arquivo local não consegue carregar o leitor).'):e}))}
-const safe=s=>s.replace(/<\/script/gi,'<\\/script');
-function toB64(buf){const a=new Uint8Array(buf);let out=[];const C=0x8000;for(let i=0;i<a.length;i+=C)out.push(String.fromCharCode.apply(null,a.subarray(i,i+C)));return btoa(out.join(''))}
-function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-let lastUrl=null,lastName='',busy=false;
-// valida o PDF antes de gerar (arquivo corrompido, senha, nº de páginas)
-async function inspect(buf){
-  if(!window.pdfjsLib)return {pages:null};
-  pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js?v='+VERSION;
-  const task=pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0)),isEvalSupported:false});
-  let locked=false;task.onPassword=()=>{locked=true;task.destroy()};
-  try{const d=await task.promise;const pages=d.numPages;d.destroy();return {pages}}
-  catch(e){if(locked||e.name==='PasswordException')return {pages:null,locked:true};throw new Error('o arquivo não parece ser um PDF válido ('+e.message+').')}
-}
-
-async function convert(f){
-  if(busy)return;
-  if(!/\.pdf$/i.test(f.name)&&f.type!=='application/pdf'){$('status').textContent='Selecione um arquivo PDF.';return}
-  busy=true;drop.style.opacity=.55;
-  $('dl').style.display='none';$('bar').style.display='block';
-  const set=(m,p)=>{$('status').textContent=m;$('bi').style.width=p+'%'};
-  try{
-    set('Lendo o PDF…',10);
-    const buf=await f.arrayBuffer();
-    const head=new TextDecoder().decode(new Uint8Array(buf.slice(0,1024)));
-    if(!head.includes('%PDF'))throw new Error('o arquivo não é um PDF.');
-    set('Verificando o PDF…',20);
-    const info=await inspect(buf);
-    set('Carregando o leitor…',30);
-    const [tpl,pdfjs,worker,flip]=await Promise.all([txt('viewer-template.html'),txt('vendor/pdf.min.js'),txt('vendor/pdf.worker.min.js'),txt('vendor/page-flip.browser.js')]);
-    set('Embutindo o documento…',60);
-    const b64=toB64(buf);
-    const title=f.name.replace(/\.pdf$/i,'');
-    set('Montando o flipbook…',85);
-    const html=tpl
-      .replace('__TITLE__',()=>esc(title))
-      .replace(/__VERSION__/g,()=>VERSION)
-      .replace('__PDFJS__',()=>safe(pdfjs))
-      .replace('__FLIP__',()=>safe(flip))
-      .replace('__WORKER__',()=>safe(worker))
-      .replace('__PDFB64__',()=>b64);
-    if(lastUrl)URL.revokeObjectURL(lastUrl);
-    lastUrl=URL.createObjectURL(new Blob([html],{type:'text/html'}));
-    lastName=title+' - flipbook.html';
-    save();
-    set('Pronto! "'+lastName+'" foi baixado ('+(info.pages?info.pages+(info.pages===1?' página, ':' páginas, '):'')+(html.length/1048576).toFixed(1)+' MB).'+(info.locked?' Atenção: o PDF tem senha; quem abrir o flipbook precisará digitá-la.':''),100);
-    $('dl').style.display='inline-block';
-  }catch(e){set('Erro: '+e.message,0)}
-  finally{busy=false;drop.style.opacity=''}
-}
-function save(){const a=document.createElement('a');a.href=lastUrl;a.download=lastName;document.body.appendChild(a);a.click();a.remove()}
-$('dl').onclick=save;
-</script>
+</div>
+<script src="ferramentas/comum.js?v=2.0.0"></script>
+<script>shell({titulo:'zPDF Convert',sub:'Conversão e edição de PDF direto no navegador, sem enviar o arquivo a nenhum servidor.',icon:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/>',wide:true,back:false})</script>
 </body>
 </html>

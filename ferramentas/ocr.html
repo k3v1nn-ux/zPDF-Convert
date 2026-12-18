@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OCR</title>
-<link rel="stylesheet" href="comum.css?v=1.4.0">
+<link rel="stylesheet" href="comum.css?v=2.0.0">
 </head>
 <body>
 <div id="content">
@@ -22,7 +22,7 @@
 <div class="status" id="status" role="status" aria-live="polite"></div>
 <div class="bar" id="bar"><i id="bi"></i></div>
 </div>
-<script src="comum.js?v=1.4.0"></script>
+<script src="comum.js?v=2.0.0"></script>
 <script>
 shell({titulo:'OCR · Texto de digitalizados',sub:'Reconheça o texto de PDFs digitalizados e gere um PDF pesquisável.',icon:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9h8M8 12h8M8 15h5"/>'});
 let bytes=null,doc=null,fname='',busy=false,cancelled=false,worker=null,abortRun=null;

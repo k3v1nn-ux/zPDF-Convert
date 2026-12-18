@@ -2,6 +2,16 @@
 
 Versionamento: `MAIOR.MENOR.CORREÇÃO`. Correção = ajuste/bug; Menor = funcionalidade nova; Maior = mudança que quebra o uso.
 
+## 2.0.0
+
+O site passa a se chamar **zPDF Convert** e a página inicial é o painel de ferramentas.
+- **Mudança de endereço:** o conversor de flipbook agora fica em `flipbook.html` (antes era a página inicial). O endereço antigo do painel (`/ferramentas/`) redireciona para a página inicial. O leitor e a conversão do flipbook não foram alterados.
+- Painel com todas as ferramentas em quadrados do mesmo tamanho (corrigida a grade, que empilhava as últimas).
+- Marca d'água: agora é possível escolher entre **texto** (escrito pelo usuário) ou **imagem** (PNG com transparência, JPG ou WebP), com disposição, tamanho e transparência.
+- Botão "Todas as ferramentas" com destaque ao passar o mouse.
+- Botão **Suporte** (GLPI) no cabeçalho; aparece quando o endereço é configurado em `ferramentas/comum.js` (`SUPORTE_URL`).
+- Atributo `hidden` passa a esconder elementos de forma consistente.
+
 ## 1.4.0
 
 Nova ferramenta **OCR · Digitalizados** (`ferramentas/ocr.html`): reconhece o texto de PDFs escaneados (português) e gera PDF pesquisável (texto invisível sobre as páginas originais) e/ou .txt. Pula páginas que já têm texto, tem estimativa de tempo e botão Cancelar.

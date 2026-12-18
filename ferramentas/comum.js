@@ -1,5 +1,5 @@
 /* Funções comuns das ferramentas PDF. Tudo roda no navegador; nada é enviado a servidor. */
-const VERSION='1.4.0'; // manter igual à constante de ../index.html
+const VERSION='2.0.0'; // manter igual à constante de ../index.html
 const $=id=>document.getElementById(id);
 
 const ICONS={
@@ -16,24 +16,30 @@ const ICONS={
 
 const fit=()=>{const u=Math.max(1,Math.min(3,Math.min(innerWidth/1536,innerHeight/864)));const c=document.querySelector('.card');if(c)c.style.zoom=u.toFixed(3)};
 
+const SUPORTE_URL='__SUPORTE_URL__'; // endereço do GLPI (abrir chamado)
+const IN_TOOLS=/\/ferramentas\//.test(location.pathname);
+const ROOT=IN_TOOLS?'../':'';
+const SITE='zPDF Convert';
+
 /* Monta a moldura padrão (cabeçalho do setor, título, rodapé) em volta de #content */
 function shell(o){
   const c=$('content');
   const card=document.createElement('div');card.className='card'+(o.wide?' wide':'');
+  const sup=SUPORTE_URL&&!SUPORTE_URL.startsWith('__')?'<a class="sup" href="'+SUPORTE_URL+'" target="_blank" rel="noopener" title="Abrir chamado no GLPI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.500" y="13" width="4" height="6" rx="1.500"/><rect x="17.500" y="13" width="4" height="6" rx="1.500"/><path d="M20 19c0 1.500-2 2.500-5 2.500"/></svg>Suporte</a>':'';
   card.innerHTML=
-   '<header class="org"><div class="row"><span class="full">Diretoria de Modernização, Tecnologia da Informação e Comunicação</span><span class="sig">DIRMTIC</span></div>'+
-   '<div class="row"><span class="full">Divisão de Infraestrutura de TI</span><span class="sig">DIVINF</span></div></header>'+
-   '<div class="body">'+(o.back===false?'':'<a class="back" href="./">← Todas as ferramentas</a>')+
+   '<header class="org"><div class="rows"><div class="row"><span class="full">Diretoria de Modernização, Tecnologia da Informação e Comunicação</span><span class="sig">DIRMTIC</span></div>'+
+   '<div class="row"><span class="full">Divisão de Infraestrutura de TI</span><span class="sig">DIVINF</span></div></div>'+sup+'</header>'+
+   '<div class="body">'+(o.back===false?'':'<a class="back" href="'+(ROOT||'./')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Todas as ferramentas</a>')+
    '<div class="hero"><div class="logo"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+o.icon+'</svg></div>'+
    '<div><h1></h1><p class="sub"></p></div></div><div class="slot"></div>'+
    '<div class="priv"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1b5a3f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'+
    '<span><b>Documentos protegidos.</b> Tudo acontece no seu navegador. Nenhum arquivo é enviado a servidor.</span></div></div>'+
-   '<footer class="foot"><span>DIRMTIC · DIVINF · <a href="../" style="color:inherit">Conversor de Flipbook</a></span><span class="ver">v'+VERSION+'</span></footer>';
+   '<footer class="foot"><span>'+SITE+' · DIRMTIC · DIVINF</span><span class="ver">v'+VERSION+'</span></footer>';
   card.querySelector('h1').textContent=o.titulo;
   card.querySelector('.sub').textContent=o.sub;
   card.querySelector('.slot').appendChild(c);
   document.body.prepend(card);
-  document.title=o.back===false?o.titulo:o.titulo+' · Ferramentas PDF';
+  document.title=o.back===false?SITE:o.titulo+' · '+SITE;
   fit();addEventListener('resize',fit);
 }
 
@@ -151,3 +157,11 @@ function drawVisual(page,vx,vy,text,o){
 function visualSize(page){const R=page.getRotation().angle%180,{width:W,height:H}=page.getSize();return R?{w:H,h:W}:{w:W,h:H}}
 // fontes padrão do PDF só aceitam caracteres do alfabeto latino (com acentos); avisa em português
 function safeWidth(font,text){try{return font.widthOfTextAtSize(text,1)}catch(e){throw new Error('o texto tem caracteres que a fonte do PDF não suporta (use letras, números e acentos comuns).')}}
+
+/* Desenha uma imagem do pdf-lib em coordenadas "como a página aparece" (canto inferior esquerdo da imagem em vx,vy) */
+function drawVisualImage(page,img,vx,vy,w,h,o){
+  const {degrees}=PDFLib,R=page.getRotation().angle%360,{width:W,height:H}=page.getSize();
+  let x,y;
+  if(R===0){x=vx;y=vy}else if(R===90){x=W-vy;y=vx}else if(R===180){x=W-vx;y=H-vy}else{x=vy;y=H-vx}
+  page.drawImage(img,{x,y,width:w,height:h,rotate:degrees(((o.angle||0)+R)%360),opacity:o.opacity});
+}
