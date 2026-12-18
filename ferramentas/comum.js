@@ -1,5 +1,5 @@
 /* Funções comuns das ferramentas PDF. Tudo roda no navegador; nada é enviado a servidor. */
-const VERSION='2.4.1'; // manter igual à constante de ../index.html
+const VERSION='2.4.2'; // manter igual à constante de ../index.html
 const $=id=>document.getElementById(id);
 
 /* Tema claro/escuro: segue o sistema até a pessoa escolher; a escolha fica salva neste navegador */
@@ -41,7 +41,7 @@ function shell(o){
    '<div><h1></h1><p class="sub"></p></div></div><div class="slot"></div>'+
    '<div class="priv"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1b5a3f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'+
    '<span><b>Documentos protegidos.</b> Tudo acontece no seu navegador. Nenhum arquivo é enviado a servidor.</span></div></div>'+
-   '<footer class="foot"><span>'+SITE+' · DIRMTIC · DIVINF</span><a class="ver" href="'+(ROOT||'./')+'novidades.html" title="Ver as novidades">v'+VERSION+'</a></footer>';
+   '<footer class="foot"><span>'+SITE+' · DIRMTIC · DIVINF · por <a href="https://github.com/k3v1nn-ux" target="_blank" rel="noopener" style="color:inherit">k3v1nn-ux</a></span><a class="ver" href="'+(ROOT||'./')+'novidades.html" title="Ver as novidades">v'+VERSION+'</a></footer>';
   card.querySelector('h1').textContent=o.titulo;
   card.querySelector('.sub').textContent=o.sub;
   card.querySelector('.slot').appendChild(c);

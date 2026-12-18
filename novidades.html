@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Novidades</title>
-<link rel="stylesheet" href="ferramentas/comum.css?v=2.4.1">
+<link rel="stylesheet" href="ferramentas/comum.css?v=2.4.2">
 <style>
 .nv h2{margin:0 0 2px;font-size:22px;letter-spacing:-.01em}
 .nv .meta{color:var(--mute);font-size:13px;margin-bottom:14px}
@@ -31,12 +31,13 @@
 <div id="content">
 <div class="nv" id="nv"></div>
 </div>
-<script src="ferramentas/comum.js?v=2.4.1"></script>
+<script src="ferramentas/comum.js?v=2.4.2"></script>
 <script>
 shell({titulo:'Novidades',sub:'O que mudou em cada versão do Ant4res PDF Convert.',icon:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>'});
 
 // Para registrar uma nova versão: acrescente um item NO INÍCIO da lista. Tipos: add (novo), chg (alterado), fix (corrigido).
 const REL=[
+ {v:'2.4.2',d:'18/12/2026',s:'Crédito do autor no rodapé.',i:[['chg','O rodapé de todas as telas passa a mostrar “por k3v1nn-ux”, com link para o perfil no GitHub.']]},
  {v:'2.4.1',d:'18/12/2026',s:'O aplicativo passa a se chamar Ant4res PDF Convert.',i:[['chg','Novo nome em todas as telas, no ícone instalado e no rodapé. Quem já instalou o aplicativo recebe o aviso “Atualizar agora” e passa a ver o nome novo.'],['chg','O endereço do site continua o mesmo por enquanto.']]},
  {v:'2.4.0',d:'17/12/2026',s:'O Ant4res PDF Convert agora pode ser instalado como aplicativo e continua funcionando sem internet.',
   i:[['add','Instalar como aplicativo: botão “Instalar” no cabeçalho (Chrome, Edge e navegadores compatíveis). O zPDF ganha ícone próprio e abre em janela, sem barra de endereço.'],

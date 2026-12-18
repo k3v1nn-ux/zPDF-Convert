@@ -2,6 +2,10 @@
 
 Versionamento: `MAIOR.MENOR.CORREÇÃO`. Correção = ajuste/bug; Menor = funcionalidade nova; Maior = mudança que quebra o uso.
 
+## 2.4.2
+
+Crédito do autor (**k3v1nn-ux**, com link para o GitHub) no rodapé de todas as telas e do leitor do flipbook. Versão do cache do aplicativo atualizada para que quem já instalou veja o rodapé novo.
+
 ## 2.4.1
 
 O aplicativo passa a se chamar **Ant4res PDF Convert** (telas, manifesto, rodapé, README). O endereço do site e o nome do repositório não mudaram.
