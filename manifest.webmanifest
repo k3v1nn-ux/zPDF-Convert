@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "zPDF Convert",
-  "short_name": "zPDF",
+  "name": "Ant4res PDF Convert",
+  "short_name": "Ant4res PDF",
   "description": "Ferramentas de PDF direto no navegador, sem enviar arquivos a nenhum servidor. DIRMTIC · DIVINF.",
   "lang": "pt-BR",
   "start_url": "./",
