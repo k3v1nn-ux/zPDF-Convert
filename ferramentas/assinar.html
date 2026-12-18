@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Assinar e carimbar</title>
-<link rel="stylesheet" href="comum.css?v=2.4.6">
+<link rel="stylesheet" href="comum.css?v=2.5.0">
 </head>
 <body>
 <div id="content">
@@ -39,13 +39,13 @@
   <div class="range"><input type="range" id="size" min="8" max="60" step="1" value="24"><output id="size-v"></output></div></label></div>
  <div id="pv"></div>
  <div class="note"><b>Clique na pré-visualização</b> para escolher onde a assinatura ou o carimbo fica (clique de novo para mudar). Isto é uma marca visual: <b>não tem validade de assinatura digital</b> com certificado (ICP-Brasil).</div>
- <div class="confirm">Confira a pré-visualização acima. Ao confirmar, o PDF é gerado e baixado.</div>
+ <div class="confirm">Confira a pré-visualização. Ao confirmar, o PDF é gerado e baixado.</div>
  <div class="btns"><button class="go" id="go">Confirmar e baixar PDF</button></div>
 </div>
 <div class="status" id="status" role="status" aria-live="polite"></div>
 <div class="bar" id="bar"><i id="bi"></i></div>
 </div>
-<script src="comum.js?v=2.4.6"></script>
+<script src="comum.js?v=2.5.0"></script>
 <script>
 shell({titulo:'Assinar e carimbar',sub:'Insira sua assinatura (desenhada ou de imagem) ou um carimbo como RECEBIDO ou CÓPIA, no lugar que você escolher.',icon:'<path d="M3 17c3-6 5-9 7-9s1 5 3 5 3-3 4-3 2 1 4 1"/><path d="M3 21h18"/>'});
 let bytes=null,src=null,fname='',busy=false,count=0,imgBitmap=null,hasInk=false;

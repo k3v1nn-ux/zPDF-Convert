@@ -2,6 +2,10 @@
 
 Versionamento: `MAIOR.MENOR.CORREÇÃO`. Correção = ajuste/bug; Menor = funcionalidade nova; Maior = mudança que quebra o uso.
 
+## 2.5.0
+
+**Layout em duas colunas** nas ferramentas com pré-visualização (Girar, Cortar, Tarja, Assinar, Marca d'água, Numerar, Comprimir, OCR, PDF → Imagem, PDF → Texto, Imagem → PDF): em telas largas (a partir de 1000 px) as opções ficam à esquerda, com rolagem própria, e a pré-visualização fica fixa ao lado, sem precisar subir e descer. Em telas estreitas as colunas empilham, com a pré-visualização em cima. A linha de status fica fixa na base da tela. Ao abrir um arquivo, a área de trabalho é levada para a tela.
+
 ## 2.4.6
 
 Página de Novidades passa a listar só o que importa ao usuário (correções, funções novas, mudanças de layout); entradas sobre nome do aplicativo e crédito do autor foram retiradas. A CHANGELOG continua com o histórico completo.

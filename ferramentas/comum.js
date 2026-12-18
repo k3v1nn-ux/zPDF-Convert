@@ -1,5 +1,5 @@
 /* Funções comuns das ferramentas PDF. Tudo roda no navegador; nada é enviado a servidor. */
-const VERSION='2.4.6'; // manter igual à constante de ../index.html
+const VERSION='2.5.0'; // manter igual à constante de ../index.html
 const $=id=>document.getElementById(id);
 
 /* Tema claro/escuro: segue o sistema até a pessoa escolher; a escolha fica salva neste navegador */
@@ -340,3 +340,17 @@ function baseApoio(){
   }
   d.showModal();
 }
+
+/* ===== Layout em duas colunas: opções à esquerda (com rolagem própria) e pré-visualização ao lado ===== */
+function layoutLado(){
+  const panel=document.getElementById('panel'),pv=document.getElementById('pv');
+  if(!panel||!pv||pv.parentElement!==panel||panel.querySelector('.cols'))return;
+  const cols=document.createElement('div');cols.className='cols';
+  const esq=document.createElement('div');esq.className='esq';
+  const dir=document.createElement('div');dir.className='dir';
+  Array.from(panel.childNodes).forEach(n=>{if(n!==pv)esq.append(n)});
+  dir.append(pv);cols.append(esq,dir);panel.append(cols);panel.classList.add('lado');
+  // ao abrir um arquivo, leva a área de trabalho para a tela
+  new MutationObserver(()=>{if(!panel.hidden&&matchMedia('(min-width:1000px)').matches)cols.scrollIntoView({behavior:'smooth',block:'start'})}).observe(panel,{attributes:true,attributeFilter:['hidden']});
+}
+layoutLado();

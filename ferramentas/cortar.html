@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cortar margens</title>
-<link rel="stylesheet" href="comum.css?v=2.4.6">
+<link rel="stylesheet" href="comum.css?v=2.5.0">
 </head>
 <body>
 <div id="content">
@@ -27,13 +27,13 @@
  </div>
  <div id="pv"></div>
  <div class="note"><b>Atenção:</b> o corte só esconde as bordas; o conteúdo cortado continua dentro do arquivo. Para ocultar dados sensíveis de verdade, use a ferramenta <b>Tarja</b>.</div>
- <div class="confirm">Confira a pré-visualização acima. Ao confirmar, o PDF é gerado e baixado.</div>
+ <div class="confirm">Confira a pré-visualização. Ao confirmar, o PDF é gerado e baixado.</div>
  <div class="btns"><button class="go" id="go">Confirmar e baixar PDF</button></div>
 </div>
 <div class="status" id="status" role="status" aria-live="polite"></div>
 <div class="bar" id="bar"><i id="bi"></i></div>
 </div>
-<script src="comum.js?v=2.4.6"></script>
+<script src="comum.js?v=2.5.0"></script>
 <script>
 shell({titulo:'Cortar margens',sub:'Tire bordas e sombras de digitalizações, automaticamente ou escolhendo as margens.',icon:'<path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/>'});
 let bytes=null,src=null,pdoc=null,fname='',busy=false,count=0;

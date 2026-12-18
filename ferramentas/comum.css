@@ -165,3 +165,17 @@ html[data-theme=dark] .drop svg path{stroke:#4fc08c}
 .tcard.apoio{background:rgba(201,162,39,.13);border-color:#c9a227}
 .tcard.apoio:hover{background:rgba(201,162,39,.22);border-color:#b8901a;box-shadow:0 8px 20px rgba(201,162,39,.2)}
 .tcard.apoio .ic{background:linear-gradient(135deg,#b8901a,#d9b440)}
+
+/* duas colunas (telas largas): opções com rolagem própria e pré-visualização ao lado */
+#panel.lado .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+#panel.lado .dir{order:-1}
+@media(min-width:1000px){
+ .card:has(#panel.lado){width:min(1100px,100%)}
+ #panel.lado .cols{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);height:calc(100vh - 24px);min-height:420px;align-items:stretch}
+ #panel.lado .esq,#panel.lado .dir{order:0;height:100%;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+ #panel.lado .esq{padding-right:10px}
+ #panel.lado .esq>:first-child{margin-top:0}
+}
+@media(min-width:1000px){
+ #content:has(#panel.lado) .status:not(:empty){position:sticky;bottom:8px;z-index:5;background:var(--card);border-radius:10px;box-shadow:0 0 0 1px var(--line)}
+}
