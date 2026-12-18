@@ -2,9 +2,13 @@
 
 Versionamento: `MAIOR.MENOR.CORREÇÃO`. Correção = ajuste/bug; Menor = funcionalidade nova; Maior = mudança que quebra o uso.
 
+## 2.4.5
+
+**Base de apoio** passa a trazer só a **LGPD** e a **LAI** (o decreto foi retirado). Textos e links ajustados.
+
 ## 2.4.4
 
-**Base de apoio** (janela com trechos da LGPD, da LAI e do Decreto 7.845/2012, com link para o texto oficial), disponível na página inicial e na Tarja. Aviso da **Tarja** reforçado: além dos filtros prontos é possível digitar um texto, mas a busca automática só funciona em PDFs pesquisáveis (digitalizados pedem OCR antes); a análise do jurídico continua indicada.
+**Base de apoio** (janela com trechos da LGPD e da LAI, com link para o texto oficial), disponível na página inicial e na Tarja. Aviso da **Tarja** reforçado: além dos filtros prontos é possível digitar um texto, mas a busca automática só funciona em PDFs pesquisáveis (digitalizados pedem OCR antes); a análise do jurídico continua indicada.
 
 ## 2.4.3
 
