@@ -1,5 +1,5 @@
 /* Funções comuns das ferramentas PDF. Tudo roda no navegador; nada é enviado a servidor. */
-const VERSION='1.3.0'; // manter igual à constante de ../index.html
+const VERSION='1.4.0'; // manter igual à constante de ../index.html
 const $=id=>document.getElementById(id);
 
 const ICONS={

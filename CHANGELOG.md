@@ -2,6 +2,11 @@
 
 Versionamento: `MAIOR.MENOR.CORREÇÃO`. Correção = ajuste/bug; Menor = funcionalidade nova; Maior = mudança que quebra o uso.
 
+## 1.4.0
+
+Nova ferramenta **OCR · Digitalizados** (`ferramentas/ocr.html`): reconhece o texto de PDFs escaneados (português) e gera PDF pesquisável (texto invisível sobre as páginas originais) e/ou .txt. Pula páginas que já têm texto, tem estimativa de tempo e botão Cancelar.
+- Tesseract.js 5.1.1 e dados do idioma português ficam em `ferramentas/vendor/tesseract/` (nada vem de CDN). O leitor do flipbook segue inalterado.
+
 ## 1.3.0
 
 Três ferramentas novas em `ferramentas/`: **PDF → Texto** (.txt, avisa quando o PDF é só imagem), **Marca d'água** (diagonal, horizontal ou repetida; cor, tamanho e transparência) e **Numerar páginas** (posição, formato e número inicial). Ambas respeitam páginas giradas. O leitor do flipbook segue inalterado.
