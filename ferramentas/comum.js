@@ -1,5 +1,5 @@
 /* Funções comuns das ferramentas PDF. Tudo roda no navegador; nada é enviado a servidor. */
-const VERSION='2.3.0'; // manter igual à constante de ../index.html
+const VERSION='2.4.0'; // manter igual à constante de ../index.html
 const $=id=>document.getElementById(id);
 
 /* Tema claro/escuro: segue o sistema até a pessoa escolher; a escolha fica salva neste navegador */
@@ -35,7 +35,7 @@ function shell(o){
   const sup=SUPORTE_URL&&!SUPORTE_URL.startsWith('__')?'<a class="sup" href="'+SUPORTE_URL+'" target="_blank" rel="noopener" title="Abrir chamado no GLPI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.500" y="13" width="4" height="6" rx="1.500"/><rect x="17.500" y="13" width="4" height="6" rx="1.500"/><path d="M20 19c0 1.500-2 2.500-5 2.500"/></svg>Suporte</a>':'';
   card.innerHTML=
    '<header class="org"><div class="rows"><div class="row"><span class="full">Diretoria de Modernização, Tecnologia da Informação e Comunicação</span><span class="sig">DIRMTIC</span></div>'+
-   '<div class="row"><span class="full">Divisão de Infraestrutura de TI</span><span class="sig">DIVINF</span></div></div><div class="orgbtns"><button type="button" class="theme" onclick="toggleTheme()"><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg></button>'+sup+'</div></header>'+
+   '<div class="row"><span class="full">Divisão de Infraestrutura de TI</span><span class="sig">DIVINF</span></div></div><div class="orgbtns"><button type="button" class="inst" hidden onclick="instalarApp()" title="Instalar o zPDF Convert como aplicativo">Instalar</button><button type="button" class="theme" onclick="toggleTheme()"><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg></button>'+sup+'</div></header>'+
    '<div class="body">'+(o.back===false?'':'<a class="back" href="'+(ROOT||'./')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Todas as ferramentas</a>')+
    '<div class="hero"><div class="logo"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+o.icon+'</svg></div>'+
    '<div><h1></h1><p class="sub"></p></div></div><div class="slot"></div>'+
@@ -262,4 +262,46 @@ function makeQueue(host,o){
   function clear(){items.length=0;active=-1;render()}
   render();
   return {items,add,select,remove,mark,clear,get active(){return active}};
+}
+
+
+/* ===== Aplicativo instalável (PWA) =====
+   O service worker (sw.js, na raiz do site) guarda os arquivos do próprio site neste computador para funcionar sem internet.
+   Nada é enviado a servidor. */
+(function(){
+  const base=IN_TOOLS?'../':'',h=document.head,mk=(t,a)=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);h.appendChild(e)};
+  if(!document.querySelector('link[rel=manifest]')){
+    mk('link',{rel:'manifest',href:base+'manifest.webmanifest'});
+    mk('link',{rel:'icon',type:'image/png',href:base+'icons/favicon-32.png'});
+    mk('link',{rel:'apple-touch-icon',href:base+'icons/apple-touch-icon.png'});
+    mk('meta',{name:'theme-color',content:'#0f3d2b'});
+  }
+})();
+let _instEvt=null;
+const _standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function _showInst(){const b=document.querySelector('.inst');if(b)b.hidden=!_instEvt||_standalone()}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();_instEvt=e;_showInst()});
+addEventListener('appinstalled',()=>{_instEvt=null;_showInst()});
+async function instalarApp(){if(!_instEvt)return;_instEvt.prompt();try{await _instEvt.userChoice}catch(e){}_instEvt=null;_showInst()}
+addEventListener('DOMContentLoaded',_showInst);
+
+function _avisoAtualizacao(reg){
+  if(document.getElementById('upd'))return;
+  const d=document.createElement('div');d.id='upd';d.setAttribute('role','status');
+  d.innerHTML='<span>Há uma versão nova do zPDF Convert.</span><button type="button" class="go">Atualizar agora</button><button type="button" class="alt">Depois</button>';
+  d.querySelector('.go').onclick=()=>{d.querySelector('.go').disabled=true;if(reg.waiting)reg.waiting.postMessage({type:'SKIP'});else location.reload()};
+  d.querySelector('.alt').onclick=()=>d.remove();
+  document.body.appendChild(d);
+}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  const had=!!navigator.serviceWorker.controller;let reloading=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||reloading)return;reloading=true;location.reload()});
+  addEventListener('load',()=>{
+    navigator.serviceWorker.register(ROOT+'sw.js').then(reg=>{
+      const ask=()=>{if(reg.waiting&&navigator.serviceWorker.controller)_avisoAtualizacao(reg)};
+      ask();
+      reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(nw)nw.addEventListener('statechange',()=>{if(nw.state==='installed')ask()})});
+      reg.update().catch(()=>{});
+    }).catch(()=>{});
+  });
 }

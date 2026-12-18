@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Novidades</title>
-<link rel="stylesheet" href="ferramentas/comum.css?v=2.3.0">
+<link rel="stylesheet" href="ferramentas/comum.css?v=2.4.0">
 <style>
 .nv h2{margin:0 0 2px;font-size:22px;letter-spacing:-.01em}
 .nv .meta{color:var(--mute);font-size:13px;margin-bottom:14px}
@@ -31,12 +31,17 @@
 <div id="content">
 <div class="nv" id="nv"></div>
 </div>
-<script src="ferramentas/comum.js?v=2.3.0"></script>
+<script src="ferramentas/comum.js?v=2.4.0"></script>
 <script>
 shell({titulo:'Novidades',sub:'O que mudou em cada versão do zPDF Convert.',icon:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>'});
 
 // Para registrar uma nova versão: acrescente um item NO INÍCIO da lista. Tipos: add (novo), chg (alterado), fix (corrigido).
 const REL=[
+ {v:'2.4.0',d:'17/12/2026',s:'O zPDF Convert agora pode ser instalado como aplicativo e continua funcionando sem internet.',
+  i:[['add','Instalar como aplicativo: botão “Instalar” no cabeçalho (Chrome, Edge e navegadores compatíveis). O zPDF ganha ícone próprio e abre em janela, sem barra de endereço.'],
+     ['add','Funciona sem internet: depois da primeira visita, as páginas e as ferramentas (inclusive OCR e Senha do PDF) ficam guardadas neste computador. Nenhum documento seu é guardado ou enviado: só os arquivos do próprio site.'],
+     ['add','Aviso de atualização: quando sai uma versão nova, aparece “Atualizar agora”; nada é recarregado sozinho enquanto você trabalha.'],
+     ['add','Atalhos no ícone do aplicativo para Flipbook, Comprimir, OCR e Juntar.']]},
  {v:'2.3.0',d:'17/12/2026',s:'Cinco ferramentas novas (senha, cortar margens, assinar e carimbar, tarja de dados sensíveis e girar páginas), fila de vários arquivos no OCR e em Comprimir, modo escuro e esta página de novidades.',
   i:[['add','Senha do PDF: proteja um PDF com senha (criptografia AES de 256 bits, com opção de impedir impressão, cópia e edição) ou remova a senha de um arquivo que você pode abrir. O texto e as imagens são mantidos.'],
      ['add','Cortar margens: tira bordas e sombras de digitalizações, automaticamente (detecta o conteúdo) ou com margens em milímetros, com pré-visualização.'],

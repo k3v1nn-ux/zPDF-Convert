@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PDF → Flipbook · zPDF Convert</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0f3d2b">
 <style>
 :root{--g1:#0f3d2b;--g2:#1f6b4a;--g3:#2e9a6b;--gold:#f2b705;--ink:#17231d;--mute:#5d6b64;--line:#e3ebe6}
 *{box-sizing:border-box}
@@ -101,7 +105,7 @@ drop.ondragleave=()=>drop.classList.remove('over');
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f)convert(f)};
 file.onchange=()=>{if(file.files[0])convert(file.files[0]);file.value=''};
 
-const VERSION='2.3.0';
+const VERSION='2.4.0';
 // escala proporcional ao tamanho da tela (notebook até telas interativas de 75")
 function fit(){const u=Math.max(1,Math.min(3,Math.min(innerWidth/1536,innerHeight/864)));document.querySelector('.card').style.zoom=u.toFixed(3)}
 fit();addEventListener('resize',fit);
@@ -163,5 +167,6 @@ async function convert(f){
 function save(){const a=document.createElement('a');a.href=lastUrl;a.download=lastName;document.body.appendChild(a);a.click();a.remove()}
 $('dl').onclick=save;
 </script>
+<script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>

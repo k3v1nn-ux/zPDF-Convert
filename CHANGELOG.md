@@ -2,6 +2,15 @@
 
 Versionamento: `MAIOR.MENOR.CORREÇÃO`. Correção = ajuste/bug; Menor = funcionalidade nova; Maior = mudança que quebra o uso.
 
+## 2.4.0
+
+**Aplicativo instalável (PWA) e uso sem internet.**
+- `manifest.webmanifest`, ícones (`icons/`) e `sw.js` (service worker) na raiz. Botão **Instalar** no cabeçalho quando o navegador permite; atalhos para Flipbook, Comprimir, OCR e Juntar.
+- Depois da primeira visita, páginas e ferramentas (inclusive OCR e Senha do PDF) funcionam **sem internet**. Só arquivos do próprio site são guardados; nenhum documento é guardado ou enviado.
+- Com internet, o site sempre busca a versão mais nova. Quando há versão nova, aparece o aviso "Atualizar agora" (nada recarrega sozinho).
+- O leitor do flipbook e a conversão não foram alterados; `flipbook.html` só ganhou o manifesto e o registro do service worker.
+- **Para publicar uma versão nova:** além de `VERSION` em `flipbook.html` e `ferramentas/comum.js`, atualizar `VERSION` em `sw.js` e, se houver arquivo novo (ferramenta, biblioteca), incluí-lo na lista `CORE`/`HEAVY` de `sw.js`.
+
 ## 2.3.0
 
 **Cinco ferramentas novas, fila de arquivos, modo escuro e página de Novidades.**
