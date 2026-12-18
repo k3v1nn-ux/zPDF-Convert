@@ -2,6 +2,15 @@
 
 Versionamento: `MAIOR.MENOR.CORREÇÃO`. Correção = ajuste/bug; Menor = funcionalidade nova; Maior = mudança que quebra o uso.
 
+## 2.1.0
+
+**Pré-visualização antes de confirmar.** Nas ferramentas, o resultado aparece na tela (gerado pelo mesmo código que gera o arquivo final) e só é baixado depois de "Confirmar e baixar".
+- **Marca d'água:** controle deslizante de transparência com a porcentagem, prévia ao vivo (texto, cor, imagem, disposição, tamanho e intervalo), navegação entre páginas.
+- **Numerar páginas, Imagem → PDF, PDF → Imagem, PDF → Texto, Comprimir** (mostra a página comprimida e estimativa do tamanho final) e **OCR** (botão para testar a leitura na página exibida).
+- **Dividir e organizar / Juntar:** a grade/lista já é a prévia; botões renomeados para "Confirmar e baixar".
+- Corrigida uma corrida em que a mensagem da prévia podia ficar desatualizada ao trocar de página rapidamente.
+- O repositório foi renomeado para `zPDF-Convert` (novo endereço do site: `https://k3v1nn-ux.github.io/zPDF-Convert/`).
+
 ## 2.0.0
 
 O site passa a se chamar **zPDF Convert** e a página inicial é o painel de ferramentas.

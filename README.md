@@ -1,4 +1,4 @@
-# zPDF Convert (v2.0.0) — PDF → Flipbook e ferramentas PDF
+# zPDF Convert (v2.1.0) — PDF → Flipbook e ferramentas PDF
 
 Escolha um PDF e receba um único arquivo `.html` com o flipbook (capa sozinha, páginas em par, miniaturas, zoom, tela cheia, busca, baixar e imprimir). O arquivo gerado abre com dois cliques em qualquer navegador, inclusive sem internet.
 
@@ -24,9 +24,9 @@ Número de versão (`MAIOR.MENOR.CORREÇÃO`) exibido no conversor e no canto de
 ## Telas
 O leitor ajusta a interface ao tamanho da tela (notebook, monitor 4K, telas interativas de 75", tablet e celular), escolhe sozinho entre páginas em par ou página única e se reajusta ao redimensionar. Pensado para computador; não abre dentro do WhatsApp/visualização rápida (bloqueiam JavaScript).
 
-## Ferramentas PDF (v2.0.0)
+## Ferramentas PDF (v2.1.0)
 
 Em `ferramentas/`: PDF → Imagem, Imagem → PDF, Juntar, Dividir/organizar, Comprimir, PDF → Texto, Marca d'água, Numerar páginas e OCR. Tudo roda no navegador.
 Ao mudar de versão, atualizar `VERSION` em `index.html` **e** em `ferramentas/comum.js` (e o `?v=` dos HTML das ferramentas).
 
-**Estrutura (v2.0.0):** `index.html` = painel (página inicial); `flipbook.html` = conversor de flipbook; `ferramentas/` = demais ferramentas. Suporte: definir `SUPORTE_URL` em `ferramentas/comum.js` (GLPI).
+**Estrutura (v2.1.0):** `index.html` = painel (página inicial); `flipbook.html` = conversor de flipbook; `ferramentas/` = demais ferramentas. Suporte: definir `SUPORTE_URL` em `ferramentas/comum.js` (GLPI).

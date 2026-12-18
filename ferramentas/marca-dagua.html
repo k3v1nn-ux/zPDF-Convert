@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Marca d'água</title>
-<link rel="stylesheet" href="comum.css?v=2.0.0">
+<link rel="stylesheet" href="comum.css?v=2.1.0">
 </head>
 <body>
 <div id="content">
@@ -15,7 +15,7 @@
   <label>Tipo de marca d'água<select id="kind"><option value="text">Texto</option><option value="img">Imagem</option></select></label>
  </div>
  <div class="opts" id="g-text">
-  <label>Texto (você pode escrever o que quiser)<input type="text" id="txt" value="CONFIDENCIAL" maxlength="80"></label>
+  <label>Texto (escreva o que quiser)<input type="text" id="txt" value="CONFIDENCIAL" maxlength="80"></label>
   <label>Cor<select id="col"><option value="gray">Cinza</option><option value="red">Vermelho</option><option value="blue">Azul</option><option value="black">Preto</option></select></label>
  </div>
  <div id="g-img" hidden>
@@ -25,78 +25,95 @@
  <div class="opts">
   <label>Disposição<select id="lay"></select></label>
   <label>Tamanho<select id="sz"><option value="0.35">Pequeno</option><option value="0.55" selected>Médio</option><option value="0.75">Grande</option></select></label>
-  <label>Transparência<select id="op"><option value="0.12">Bem suave</option><option value="0.25" selected>Suave</option><option value="0.45">Forte</option><option value="0.8">Quase opaca</option></select></label>
   <label>Páginas (vazio = todas)<input type="text" id="range" placeholder="ex.: 1-3,5"></label>
  </div>
- <div class="btns"><button class="go" id="go">Aplicar e baixar PDF</button></div>
+ <div class="opts"><label>Transparência
+  <div class="range"><input type="range" id="op" min="0" max="95" step="5" value="75"><output id="op-v"></output></div></label></div>
+ <div id="pv"></div>
+ <div class="confirm">Confira a pré-visualização acima. Ao confirmar, o PDF é gerado e baixado.</div>
+ <div class="btns"><button class="go" id="go">Confirmar e baixar PDF</button></div>
 </div>
 <div class="status" id="status" role="status" aria-live="polite"></div>
 <div class="bar" id="bar"><i id="bi"></i></div>
 </div>
-<script src="comum.js?v=2.0.0"></script>
+<script src="comum.js?v=2.1.0"></script>
 <script>
 shell({titulo:"Marca d'água",sub:'Aplique um texto (escrito por você) ou uma imagem sobre as páginas de um PDF.',icon:'<path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/>'});
-let bytes=null,fname='',busy=false,count=0;
+let bytes=null,src=null,fname='',busy=false,count=0,imgBytes=null;
+const LAY={text:[['diag','Diagonal no centro'],['horiz','Horizontal no centro'],['tile','Repetida na página']],img:[['center','Centralizada'],['tile','Repetida na página'],['corner','Canto inferior direito']]};
+
+const pv=previewPanel($('pv'),{count:()=>count,draw:async(i,box,msg,stale)=>{
+  const {PDFDocument}=PDFLib;
+  const one=await PDFDocument.create();const [cp]=await one.copyPages(src,[i]);one.addPage(cp);
+  let sel;try{sel=new Set(parseRange($('range').value,count))}catch(e){sel=new Set([i+1]);msg.textContent=e.message}
+  if(!sel.has(i+1))msg.textContent='Esta página não está no intervalo escolhido e ficará sem marca d\'água.';
+  else{try{await applyMark(one,[0],settings())}catch(e){msg.textContent=e.message}}
+  await showPdfBytes(box,await one.save(),stale);
+}});
+const upd=()=>pv.refresh();
+
 dropzone($('drop'),{label:'Arraste o PDF aqui',accept:'application/pdf,.pdf',filter:isPdf,erro:'Selecione um arquivo PDF.',onFiles:async([f])=>{
   if(busy)return;busy=true;progress(null);status('Abrindo o PDF…');$('range').value='';$('panel').hidden=true;
   try{await needPdfLib();bytes=new Uint8Array(await f.arrayBuffer());
-    const d=await PDFLib.PDFDocument.load(bytes,{updateMetadata:false});count=d.getPageCount();fname=baseName(f.name);
-    $('info').textContent=f.name+' · '+count+(count===1?' página':' páginas')+' · '+fmtSize(f.size);$('panel').hidden=false;status('')}
+    src=await PDFLib.PDFDocument.load(bytes,{updateMetadata:false});count=src.getPageCount();fname=baseName(f.name);
+    $('info').textContent=f.name+' · '+count+(count===1?' página':' páginas')+' · '+fmtSize(f.size);$('panel').hidden=false;status('');pv.index=0;pv.now()}
   catch(e){status('Erro: '+libError(e),true)}finally{busy=false}}});
-const LAY={text:[['diag','Diagonal no centro'],['horiz','Horizontal no centro'],['tile','Repetida na página']],img:[['center','Centralizada'],['tile','Repetida na página'],['corner','Canto inferior direito']]};
-let imgBytes=null;
+
 function setKind(){const k=$('kind').value;$('g-text').hidden=k!=='text';$('g-img').hidden=k!=='img';
-  $('lay').innerHTML=LAY[k].map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('');
-  $('go').textContent='Aplicar e baixar PDF'}
-$('kind').onchange=setKind;setKind();
-dropzone($('imgdrop'),{label:'Escolha a imagem da marca d\'água',hint:'PNG (com fundo transparente), JPG ou WebP',accept:'image/*',filter:isImg,erro:'Selecione uma imagem.',onFiles:async([f])=>{
+  $('lay').innerHTML=LAY[k].map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')}
+$('kind').onchange=()=>{setKind();upd()};setKind();
+['txt','col','lay','sz','range'].forEach(id=>{$(id).addEventListener('input',upd);$(id).addEventListener('change',upd)});
+bindRange('op',v=>v+'%',upd);
+
+dropzone($('imgdrop'),{label:"Escolha a imagem da marca d'água",hint:'PNG (com fundo transparente), JPG ou WebP',accept:'image/*',filter:isImg,erro:'Selecione uma imagem.',onFiles:async([f])=>{
   try{const bmp=await createImageBitmap(f);const k=Math.min(1,2000/Math.max(bmp.width,bmp.height));
     const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close();
     const b=await canvasBlob(c,'image/png');freeCanvas(c);imgBytes=new Uint8Array(await b.arrayBuffer());
-    $('imgprev').src=URL.createObjectURL(b);$('imgname').textContent=f.name;$('imginfo').hidden=false;$('imgdrop').classList.add('compact');status('')}
+    $('imgprev').src=URL.createObjectURL(b);$('imgname').textContent=f.name;$('imginfo').hidden=false;$('imgdrop').classList.add('compact');status('');upd()}
   catch(e){imgBytes=null;status('Erro: não foi possível ler a imagem.',true)}}});
 
-$('go').onclick=async()=>{
-  if(busy||!bytes)return;
-  const kind=$('kind').value,text=$('txt').value.trim();
-  if(kind==='text'&&!text){status('Digite o texto da marca d\'água.',true);return}
-  if(kind==='img'&&!imgBytes){status('Escolha a imagem da marca d\'água.',true);return}
-  busy=true;$('go').disabled=true;
-  try{
-    const {PDFDocument,StandardFonts,rgb}=PDFLib;
-    const sel=new Set(parseRange($('range').value,count));
-    const doc=await PDFDocument.load(bytes,{updateMetadata:false});
-    const frac=+$('sz').value,op=+$('op').value,lay=$('lay').value;
-    let font,w1,color,img;
-    if(kind==='text'){font=await doc.embedFont(StandardFonts.HelveticaBold);w1=safeWidth(font,text);
-      color={gray:rgb(.4,.4,.4),red:rgb(.8,.1,.1),blue:rgb(.1,.25,.8),black:rgb(0,0,0)}[$('col').value]}
-    else img=await doc.embedPng(imgBytes);
-    const pages=doc.getPages();
-    for(let i=0;i<pages.length;i++){
-      if(!sel.has(i+1))continue;
-      status('Aplicando na página '+(i+1)+' de '+pages.length+'…');progress(i/pages.length*100);
-      const pg=pages[i],{w:W,h:H}=visualSize(pg);
-      if(kind==='text'){
-        const stamp=(cx,cy,size,ang)=>{
-          const t=ang*Math.PI/180,tw=w1*size,th=size*0.3;
-          drawVisual(pg,cx-(tw/2*Math.cos(t)-th*Math.sin(t)),cy-(tw/2*Math.sin(t)+th*Math.cos(t)),text,{size,font,color,opacity:op,angle:ang});
-        };
-        if(lay==='tile'){
-          const ang=30,size=Math.max(8,Math.min(W*0.28/w1,60));
-          for(let r=0;r<5;r++)for(let c=0;c<3;c++)stamp(W*(c+0.5)/3+(r%2?W*0.08:-W*0.08),H*(r+0.5)/5,size,ang);
-        }else if(lay==='horiz')stamp(W/2,H/2,Math.max(8,Math.min(W*frac/w1,300)),0);
-        else{const ang=Math.atan2(H,W)*180/Math.PI;stamp(W/2,H/2,Math.max(8,Math.min(Math.hypot(W,H)*frac/w1,300)),ang)}
-      }else{
-        const ar=img.height/img.width;
-        const put=(cx,cy,wi)=>{wi=Math.min(wi,H*0.9/ar);drawVisualImage(pg,img,cx-wi/2,cy-wi*ar/2,wi,wi*ar,{opacity:op})};
-        if(lay==='tile'){const wi=W*frac*0.4;for(let r=0;r<4;r++)for(let c=0;c<3;c++)put(W*(c+0.5)/3+(r%2?W*0.06:-W*0.06),H*(r+0.5)/4,wi)}
-        else if(lay==='corner'){const wi=Math.min(W*frac*0.5,H*0.4/ar),m=W*0.04;drawVisualImage(pg,img,W-m-wi,m,wi,wi*ar,{opacity:op})}
-        else put(W/2,H/2,W*frac*1.1);
-      }
+// lê as opções da tela (transparência: 0% = opaca, 95% = quase invisível)
+function settings(){return {kind:$('kind').value,text:$('txt').value.trim(),col:$('col').value,lay:$('lay').value,frac:+$('sz').value,op:Math.max(0.05,1-(+$('op').value)/100)}}
+
+// aplica a marca nas páginas (índices 0-based) de um documento; usada na prévia e no arquivo final
+async function applyMark(doc,idxs,S){
+  const {StandardFonts,rgb}=PDFLib;
+  if(S.kind==='text'&&!S.text)throw new Error("Digite o texto da marca d'água.");
+  if(S.kind==='img'&&!imgBytes)throw new Error("Escolha a imagem da marca d'água.");
+  let font,w1,color,img;
+  if(S.kind==='text'){font=await doc.embedFont(StandardFonts.HelveticaBold);w1=safeWidth(font,S.text);
+    color={gray:rgb(.4,.4,.4),red:rgb(.8,.1,.1),blue:rgb(.1,.25,.8),black:rgb(0,0,0)}[S.col]}
+  else img=await doc.embedPng(imgBytes);
+  const pages=doc.getPages(),{frac,op,lay}=S;
+  for(const i of idxs){
+    const pg=pages[i],{w:W,h:H}=visualSize(pg);
+    if(S.kind==='text'){
+      const stamp=(cx,cy,size,ang)=>{const t=ang*Math.PI/180,tw=w1*size,th=size*0.3;
+        drawVisual(pg,cx-(tw/2*Math.cos(t)-th*Math.sin(t)),cy-(tw/2*Math.sin(t)+th*Math.cos(t)),S.text,{size,font,color,opacity:op,angle:ang})};
+      if(lay==='tile'){const ang=30,size=Math.max(8,Math.min(W*0.28/w1,60));
+        for(let r=0;r<5;r++)for(let c=0;c<3;c++)stamp(W*(c+0.5)/3+(r%2?W*0.08:-W*0.08),H*(r+0.5)/5,size,ang)}
+      else if(lay==='horiz')stamp(W/2,H/2,Math.max(8,Math.min(W*frac/w1,300)),0);
+      else{const ang=Math.atan2(H,W)*180/Math.PI;stamp(W/2,H/2,Math.max(8,Math.min(Math.hypot(W,H)*frac/w1,300)),ang)}
+    }else{
+      const ar=img.height/img.width;
+      const put=(cx,cy,wi)=>{wi=Math.min(wi,H*0.9/ar);drawVisualImage(pg,img,cx-wi/2,cy-wi*ar/2,wi,wi*ar,{opacity:op})};
+      if(lay==='tile'){const wi=W*frac*0.4;for(let r=0;r<4;r++)for(let c=0;c<3;c++)put(W*(c+0.5)/3+(r%2?W*0.06:-W*0.06),H*(r+0.5)/4,wi)}
+      else if(lay==='corner'){const wi=Math.min(W*frac*0.5,H*0.4/ar),m=W*0.04;drawVisualImage(pg,img,W-m-wi,m,wi,wi*ar,{opacity:op})}
+      else put(W/2,H/2,W*frac*1.1);
     }
-    status('Gerando o PDF…');const out=await doc.save();
+  }
+}
+
+$('go').onclick=async()=>{
+  if(busy||!bytes)return;busy=true;$('go').disabled=true;
+  try{
+    const sel=parseRange($('range').value,count);
+    const doc=await PDFLib.PDFDocument.load(bytes,{updateMetadata:false});
+    status('Aplicando a marca d\'água…');progress(30);
+    await applyMark(doc,sel.map(n=>n-1),settings());
+    status('Gerando o PDF…');progress(70);const out=await doc.save();
     download(new Blob([out],{type:'application/pdf'}),fname+' - marca dagua.pdf');
-    progress(100);status('Pronto! Marca d\'água aplicada em '+sel.size+(sel.size===1?' página':' páginas')+' ('+fmtSize(out.length)+').');
+    progress(100);status('Pronto! Marca d\'água aplicada em '+sel.length+(sel.length===1?' página':' páginas')+' ('+fmtSize(out.length)+').');
   }catch(e){status('Erro: '+libError(e),true);progress(null)}finally{busy=false;$('go').disabled=false}
 };
 </script>

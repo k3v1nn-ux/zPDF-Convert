@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Numerar páginas</title>
-<link rel="stylesheet" href="comum.css?v=2.0.0">
+<link rel="stylesheet" href="comum.css?v=2.1.0">
 </head>
 <body>
 <div id="content">
@@ -20,43 +20,54 @@
   <label>Começar a numeração em<input type="text" id="start" value="1" inputmode="numeric"></label>
   <label>Páginas (vazio = todas)<input type="text" id="range" placeholder="ex.: 2-10"></label>
  </div>
- <div class="btns"><button class="go" id="go">Numerar e baixar PDF</button></div>
+ <div id="pv"></div>
+ <div class="confirm">Confira a pré-visualização acima. Ao confirmar, o PDF é gerado e baixado.</div>
+ <div class="btns"><button class="go" id="go">Confirmar e baixar PDF</button></div>
 </div>
 <div class="status" id="status" role="status" aria-live="polite"></div>
 <div class="bar" id="bar"><i id="bi"></i></div>
 </div>
-<script src="comum.js?v=2.0.0"></script>
+<script src="comum.js?v=2.1.0"></script>
 <script>
 shell({titulo:'Numerar páginas',sub:'Acrescente o número em cada página de um PDF.',icon:'<path d="M5 4h14v16H5z"/><path d="M9 9l2-1.500V16M13 16h4"/>'});
-let bytes=null,fname='',busy=false,count=0;
+let bytes=null,src=null,fname='',busy=false,count=0;
+const cfg=()=>{const start=parseInt($('start').value,10);if(!(start>=0&&start<100000))throw new Error('Número inicial inválido.');
+  let sel;try{sel=parseRange($('range').value,count)}catch(e){throw e}
+  return {start,sel,size:+$('sz').value,pos:$('pos').value,fmt:$('fmt').value}};
+// escreve o número na página pg (do documento doc); k = posição dentro da seleção
+function stamp(pg,font,S,k,pn){
+  const [vert,hor]=S.pos.split('-'),M=28,num=S.start+k,total=S.start+S.sel.length-1,fmt=S.fmt;
+  const t=fmt==='n'?String(num):fmt==='p'?'Página '+num:fmt==='nd'?num+' / '+total:'Página '+num+' de '+total;
+  const {w:W,h:H}=visualSize(pg),tw=font.widthOfTextAtSize(t,S.size);
+  const x=hor==='l'?M:hor==='r'?W-M-tw:(W-tw)/2,y=vert==='b'?M-S.size/2:H-M-S.size/2;
+  drawVisual(pg,x,y,t,{size:S.size,font,color:PDFLib.rgb(.15,.15,.15),angle:0});
+}
+const pv=previewPanel($('pv'),{count:()=>count,draw:async(i,box,msg,stale)=>{
+  const {PDFDocument,StandardFonts}=PDFLib;
+  const one=await PDFDocument.create();const [cp]=await one.copyPages(src,[i]);one.addPage(cp);
+  try{const S=cfg(),k=S.sel.indexOf(i+1);
+    if(k<0)msg.textContent='Esta página não está no intervalo escolhido e ficará sem número.';
+    else stamp(one.getPages()[0],await one.embedFont(StandardFonts.Helvetica),S,k,i+1)}
+  catch(e){msg.textContent=e.message}
+  await showPdfBytes(box,await one.save(),stale);
+}});
+['pos','fmt','sz','start','range'].forEach(id=>{$(id).addEventListener('input',()=>pv.refresh());$(id).addEventListener('change',()=>pv.refresh())});
 dropzone($('drop'),{label:'Arraste o PDF aqui',accept:'application/pdf,.pdf',filter:isPdf,erro:'Selecione um arquivo PDF.',onFiles:async([f])=>{
   if(busy)return;busy=true;progress(null);status('Abrindo o PDF…');$('range').value='';$('panel').hidden=true;
   try{await needPdfLib();bytes=new Uint8Array(await f.arrayBuffer());
-    const d=await PDFLib.PDFDocument.load(bytes,{updateMetadata:false});count=d.getPageCount();fname=baseName(f.name);
-    $('info').textContent=f.name+' · '+count+(count===1?' página':' páginas')+' · '+fmtSize(f.size);$('panel').hidden=false;status('')}
+    src=await PDFLib.PDFDocument.load(bytes,{updateMetadata:false});count=src.getPageCount();fname=baseName(f.name);
+    $('info').textContent=f.name+' · '+count+(count===1?' página':' páginas')+' · '+fmtSize(f.size);$('panel').hidden=false;status('');pv.index=0;pv.now()}
   catch(e){status('Erro: '+libError(e),true)}finally{busy=false}}});
 $('go').onclick=async()=>{
-  if(busy||!bytes)return;
-  const start=parseInt($('start').value,10);if(!(start>=0&&start<100000)){status('Número inicial inválido.',true);return}
-  busy=true;$('go').disabled=true;
+  if(busy||!bytes)return;busy=true;$('go').disabled=true;
   try{
-    const {PDFDocument,StandardFonts,rgb}=PDFLib;
-    const sel=parseRange($('range').value,count);
-    const doc=await PDFDocument.load(bytes,{updateMetadata:false});
-    const font=await doc.embedFont(StandardFonts.Helvetica);
-    const size=+$('sz').value,[vert,hor]=$('pos').value.split('-'),fmt=$('fmt').value,M=28;
-    const total=start+sel.length-1;const pages=doc.getPages();
-    sel.forEach((pn,k)=>{
-      status('Numerando página '+pn+'…');progress(k/sel.length*100);
-      const num=start+k;
-      const t=fmt==='n'?String(num):fmt==='p'?'Página '+num:fmt==='nd'?num+' / '+total:'Página '+num+' de '+total;
-      const pg=pages[pn-1],{w:W,h:H}=visualSize(pg),tw=font.widthOfTextAtSize(t,size);
-      const x=hor==='l'?M:hor==='r'?W-M-tw:(W-tw)/2,y=vert==='b'?M-size/2:H-M-size/2;
-      drawVisual(pg,x,y,t,{size,font,color:rgb(.15,.15,.15),angle:0});
-    });
+    const S=cfg();
+    const doc=await PDFLib.PDFDocument.load(bytes,{updateMetadata:false});
+    const font=await doc.embedFont(PDFLib.StandardFonts.Helvetica),pages=doc.getPages();
+    S.sel.forEach((pn,k)=>{status('Numerando página '+pn+'…');progress(k/S.sel.length*100);stamp(pages[pn-1],font,S,k,pn)});
     status('Gerando o PDF…');const out=await doc.save();
     download(new Blob([out],{type:'application/pdf'}),fname+' - numerado.pdf');
-    progress(100);status('Pronto! '+sel.length+(sel.length===1?' página numerada':' páginas numeradas')+' ('+fmtSize(out.length)+').');
+    progress(100);status('Pronto! '+S.sel.length+(S.sel.length===1?' página numerada':' páginas numeradas')+' ('+fmtSize(out.length)+').');
   }catch(e){status('Erro: '+libError(e),true);progress(null)}finally{busy=false;$('go').disabled=false}
 };
 </script>

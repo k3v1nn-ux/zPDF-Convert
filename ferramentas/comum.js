@@ -1,5 +1,5 @@
 /* Funções comuns das ferramentas PDF. Tudo roda no navegador; nada é enviado a servidor. */
-const VERSION='2.0.0'; // manter igual à constante de ../index.html
+const VERSION='2.1.0'; // manter igual à constante de ../index.html
 const $=id=>document.getElementById(id);
 
 const ICONS={
@@ -165,3 +165,38 @@ function drawVisualImage(page,img,vx,vy,w,h,o){
   if(R===0){x=vx;y=vy}else if(R===90){x=W-vy;y=vx}else if(R===180){x=W-vx;y=H-vy}else{x=vy;y=H-vx}
   page.drawImage(img,{x,y,width:w,height:h,rotate:degrees(((o.angle||0)+R)%360),opacity:o.opacity});
 }
+
+/* ===== Pré-visualização =====
+   host: elemento vazio. o.count() = nº de itens; o.draw(i,box,msg,stale) desenha o item i (0-based).
+   O mesmo código que gera o arquivo final deve gerar a prévia (o que se vê é o que se baixa). */
+function previewPanel(host,o){
+  host.classList.add('pv');
+  host.innerHTML='<div class="pvh"><b>Pré-visualização</b><span class="pvn"></span><span class="pvnav"></span></div><div class="pvbox"></div><div class="pvmsg"></div>';
+  const box=host.querySelector('.pvbox'),msg=host.querySelector('.pvmsg'),nav=host.querySelector('.pvnav'),lab=host.querySelector('.pvn');
+  let i=0,tok=0,timer=null;
+  const prev=iconBtn('left','Página anterior',()=>go(i-1)),next=iconBtn('right','Próxima página',()=>go(i+1));
+  nav.append(prev,next);
+  async function run(){
+    const n=o.count();if(!n){host.hidden=true;return}
+    host.hidden=false;i=Math.max(0,Math.min(n-1,i));lab.textContent=(o.noun||'Página')+' '+(i+1)+' de '+n;prev.disabled=i===0;next.disabled=i===n-1;
+    const my=++tok,stale=()=>my!==tok;box.classList.add('busy');
+    const m={set textContent(v){if(!stale())msg.textContent=v}}; // ignora mensagens de desenhos já superados
+    try{msg.textContent='';await o.draw(i,box,m,stale)}
+    catch(e){if(!stale()){box.textContent='';msg.textContent='Não foi possível gerar a pré-visualização: '+libError(e)}}
+    if(!stale())box.classList.remove('busy');
+  }
+  function go(k){i=k;run()}
+  return {refresh(){clearTimeout(timer);timer=setTimeout(run,220)},now:run,go,get index(){return i},set index(v){i=v}};
+}
+function showCanvas(box,c,stale){if(stale&&stale()){freeCanvas(c);return}box.textContent='';box.appendChild(c)}
+function showText(box,t,stale){if(stale&&stale()){return}box.textContent='';const p=document.createElement('pre');p.textContent=t;box.appendChild(p)}
+/* Renderiza a 1ª página de um PDF (bytes) na caixa de pré-visualização */
+async function showPdfBytes(box,bytes,stale,maxW){
+  const d=await openPdf(bytes.buffer?bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength):bytes);
+  try{const p=await d.getPage(1);const w=p.getViewport({scale:1}).width;
+    const c=await pageCanvas(p,Math.min(3,(maxW||560)*Math.max(1,devicePixelRatio||1)/w),30e6);p.cleanup();
+    c.style.width=Math.min(maxW||560,Math.round(c.width/Math.max(1,devicePixelRatio||1)))+'px';showCanvas(box,c,stale)}
+  finally{d.destroy()}
+}
+/* Controle deslizante com porcentagem ao lado */
+function bindRange(id,fmt,onchange){const r=$(id),out=$(id+'-v');const f=()=>{out.textContent=fmt(+r.value)};r.addEventListener('input',()=>{f();onchange&&onchange()});f()}

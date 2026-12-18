@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OCR</title>
-<link rel="stylesheet" href="comum.css?v=2.0.0">
+<link rel="stylesheet" href="comum.css?v=2.1.0">
 </head>
 <body>
 <div id="content">
@@ -17,12 +17,14 @@
   <label>Resultado<select id="out"><option value="pdf">PDF pesquisável</option><option value="txt">Texto (.txt)</option><option value="both">PDF pesquisável + texto</option></select></label>
  </div>
  <div class="note">Idioma: português. As páginas que já têm texto selecionável são puladas. O PDF pesquisável mantém as páginas originais e acrescenta o texto reconhecido por baixo (invisível). Em computadores mais lentos, cada página pode levar alguns segundos.</div>
- <div class="btns"><button class="go" id="go">Reconhecer texto (OCR)</button><button class="alt" id="cancel" hidden>Cancelar</button></div>
+ <div id="pv"></div>
+ <div class="confirm">Antes de processar o documento inteiro, você pode <b>testar a leitura na página exibida</b> e ver o texto reconhecido. Ao confirmar, todas as páginas escolhidas são processadas e o resultado é baixado.</div>
+ <div class="btns"><button class="alt" id="test">Testar leitura nesta página</button><button class="go" id="go">Confirmar e iniciar OCR</button><button class="alt" id="cancel" hidden>Cancelar</button></div>
 </div>
 <div class="status" id="status" role="status" aria-live="polite"></div>
 <div class="bar" id="bar"><i id="bi"></i></div>
 </div>
-<script src="comum.js?v=2.0.0"></script>
+<script src="comum.js?v=2.1.0"></script>
 <script>
 shell({titulo:'OCR · Texto de digitalizados',sub:'Reconheça o texto de PDFs digitalizados e gere um PDF pesquisável.',icon:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9h8M8 12h8M8 15h5"/>'});
 let bytes=null,doc=null,fname='',busy=false,cancelled=false,worker=null,abortRun=null;
@@ -31,10 +33,25 @@ dropzone($('drop'),{label:'Arraste o PDF aqui',accept:'application/pdf,.pdf',fil
   try{await needPdfLib();const buf=await f.arrayBuffer();bytes=new Uint8Array(buf);
     try{await PDFLib.PDFDocument.load(bytes,{updateMetadata:false})}catch(e){throw new Error(libError(e))}
     if(doc){doc.destroy();doc=null}doc=await openPdf(buf);fname=baseName(f.name);
-    $('info').textContent=f.name+' · '+doc.numPages+(doc.numPages===1?' página':' páginas')+' · '+fmtSize(f.size);$('panel').hidden=false;status('')}
+    $('info').textContent=f.name+' · '+doc.numPages+(doc.numPages===1?' página':' páginas')+' · '+fmtSize(f.size);$('panel').hidden=false;status('');pv.index=0;pv.now()}
   catch(e){status('Erro: '+e.message,true)}finally{busy=false}}});
 
 const abs=p=>new URL(p,location.href).href;
+let armed=false;
+const pv=previewPanel($('pv'),{count:()=>doc?doc.numPages:0,draw:async(i,box,msg,stale)=>{
+  if(!armed){showText(box,'Clique em "Testar leitura nesta página" para ver o texto que o OCR reconhece nesta página.',stale);return}
+  armed=false;msg.textContent='Lendo a página… (a primeira leitura carrega o idioma e leva alguns segundos)';
+  const t0=Date.now();let w=null;
+  try{
+    const p=await doc.getPage(i+1);const existing=await p.getTextContent();
+    const c=await pageCanvas(p,+$('dpi').value/72,40e6);p.cleanup();
+    w=await startWorker(()=>{});const r=await w.recognize(c);freeCanvas(c);
+    const t=(r.data.text||'').trim();
+    showText(box,t||'(nenhum texto reconhecido nesta página)',stale);
+    msg.textContent=(r.data.text?flatWords(r.data).length+' palavras reconhecidas em ':'')+((Date.now()-t0)/1000).toFixed(1)+' s.'+(existing.items.length>3?' Obs.: esta página já tem texto selecionável e seria pulada no processamento.':'');
+  }finally{if(w)try{await w.terminate()}catch(e){}}
+}});
+$('test').onclick=async()=>{if(busy||!doc)return;busy=true;$('test').disabled=true;$('go').disabled=true;armed=true;try{await pv.now()}finally{busy=false;$('test').disabled=false;$('go').disabled=false}};
 // todos os arquivos do OCR vêm deste site (nenhum CDN): worker, núcleo e dados do idioma
 async function startWorker(onProg){
   await loadScript('vendor/tesseract/tesseract.min.js');
