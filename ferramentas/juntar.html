@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Juntar PDFs</title>
+<link rel="stylesheet" href="comum.css?v=1.2.0">
+</head>
+<body>
+<div id="content">
+<div id="drop"></div>
+<div id="panel" hidden>
+ <ul class="list" id="list"></ul>
+ <div class="btns"><button class="go" id="go">Juntar em um só PDF</button><button class="alt" id="clear">Limpar lista</button></div>
+</div>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+<div class="bar" id="bar"><i id="bi"></i></div>
+</div>
+<script src="comum.js?v=1.2.0"></script>
+<script>
+shell({titulo:'Juntar PDFs',sub:'Una vários PDFs em um só, na ordem que você escolher.',icon:'<rect x="3" y="3" width="9" height="12" rx="1.5"/><rect x="12" y="9" width="9" height="12" rx="1.5"/>'});
+let items=[],busy=false;
+const drop=$('drop');
+dropzone(drop,{label:'Arraste os PDFs aqui',hint:'ou clique para escolher (vários de uma vez)',multiple:true,accept:'application/pdf,.pdf',filter:isPdf,erro:'Selecione arquivos PDF.',onFiles:async fs=>{
+  status('Lendo os arquivos…');await needPdfLib();
+  for(const f of fs){
+    const it={f,pages:null,err:null,bytes:null};
+    try{it.bytes=new Uint8Array(await f.arrayBuffer());const d=await PDFLib.PDFDocument.load(it.bytes,{updateMetadata:false});it.pages=d.getPageCount()}
+    catch(e){it.err=libError(e)}
+    items.push(it);
+  }
+  draw();status(items.some(i=>i.err)?'Alguns arquivos não puderam ser lidos (marcados em vermelho) e serão ignorados.':'',false)}});
+function draw(){
+  const ul=$('list');ul.innerHTML='';
+  $('panel').hidden=!items.length;drop.classList.toggle('compact',!!items.length);
+  items.forEach((it,i)=>{
+    const li=document.createElement('li');
+    const nm=document.createElement('div');nm.className='nm'+(it.err?' bad':'');nm.textContent=(i+1)+'. '+it.f.name;
+    const sm=document.createElement('small');sm.textContent=it.err?'Erro: '+it.err:it.pages+(it.pages===1?' página':' páginas')+' · '+fmtSize(it.f.size);nm.appendChild(sm);
+    li.append(nm,iconBtn('up','Mover para cima',()=>mv(i,-1)),iconBtn('down','Mover para baixo',()=>mv(i,1)),iconBtn('x','Remover',()=>{items.splice(i,1);draw()}));
+    li.children[1].disabled=i===0;li.children[2].disabled=i===items.length-1;
+    ul.appendChild(li);
+  });
+}
+function mv(i,d){const j=i+d;if(j<0||j>=items.length)return;[items[i],items[j]]=[items[j],items[i]];draw()}
+$('clear').onclick=()=>{items=[];draw();status('')};
+$('go').onclick=async()=>{
+  const ok=items.filter(i=>!i.err);
+  if(busy)return;if(ok.length<2){status('Adicione pelo menos 2 PDFs válidos para juntar.',true);return}
+  busy=true;$('go').disabled=true;
+  try{
+    const {PDFDocument}=PDFLib;const out=await PDFDocument.create();let total=0;
+    for(let i=0;i<ok.length;i++){
+      status('Juntando '+(i+1)+' de '+ok.length+': '+ok[i].f.name+'…');progress(i/ok.length*100);
+      const src=await PDFDocument.load(ok[i].bytes,{updateMetadata:false});
+      const ps=await out.copyPages(src,src.getPageIndices());ps.forEach(p=>out.addPage(p));total+=ps.length;await tick();
+    }
+    status('Gerando o PDF…');const bytes=await out.save();
+    download(new Blob([bytes],{type:'application/pdf'}),'unificado.pdf');
+    progress(100);status('Pronto! "unificado.pdf" com '+total+' páginas ('+fmtSize(bytes.length)+').');
+  }catch(e){status('Erro: '+libError(e),true);progress(null)}finally{busy=false;$('go').disabled=false}
+};
+</script>
+</body>
+</html>

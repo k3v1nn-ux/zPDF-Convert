@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dividir e organizar PDF</title>
+<link rel="stylesheet" href="comum.css?v=1.2.0">
+</head>
+<body>
+<div id="content">
+<div id="drop"></div>
+<div id="panel" hidden>
+ <div class="info" id="info"></div>
+ <div class="opts">
+  <label>Manter só as páginas
+   <input type="text" id="range" placeholder="ex.: 1-3,5,8-">
+  </label>
+ </div>
+ <div class="btns">
+  <button class="alt" id="keep">Aplicar seleção</button>
+  <button class="alt" id="restore">Restaurar todas</button>
+ </div>
+ <div class="note">Arraste as páginas (ou use as setas) para reordenar. Use os botões de cada página para girar ou excluir.</div>
+ <div class="grid" id="grid"></div>
+ <div class="btns">
+  <button class="go" id="save">Baixar PDF organizado</button>
+  <button class="alt" id="zip">Baixar cada página separada (ZIP)</button>
+ </div>
+</div>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+<div class="bar" id="bar"><i id="bi"></i></div>
+</div>
+<script src="comum.js?v=1.2.0"></script>
+<script>
+shell({titulo:'Dividir e organizar',sub:'Reordene, gire, exclua e separe as páginas de um PDF.',icon:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="9" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17h7m-3-3 3 3-3 3"/>',wide:true});
+let bytes=null,doc=null,fname='',pages=[],thumbs={},token=0,busy=false,dragFrom=null;
+const MAXW=130,MAXH=180;
+
+dropzone($('drop'),{label:'Arraste o PDF aqui',accept:'application/pdf,.pdf',filter:isPdf,erro:'Selecione um arquivo PDF.',onFiles:async([f])=>{
+  if(busy)return;busy=true;const my=++token;progress(null);status('Abrindo o PDF…');$('panel').hidden=true;
+  try{
+    await needPdfLib();
+    const buf=await f.arrayBuffer();bytes=new Uint8Array(buf);
+    try{await PDFLib.PDFDocument.load(bytes,{updateMetadata:false})}catch(e){throw new Error(libError(e))}
+    if(doc){doc.destroy();doc=null}
+    doc=await openPdf(buf);fname=baseName(f.name);thumbs={};
+    pages=Array.from({length:doc.numPages},(_,i)=>({o:i,rot:0,del:false}));
+    $('range').value='';$('panel').hidden=false;$('drop').classList.add('compact');status('');draw();
+    busy=false;renderThumbs(my);
+  }catch(e){status('Erro: '+e.message,true);busy=false}
+}});
+
+async function renderThumbs(my){
+  for(let i=0;i<doc.numPages;i++){
+    if(my!==token)return;
+    try{
+      const p=await doc.getPage(i+1);const w=p.getViewport({scale:1}).width;
+      const c=await pageCanvas(p,Math.min(2,300/w),8e6);p.cleanup();
+      if(my!==token){freeCanvas(c);return}
+      thumbs[i]=c;place(c);
+    }catch(e){console.error('miniatura',i+1,e)}
+    await tick();
+  }
+}
+// ajusta o tamanho exibido e a rotação de uma miniatura
+function place(c){
+  const idx=+Object.keys(thumbs).find(k=>thumbs[k]===c);const pg=pages.find(p=>p.o===idx);if(!pg)return;
+  const k0=Math.min(MAXW/c.width,MAXH/c.height);const dw=c.width*k0,dh=c.height*k0;
+  c.style.width=dw+'px';c.style.height=dh+'px';
+  const side=pg.rot%180!==0;const k=side?Math.min(MAXW/dh,MAXH/dw,1):1;
+  c.style.transform='rotate('+pg.rot+'deg) scale('+k+')';
+  const cell=document.querySelector('.pg[data-o="'+idx+'"] .box');if(cell&&c.parentNode!==cell){cell.textContent='';cell.appendChild(c)}
+}
+function kept(){return pages.filter(p=>!p.del)}
+function updInfo(){$('info').textContent=fname+' · '+pages.length+(pages.length===1?' página':' páginas')+' · '+kept().length+' mantida'+(kept().length===1?'':'s')}
+
+function draw(){
+  const g=$('grid');g.textContent='';
+  pages.forEach((pg,i)=>{
+    const d=document.createElement('div');d.className='pg'+(pg.del?' del':'');d.dataset.o=pg.o;d.draggable=true;
+    const box=document.createElement('div');box.className='box';d.appendChild(box);
+    const num=document.createElement('div');num.className='num';num.textContent='Página '+(pg.o+1)+(pg.del?' (excluída)':'');d.appendChild(num);
+    const t=document.createElement('div');t.className='tools';
+    const bl=iconBtn('left','Mover para antes',()=>mv(i,-1)),br=iconBtn('right','Mover para depois',()=>mv(i,1));
+    bl.disabled=i===0;br.disabled=i===pages.length-1;
+    t.append(bl,iconBtn('rotl','Girar para a esquerda',()=>rot(pg,-90)),iconBtn('rotr','Girar para a direita',()=>rot(pg,90)),
+      iconBtn(pg.del?'undo':'x',pg.del?'Restaurar página':'Excluir página',()=>{pg.del=!pg.del;draw()}),br);
+    d.appendChild(t);
+    d.ondragstart=e=>{dragFrom=i;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(i))};
+    d.ondragover=e=>{if(dragFrom!=null){e.preventDefault();d.classList.add('drag')}};
+    d.ondragleave=()=>d.classList.remove('drag');
+    d.ondrop=e=>{e.preventDefault();d.classList.remove('drag');if(dragFrom==null||dragFrom===i)return;const [m]=pages.splice(dragFrom,1);pages.splice(i,0,m);dragFrom=null;draw()};
+    d.ondragend=()=>{dragFrom=null};
+    g.appendChild(d);
+    if(thumbs[pg.o])place(thumbs[pg.o]);
+    else{box.textContent='…'}
+  });
+  updInfo();
+}
+function mv(i,dl){const j=i+dl;if(j<0||j>=pages.length)return;[pages[i],pages[j]]=[pages[j],pages[i]];draw()}
+function rot(pg,d){pg.rot=(pg.rot+d+360)%360;if(thumbs[pg.o])place(thumbs[pg.o])}
+
+$('keep').onclick=()=>{
+  try{const sel=new Set(parseRange($('range').value,doc.numPages));pages.forEach(p=>p.del=!sel.has(p.o+1));draw();status('')}
+  catch(e){status('Erro: '+e.message,true)}
+};
+$('restore').onclick=()=>{pages.forEach(p=>p.del=false);draw();status('')};
+
+async function build(list){
+  const {PDFDocument,degrees}=PDFLib;
+  const src=await PDFDocument.load(bytes,{updateMetadata:false});
+  const out=await PDFDocument.create();
+  const cps=await out.copyPages(src,list.map(p=>p.o));
+  cps.forEach((cp,i)=>{const base=cp.getRotation().angle;cp.setRotation(degrees((base+list[i].rot)%360));out.addPage(cp)});
+  return out.save();
+}
+$('save').onclick=async()=>{
+  if(busy)return;const list=kept();if(!list.length){status('Todas as páginas estão excluídas.',true);return}
+  busy=true;$('save').disabled=$('zip').disabled=true;
+  try{status('Gerando o PDF…');progress(40);const out=await build(list);
+    download(new Blob([out],{type:'application/pdf'}),fname+' - organizado.pdf');
+    progress(100);status('Pronto! PDF com '+list.length+(list.length===1?' página':' páginas')+' ('+fmtSize(out.length)+').')}
+  catch(e){status('Erro: '+libError(e),true);progress(null)}finally{busy=false;$('save').disabled=$('zip').disabled=false}
+};
+$('zip').onclick=async()=>{
+  if(busy)return;const list=kept();if(!list.length){status('Todas as páginas estão excluídas.',true);return}
+  busy=true;$('save').disabled=$('zip').disabled=true;
+  try{
+    await needZip();const zip=new JSZip();
+    for(let i=0;i<list.length;i++){
+      status('Separando página '+(list[i].o+1)+' ('+(i+1)+' de '+list.length+')…');progress(i/list.length*90);
+      zip.file(fname+'_p'+pad(list[i].o+1,pages.length)+'.pdf',await build([list[i]]));await tick();
+    }
+    status('Compactando…');const z=await zip.generateAsync({type:'blob',compression:'STORE'},m=>progress(90+m.percent*0.1));
+    download(z,fname+' - paginas.zip');progress(100);status('Pronto! '+list.length+' PDFs baixados em um arquivo ZIP ('+fmtSize(z.size)+').');
+  }catch(e){status('Erro: '+libError(e),true);progress(null)}finally{busy=false;$('save').disabled=$('zip').disabled=false}
+};
+</script>
+</body>
+</html>

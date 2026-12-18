@@ -2,6 +2,13 @@
 
 Versionamento: `MAIOR.MENOR.CORREÇÃO`. Correção = ajuste/bug; Menor = funcionalidade nova; Maior = mudança que quebra o uso.
 
+## 1.2.0
+
+Novo: **Ferramentas PDF** (`/ferramentas/`), tudo no navegador, sem enviar arquivos a servidor.
+- PDF → Imagem (PNG/JPG, ZIP quando há várias páginas), Imagem → PDF, Juntar PDFs, Dividir e organizar (reordenar, girar, excluir, separar em ZIP) e Comprimir PDF.
+- Isoladas do flipbook: `viewer-template.html` e a conversão não foram alteradas; o conversor ganhou apenas um link no rodapé e o número da versão.
+- Bibliotecas locais novas em `ferramentas/vendor/` (pdf-lib 1.17.1 e JSZip 3.10.1); pdf.js é compartilhado com `vendor/`.
+
 ## 1.1.0 — 2026-12-17
 Revisão completa.
 - Segurança: pdf.js com `isEvalSupported:false` (proteção contra CVE-2024-4367) e mensagens de erro sem HTML.

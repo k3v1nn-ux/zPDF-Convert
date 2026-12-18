@@ -1,0 +1,139 @@
+/* Funções comuns das ferramentas PDF. Tudo roda no navegador; nada é enviado a servidor. */
+const VERSION='1.2.0'; // manter igual à constante de ../index.html
+const $=id=>document.getElementById(id);
+
+const ICONS={
+  upload:'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2e9a6b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-5m0 0-2 2m2-2 2 2"/></svg>',
+  up:'<svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>',
+  down:'<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>',
+  left:'<svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>',
+  right:'<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>',
+  x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  rotl:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>',
+  rotr:'<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>',
+  undo:'<svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>'
+};
+
+const fit=()=>{const u=Math.max(1,Math.min(3,Math.min(innerWidth/1536,innerHeight/864)));const c=document.querySelector('.card');if(c)c.style.zoom=u.toFixed(3)};
+
+/* Monta a moldura padrão (cabeçalho do setor, título, rodapé) em volta de #content */
+function shell(o){
+  const c=$('content');
+  const card=document.createElement('div');card.className='card'+(o.wide?' wide':'');
+  card.innerHTML=
+   '<header class="org"><div class="row"><span class="full">Diretoria de Modernização, Tecnologia da Informação e Comunicação</span><span class="sig">DIRMTIC</span></div>'+
+   '<div class="row"><span class="full">Divisão de Infraestrutura de TI</span><span class="sig">DIVINF</span></div></header>'+
+   '<div class="body">'+(o.back===false?'':'<a class="back" href="./">← Todas as ferramentas</a>')+
+   '<div class="hero"><div class="logo"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+o.icon+'</svg></div>'+
+   '<div><h1></h1><p class="sub"></p></div></div><div class="slot"></div>'+
+   '<div class="priv"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1b5a3f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'+
+   '<span><b>Documentos protegidos.</b> Tudo acontece no seu navegador. Nenhum arquivo é enviado a servidor.</span></div></div>'+
+   '<footer class="foot"><span>DIRMTIC · DIVINF · <a href="../" style="color:inherit">Conversor de Flipbook</a></span><span class="ver">v'+VERSION+'</span></footer>';
+  card.querySelector('h1').textContent=o.titulo;
+  card.querySelector('.sub').textContent=o.sub;
+  card.querySelector('.slot').appendChild(c);
+  document.body.prepend(card);
+  document.title=o.back===false?o.titulo:o.titulo+' · Ferramentas PDF';
+  fit();addEventListener('resize',fit);
+}
+
+/* Área de arrastar/escolher arquivos */
+function dropzone(el,o){
+  el.classList.add('drop');el.setAttribute('role','button');el.tabIndex=0;
+  el.setAttribute('aria-label',o.label);
+  el.innerHTML=ICONS.upload+'<b></b><span></span>';
+  el.querySelector('b').textContent=o.label;el.querySelector('span').textContent=o.hint||'ou clique para escolher';
+  const inp=document.createElement('input');inp.type='file';inp.hidden=true;inp.accept=o.accept;inp.multiple=!!o.multiple;el.after(inp);
+  const take=list=>{let fs=[...list].filter(o.filter);if(!o.multiple)fs=fs.slice(0,1);
+    if(!fs.length){status(o.erro||'Arquivo não aceito aqui.',true);return}
+    o.onFiles(fs)};
+  el.onclick=()=>inp.click();
+  el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+  el.ondragover=e=>{e.preventDefault();el.classList.add('over')};
+  el.ondragleave=()=>el.classList.remove('over');
+  el.ondrop=e=>{e.preventDefault();el.classList.remove('over');take(e.dataTransfer.files)};
+  inp.onchange=()=>{take(inp.files);inp.value=''};
+}
+
+const isPdf=f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf';
+const isImg=f=>/\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name)||/^image\/(jpeg|png|webp|gif|bmp|avif)$/.test(f.type);
+const baseName=n=>n.replace(/\.[^.]+$/,'');
+const pad=(n,t)=>String(n).padStart(String(t).length<3?3:String(t).length,'0');
+function fmtSize(b){return b<1024?b+' B':b<1048576?(b/1024).toFixed(0)+' KB':(b/1048576).toFixed(1)+' MB'}
+const tick=()=>new Promise(r=>setTimeout(r,0));
+
+function status(msg,err){const s=$('status');if(!s)return;s.textContent=msg;s.classList.toggle('err',!!err)}
+function progress(p){const b=$('bar');if(!b)return;b.style.display=p==null?'none':'block';$('bi').style.width=(p||0)+'%'}
+
+function download(blob,name){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+}
+
+/* Bibliotecas locais, carregadas sob demanda (cache controlado pela versão) */
+const _loaded={};
+function loadScript(src){return _loaded[src]||(_loaded[src]=new Promise((ok,no)=>{
+  const s=document.createElement('script');s.src=src+'?v='+VERSION;s.onload=ok;s.onerror=()=>no(new Error('Falha ao carregar '+src));document.head.appendChild(s)}))}
+async function needPdfJs(){
+  if(!window.pdfjsLib){await loadScript('../vendor/pdf.min.js')}
+  pdfjsLib.GlobalWorkerOptions.workerSrc='../vendor/pdf.worker.min.js?v='+VERSION;
+}
+const needPdfLib=()=>window.PDFLib?Promise.resolve():loadScript('vendor/pdf-lib.min.js');
+const needZip=()=>window.JSZip?Promise.resolve():loadScript('vendor/jszip.min.js');
+
+/* Abre um PDF com pdf.js (pede senha se necessário). isEvalSupported:false = mitigação da CVE-2024-4367 */
+async function openPdf(buf){
+  await needPdfJs();
+  const task=pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0)),isEvalSupported:false});
+  let tries=0;
+  task.onPassword=(cb,reason)=>{
+    if(tries++>=3){task.destroy();return}
+    const pw=prompt((reason===pdfjsLib.PasswordResponses.INCORRECT_PASSWORD?'Senha incorreta. ':'')+'Este documento é protegido por senha. Digite a senha:');
+    if(pw==null){task.destroy();return}cb(pw)};
+  try{return await task.promise}
+  catch(e){
+    if(e.name==='PasswordException'||/destroyed/i.test(e.message))throw new Error('o PDF é protegido por senha e não foi aberto.');
+    throw new Error('o arquivo não parece ser um PDF válido.');
+  }
+}
+
+/* Desenha uma página do pdf.js num canvas branco, limitando o total de pixels */
+async function pageCanvas(page,scale,maxPx){
+  const base=page.getViewport({scale:1});
+  maxPx=maxPx||60e6;
+  while(base.width*scale*base.height*scale>maxPx&&scale>0.2)scale*=0.9;
+  const v=page.getViewport({scale});
+  const c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  await page.render({canvasContext:x,viewport:v}).promise;
+  return c;
+}
+const canvasBlob=(c,type,q)=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('Falha ao gerar a imagem.')),type,q));
+function freeCanvas(c){c.width=c.height=0}
+
+/* "1-3,5,8-" -> [1,2,3,5,8,...n] (números de página começando em 1) */
+function parseRange(str,n){
+  str=(str||'').trim();if(!str)return Array.from({length:n},(_,i)=>i+1);
+  const out=new Set();
+  for(const part of str.split(',')){
+    const p=part.trim();if(!p)continue;
+    const m=p.match(/^(\d*)\s*-\s*(\d*)$/);
+    let a,b;
+    if(m){a=m[1]?+m[1]:1;b=m[2]?+m[2]:n}
+    else if(/^\d+$/.test(p)){a=b=+p}
+    else throw new Error('Intervalo inválido: "'+p+'". Use algo como 1-3,5.');
+    if(a<1||b>n||a>b)throw new Error('Intervalo fora do documento (1 a '+n+'): "'+p+'".');
+    for(let i=a;i<=b;i++)out.add(i);
+  }
+  if(!out.size)throw new Error('Nenhuma página selecionada.');
+  return [...out].sort((x,y)=>x-y);
+}
+
+function iconBtn(ic,title,fn){const b=document.createElement('button');b.type='button';b.className='ib';b.title=title;b.setAttribute('aria-label',title);b.innerHTML=ICONS[ic];b.onclick=fn;return b}
+
+/* Erros do pdf-lib com mensagem clara */
+function libError(e){
+  if(e&&e.constructor&&e.constructor.name==='EncryptedPDFError'||/encrypted/i.test(e&&e.message||''))return 'este PDF é protegido por senha; remova a proteção antes de usar esta ferramenta.';
+  if(/parse|header|trailer|xref|Invalid/i.test(e&&e.message||''))return 'o arquivo não parece ser um PDF válido.';
+  return e&&e.message||String(e);
+}

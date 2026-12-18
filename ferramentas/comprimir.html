@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comprimir PDF</title>
+<link rel="stylesheet" href="comum.css?v=1.2.0">
+</head>
+<body>
+<div id="content">
+<div id="drop"></div>
+<div id="panel" hidden>
+ <div class="info" id="info"></div>
+ <div class="opts">
+  <label>Nível de compressão
+   <select id="lvl">
+    <option value="alta">Leve · melhor aparência (150 dpi)</option>
+    <option value="media" selected>Média · equilíbrio (110 dpi)</option>
+    <option value="baixa">Forte · menor tamanho (80 dpi)</option>
+   </select>
+  </label>
+ </div>
+ <div class="note"><b>Atenção:</b> as páginas são transformadas em imagens. O tamanho cai bastante, mas o texto deixa de ser selecionável e pesquisável. Guarde o PDF original.</div>
+ <div class="btns"><button class="go" id="go">Comprimir</button></div>
+</div>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+<div class="bar" id="bar"><i id="bi"></i></div>
+<div class="btns"><button class="go" id="dl" hidden>Baixar PDF comprimido</button></div>
+</div>
+<script src="comum.js?v=1.2.0"></script>
+<script>
+shell({titulo:'Comprimir PDF',sub:'Reduza o tamanho de um PDF para enviar por e-mail ou sistema.',icon:'<path d="M4 14h6v6m10-10h-6V4M14 10l7-7M3 21l7-7"/>'});
+const LV={alta:{dpi:150,q:0.8},media:{dpi:110,q:0.65},baixa:{dpi:80,q:0.5}};
+let doc=null,fname='',orig=0,result=null,busy=false;
+dropzone($('drop'),{label:'Arraste o PDF aqui',accept:'application/pdf,.pdf',filter:isPdf,erro:'Selecione um arquivo PDF.',onFiles:async([f])=>{
+  if(busy)return;busy=true;progress(null);result=null;$('dl').hidden=true;$('panel').hidden=true;status('Abrindo o PDF…');
+  try{if(doc){doc.destroy();doc=null}doc=await openPdf(await f.arrayBuffer());fname=baseName(f.name);orig=f.size;
+    $('info').textContent=f.name+' · '+doc.numPages+(doc.numPages===1?' página':' páginas')+' · '+fmtSize(f.size);$('panel').hidden=false;status('')}
+  catch(e){status('Erro: '+e.message,true)}finally{busy=false}}});
+$('go').onclick=async()=>{
+  if(busy||!doc)return;busy=true;$('go').disabled=true;$('dl').hidden=true;result=null;
+  try{
+    await needPdfLib();const {PDFDocument}=PDFLib;const {dpi,q}=LV[$('lvl').value];
+    const out=await PDFDocument.create();const n=doc.numPages;
+    for(let i=1;i<=n;i++){
+      status('Comprimindo página '+i+' de '+n+'…');progress((i-1)/n*95);
+      const p=await doc.getPage(i);const v=p.getViewport({scale:1});
+      const c=await pageCanvas(p,dpi/72,40e6);p.cleanup();
+      const b=await canvasBlob(c,'image/jpeg',q);freeCanvas(c);
+      const img=await out.embedJpg(new Uint8Array(await b.arrayBuffer()));
+      const pg=out.addPage([v.width,v.height]);pg.drawImage(img,{x:0,y:0,width:v.width,height:v.height});
+      await tick();
+    }
+    status('Gerando o PDF…');const bytes=await out.save();progress(100);
+    const pct=Math.round((1-bytes.length/orig)*100);
+    if(bytes.length>=orig){status('O resultado ('+fmtSize(bytes.length)+') ficou maior que o original ('+fmtSize(orig)+'). Este PDF provavelmente já é leve (texto e desenhos vetoriais) e não se beneficia desta compressão. Use o original.',true)}
+    else{result=new Blob([bytes],{type:'application/pdf'});$('dl').hidden=false;
+      status('Pronto! De '+fmtSize(orig)+' para '+fmtSize(bytes.length)+' (redução de '+pct+'%).')}
+  }catch(e){status('Erro: '+libError(e),true);progress(null)}finally{busy=false;$('go').disabled=false}
+};
+$('dl').onclick=()=>{if(result)download(result,fname+' - comprimido.pdf')};
+</script>
+</body>
+</html>
