@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Novidades</title>
-<link rel="stylesheet" href="ferramentas/comum.css?v=2.6.1">
+<link rel="stylesheet" href="ferramentas/comum.css?v=2.6.2">
 <style>
 .nv h2{margin:0 0 2px;font-size:22px;letter-spacing:-.01em}
 .nv .meta{color:var(--mute);font-size:13px;margin-bottom:14px}
@@ -31,12 +31,13 @@
 <div id="content">
 <div class="nv" id="nv"></div>
 </div>
-<script src="ferramentas/comum.js?v=2.6.1"></script>
+<script src="ferramentas/comum.js?v=2.6.2"></script>
 <script>
 shell({titulo:'Novidades',sub:'O que mudou em cada versão do Ant4res PDF Convert.',icon:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>'});
 
 // Para registrar uma nova versão: acrescente um item NO INÍCIO da lista. Tipos: add (novo), chg (alterado), fix (corrigido).
 const REL=[
+ {v:'2.6.2',d:'18/12/2026',s:'Documento sigiloso marcado como alfa.',i:[['mud','Documento sigiloso: aviso de versão alfa (em testes) no topo da ferramenta e no cartão da página inicial.']]},
  {v:'2.6.1',d:'18/12/2026',s:'Tarja à mão no Documento sigiloso.',i:[['add','Documento sigiloso: agora dá para desenhar tarjas à mão na pré-visualização (arraste sobre a página; clique numa tarja para remover), junto com a tarja automática. Serve também para PDFs digitalizados.']]},
  {v:'2.6.0',d:'18/12/2026',s:'Documento sigiloso e Metadados do PDF.',i:[['add','Documento sigiloso: envie o PDF uma vez e aplique tarja, marca d’água, limpeza de metadados, verificação final e senha, com pré-visualização ao vivo e a base legal (LGPD e LAI) de cada passo. Recibo opcional com hash do arquivo.'],['add','Metadados do PDF: veja e remova autor, programa, datas e outros dados escondidos no arquivo.'],['fix','Base de apoio: dois trechos da LGPD (arts. 12 e 46) corrigidos conforme o texto oficial.']]},
  {v:'2.5.1',d:'18/12/2026',s:'Tarja: vários textos de uma vez, com instruções.',i:[['add','Tarja: no campo de texto específico dá para procurar vários nomes ou trechos de uma vez, separando com ponto e vírgula.'],['chg','Tarja: instruções logo abaixo do campo explicam como preencher (frases, maiúsculas, acentos e o que fazer se o texto não for achado).']]},
