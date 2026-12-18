@@ -2,6 +2,10 @@
 
 Versionamento: `MAIOR.MENOR.CORREÇÃO`. Correção = ajuste/bug; Menor = funcionalidade nova; Maior = mudança que quebra o uso.
 
+## 2.4.6
+
+Página de Novidades passa a listar só o que importa ao usuário (correções, funções novas, mudanças de layout); entradas sobre nome do aplicativo e crédito do autor foram retiradas. A CHANGELOG continua com o histórico completo.
+
 ## 2.4.5
 
 **Base de apoio** passa a trazer só a **LGPD** e a **LAI** (o decreto foi retirado). Textos e links ajustados.
