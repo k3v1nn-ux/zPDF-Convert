@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Assinar e carimbar</title>
+<link rel="stylesheet" href="comum.css?v=2.3.0">
+</head>
+<body>
+<div id="content">
+<div id="drop"></div>
+<div id="panel" hidden>
+ <div class="info" id="info"></div>
+ <div class="opts">
+  <label>O que inserir<select id="kind"><option value="draw">Assinatura desenhada na tela</option><option value="img">Assinatura a partir de uma imagem</option><option value="stamp">Carimbo de texto</option></select></label>
+ </div>
+ <div id="g-draw">
+  <canvas class="sigpad" id="pad" width="880" height="300" aria-label="Área para desenhar a assinatura"></canvas>
+  <div class="mini"><button type="button" class="tag" id="clear">Limpar</button><span class="note" style="margin:6px 0 0">Desenhe com o mouse, o dedo ou a caneta da tela interativa.</span></div>
+ </div>
+ <div id="g-img" hidden>
+  <div id="imgdrop"></div>
+  <div class="info" id="imginfo" hidden style="display:flex;align-items:center;gap:12px"><img id="imgprev" alt="" style="max-height:48px;max-width:120px;border-radius:6px;background:repeating-conic-gradient(#d9e3dc 0 25%,#fff 0 50%) 50%/12px 12px"><span id="imgname"></span></div>
+  <label class="chk"><input type="checkbox" id="nobg" checked> Remover o fundo branco da imagem</label>
+ </div>
+ <div id="g-stamp" hidden>
+  <div class="opts">
+   <label>Texto do carimbo<select id="preset"><option>RECEBIDO</option><option>CÓPIA</option><option>CONFERE COM O ORIGINAL</option><option>APROVADO</option><option>PAGO</option><option>URGENTE</option><option value="">Outro (digitar)…</option></select></label>
+   <label>Cor<select id="col"><option value="#c0392b">Vermelho</option><option value="#1f4fb4">Azul</option><option value="#111111">Preto</option><option value="#1f6b4a">Verde</option></select></label>
+  </div>
+  <div class="opts"><label id="g-custom" hidden>Seu texto<input type="text" id="custom" maxlength="40" placeholder="ex.: VISTO"></label></div>
+  <label class="chk"><input type="checkbox" id="date" checked> Incluir a data de hoje</label>
+ </div>
+ <div class="opts">
+  <label>Páginas<select id="which"><option value="all">Todas</option><option value="first">Só a primeira</option><option value="last">Só a última</option><option value="range">Escolher…</option></select></label>
+  <label id="g-range" hidden>Quais<input type="text" id="range" placeholder="ex.: 1-3,5"></label>
+ </div>
+ <div class="opts"><label>Tamanho
+  <div class="range"><input type="range" id="size" min="8" max="60" step="1" value="24"><output id="size-v"></output></div></label></div>
+ <div id="pv"></div>
+ <div class="note"><b>Clique na pré-visualização</b> para escolher onde a assinatura ou o carimbo fica (clique de novo para mudar). Isto é uma marca visual: <b>não tem validade de assinatura digital</b> com certificado (ICP-Brasil).</div>
+ <div class="confirm">Confira a pré-visualização acima. Ao confirmar, o PDF é gerado e baixado.</div>
+ <div class="btns"><button class="go" id="go">Confirmar e baixar PDF</button></div>
+</div>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+<div class="bar" id="bar"><i id="bi"></i></div>
+</div>
+<script src="comum.js?v=2.3.0"></script>
+<script>
+shell({titulo:'Assinar e carimbar',sub:'Insira sua assinatura (desenhada ou de imagem) ou um carimbo como RECEBIDO ou CÓPIA, no lugar que você escolher.',icon:'<path d="M3 17c3-6 5-9 7-9s1 5 3 5 3-3 4-3 2 1 4 1"/><path d="M3 21h18"/>'});
+let bytes=null,src=null,fname='',busy=false,count=0,imgBitmap=null,hasInk=false;
+const pos={x:0.78,y:0.86}; // centro da marca, em fração da página (origem no canto superior esquerdo)
+
+/* ---- assinatura desenhada ---- */
+const sig=$('pad'),px=sig.getContext('2d');
+function resetPad(){px.clearRect(0,0,sig.width,sig.height);px.lineWidth=5;px.lineCap=px.lineJoin='round';px.strokeStyle='#10214d';hasInk=false}
+resetPad();
+let drawing=false,last=null;
+const pt=e=>{const r=sig.getBoundingClientRect();return {x:(e.clientX-r.left)*sig.width/r.width,y:(e.clientY-r.top)*sig.height/r.height}};
+sig.addEventListener('pointerdown',e=>{drawing=true;last=pt(e);sig.setPointerCapture(e.pointerId);px.beginPath();px.arc(last.x,last.y,2.5,0,7);px.fillStyle='#10214d';px.fill();hasInk=true;e.preventDefault()});
+sig.addEventListener('pointermove',e=>{if(!drawing)return;const p=pt(e);px.beginPath();px.moveTo(last.x,last.y);px.lineTo(p.x,p.y);px.stroke();last=p;e.preventDefault()});
+const endDraw=()=>{if(drawing){drawing=false;upd()}};
+sig.addEventListener('pointerup',endDraw);sig.addEventListener('pointercancel',endDraw);
+$('clear').onclick=()=>{resetPad();upd()};
+
+/* ---- gera a imagem (PNG com fundo transparente) da marca atual ---- */
+async function makeMark(){
+  const k=$('kind').value;
+  if(k==='draw'){
+    if(!hasInk)throw new Error('desenhe a assinatura no quadro acima.');
+    const d=px.getImageData(0,0,sig.width,sig.height).data;let x0=1e9,y0=1e9,x1=-1,y1=-1;
+    for(let y=0;y<sig.height;y++)for(let x=0;x<sig.width;x++)if(d[(y*sig.width+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    const m=12;x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(sig.width-1,x1+m);y1=Math.min(sig.height-1,y1+m);
+    const c=document.createElement('canvas');c.width=x1-x0+1;c.height=y1-y0+1;c.getContext('2d').drawImage(sig,x0,y0,c.width,c.height,0,0,c.width,c.height);return c;
+  }
+  if(k==='img'){
+    if(!imgBitmap)throw new Error('escolha a imagem da assinatura.');
+    const sc=Math.min(1,1600/Math.max(imgBitmap.width,imgBitmap.height));const c=document.createElement('canvas');c.width=Math.round(imgBitmap.width*sc);c.height=Math.round(imgBitmap.height*sc);
+    const x=c.getContext('2d');x.drawImage(imgBitmap,0,0,c.width,c.height);
+    if($('nobg').checked){const im=x.getImageData(0,0,c.width,c.height),d=im.data;for(let i=0;i<d.length;i+=4){const lum=(d[i]+d[i+1]+d[i+2])/3;if(lum>235)d[i+3]=0;else if(lum>170)d[i+3]=Math.round(d[i+3]*(235-lum)/65)}x.putImageData(im,0,0)}
+    return c;
+  }
+  // carimbo de texto
+  let t=$('preset').value||$('custom').value.trim();if(!t)throw new Error('digite o texto do carimbo.');t=t.toUpperCase();
+  const col=$('col').value,line2=$('date').checked?new Date().toLocaleDateString('pt-BR'):'';
+  const S=3,f1=38*S,f2=24*S,padd=16*S,c=document.createElement('canvas'),x=c.getContext('2d');
+  x.font='800 '+f1+'px -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif';const w1=x.measureText(t).width;
+  x.font='600 '+f2+'px -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif';const w2=line2?x.measureText(line2).width:0;
+  const W=Math.ceil(Math.max(w1,w2)+padd*2+8*S),H=Math.ceil(f1+(line2?f2+8*S:0)+padd*2);c.width=W;c.height=H;
+  x.strokeStyle=col;x.fillStyle=col;x.lineWidth=4*S;x.beginPath();x.roundRect(2*S,2*S,W-4*S,H-4*S,10*S);x.stroke();
+  x.textAlign='center';x.textBaseline='top';x.font='800 '+f1+'px -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif';x.fillText(t,W/2,padd);
+  if(line2){x.font='600 '+f2+'px -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif';x.fillText(line2,W/2,padd+f1+8*S)}
+  return c;
+}
+
+function selected(){
+  const w=$('which').value;if(w==='all')return Array.from({length:count},(_,i)=>i+1);
+  if(w==='first')return [1];if(w==='last')return [count];return parseRange($('range').value,count);
+}
+// insere a marca nas páginas (índices 0-based) do documento; usada na prévia e no arquivo final
+async function applyMark(doc,idxs,markCanvas){
+  const png=await canvasBlob(markCanvas,'image/png');const img=await doc.embedPng(new Uint8Array(await png.arrayBuffer()));
+  const pages=doc.getPages(),frac=+$('size').value/100,ar=img.height/img.width;
+  for(const i of idxs){
+    const pg=pages[i],{w:W,h:H}=visualSize(pg);let wi=W*frac,hi=wi*ar;if(hi>H*0.9){hi=H*0.9;wi=hi/ar}
+    const cx=Math.min(Math.max(pos.x*W,wi/2),W-wi/2),cy=Math.min(Math.max((1-pos.y)*H,hi/2),H-hi/2);
+    drawVisualImage(pg,img,cx-wi/2,cy-hi/2,wi,hi,{opacity:1});
+  }
+}
+
+const pv=previewPanel($('pv'),{count:()=>count,draw:async(i,box,msg,stale)=>{
+  const {PDFDocument}=PDFLib;let sel;try{sel=selected()}catch(e){sel=[i+1];msg.textContent=e.message}
+  const one=await PDFDocument.create();const [cp]=await one.copyPages(src,[i]);one.addPage(cp);
+  if(!sel.includes(i+1))msg.textContent='Esta página não está nas escolhidas e ficará como está.';
+  else{try{await applyMark(one,[0],await makeMark())}catch(e){msg.textContent='Falta: '+e.message}}
+  if(stale())return;
+  await showPdfBytes(box,await one.save(),stale);
+  const cv=box.querySelector('canvas');if(cv){cv.style.cursor='crosshair';cv.onclick=e=>{const r=cv.getBoundingClientRect();pos.x=(e.clientX-r.left)/r.width;pos.y=(e.clientY-r.top)/r.height;pv.refresh()}}
+}});
+const upd=()=>pv.refresh();
+
+function setKind(){const k=$('kind').value;$('g-draw').hidden=k!=='draw';$('g-img').hidden=k!=='img';$('g-stamp').hidden=k!=='stamp'}
+$('kind').onchange=()=>{setKind();upd()};setKind();
+$('preset').onchange=()=>{$('g-custom').hidden=!!$('preset').value;upd()};
+$('which').onchange=()=>{$('g-range').hidden=$('which').value!=='range';upd()};
+['col','date','custom','nobg','range'].forEach(id=>{$(id).addEventListener('input',upd);$(id).addEventListener('change',upd)});
+bindRange('size',v=>v+'%',upd);
+
+dropzone($('imgdrop'),{label:'Escolha a imagem da assinatura',hint:'Foto ou digitalização da assinatura (PNG, JPG ou WebP)',accept:'image/*',filter:isImg,erro:'Selecione uma imagem.',onFiles:async([f])=>{
+  try{if(imgBitmap)imgBitmap.close();imgBitmap=await createImageBitmap(f);$('imgprev').src=URL.createObjectURL(f);$('imgname').textContent=f.name;$('imginfo').hidden=false;$('imgdrop').classList.add('compact');status('');upd()}
+  catch(e){imgBitmap=null;status('Erro: não foi possível ler a imagem.',true)}}});
+
+dropzone($('drop'),{label:'Arraste o PDF aqui',accept:'application/pdf,.pdf',filter:isPdf,erro:'Selecione um arquivo PDF.',onFiles:async([f])=>{
+  if(busy)return;busy=true;progress(null);status('Abrindo o PDF…');$('range').value='';$('panel').hidden=true;
+  try{await needPdfLib();bytes=new Uint8Array(await f.arrayBuffer());
+    src=await PDFLib.PDFDocument.load(bytes,{updateMetadata:false});count=src.getPageCount();fname=baseName(f.name);
+    $('info').textContent=f.name+' · '+count+(count===1?' página':' páginas')+' · '+fmtSize(f.size);$('panel').hidden=false;status('');pv.index=count-1<0?0:0;pv.now()}
+  catch(e){status('Erro: '+libError(e),true)}finally{busy=false}}});
+
+$('go').onclick=async()=>{
+  if(busy||!bytes)return;busy=true;$('go').disabled=true;
+  try{
+    const sel=selected(),mark=await makeMark();
+    const doc=await PDFLib.PDFDocument.load(bytes,{updateMetadata:false});status('Inserindo…');progress(40);
+    await applyMark(doc,sel.map(n=>n-1),mark);
+    status('Gerando o PDF…');progress(75);const out=await doc.save();
+    download(new Blob([out],{type:'application/pdf'}),fname+' - '+($('kind').value==='stamp'?'carimbado':'assinado')+'.pdf');
+    progress(100);status('Pronto! Inserido em '+sel.length+(sel.length===1?' página':' páginas')+' ('+fmtSize(out.length)+').');
+  }catch(e){status('Erro: '+libError(e),true);progress(null)}finally{busy=false;$('go').disabled=false}
+};
+</script>
+</body>
+</html>

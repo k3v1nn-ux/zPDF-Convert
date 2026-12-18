@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OCR</title>
-<link rel="stylesheet" href="comum.css?v=2.2.0">
+<link rel="stylesheet" href="comum.css?v=2.3.0">
 </head>
 <body>
 <div id="content">
 <div id="drop"></div>
+<ul id="queue" hidden></ul>
 <div id="panel" hidden>
  <div class="info" id="info"></div>
  <div class="opts">
@@ -16,7 +17,7 @@
   <label>Páginas (vazio = todas)<input type="text" id="range" placeholder="ex.: 1-3,5"></label>
   <label>Resultado<select id="out"><option value="pdf">PDF pesquisável</option><option value="txt">Texto (.txt)</option><option value="both">PDF pesquisável + texto</option></select></label>
  </div>
- <div class="note">Idioma: português. As páginas que já têm texto selecionável são puladas. O PDF pesquisável mantém as páginas originais e acrescenta o texto reconhecido por baixo (invisível). Em computadores mais lentos, cada página pode levar alguns segundos.</div>
+ <div class="note">Idioma: português. As páginas que já têm texto selecionável são puladas. O PDF pesquisável mantém as páginas originais e acrescenta o texto reconhecido por baixo (invisível). Em computadores mais lentos, cada página pode levar alguns segundos. <b>Vários PDFs:</b> arraste ou escolha vários arquivos de uma vez; eles são processados em fila, um após o outro, com as mesmas opções (o intervalo de páginas vale só para um arquivo). Com mais de um arquivo, o resultado vem em um ZIP.</div>
  <div id="pv"></div>
  <div class="confirm">Antes de processar o documento inteiro, você pode <b>testar a leitura na página exibida</b> e ver o texto reconhecido. Ao confirmar, todas as páginas escolhidas são processadas e o resultado é baixado.</div>
  <div class="btns"><button class="alt" id="test">Testar leitura nesta página</button><button class="go" id="go">Confirmar e iniciar OCR</button><button class="alt" id="cancel" hidden>Cancelar</button></div>
@@ -24,17 +25,21 @@
 <div class="status" id="status" role="status" aria-live="polite"></div>
 <div class="bar" id="bar"><i id="bi"></i></div>
 </div>
-<script src="comum.js?v=2.2.0"></script>
+<script src="comum.js?v=2.3.0"></script>
 <script>
 shell({titulo:'OCR · Texto de digitalizados',sub:'Reconheça o texto de PDFs digitalizados e gere um PDF pesquisável.',icon:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9h8M8 12h8M8 15h5"/>'});
 let bytes=null,doc=null,fname='',busy=false,cancelled=false,worker=null,abortRun=null;
-dropzone($('drop'),{label:'Arraste o PDF aqui',accept:'application/pdf,.pdf',filter:isPdf,erro:'Selecione um arquivo PDF.',onFiles:async([f])=>{
-  if(busy)return;busy=true;progress(null);status('Abrindo o PDF…');$('range').value='';$('panel').hidden=true;
-  try{await needPdfLib();const buf=await f.arrayBuffer();bytes=new Uint8Array(buf);
-    try{await PDFLib.PDFDocument.load(bytes,{updateMetadata:false})}catch(e){throw new Error(libError(e))}
-    if(doc){doc.destroy();doc=null}doc=await openPdf(buf);fname=baseName(f.name);
-    $('info').textContent=f.name+' · '+doc.numPages+(doc.numPages===1?' página':' páginas')+' · '+fmtSize(f.size);$('panel').hidden=false;status('');pv.index=0;pv.now()}
-  catch(e){status('Erro: '+e.message,true)}finally{busy=false}}});
+// abre o item selecionado da fila para pré-visualizar / testar a leitura
+async function openItem(it){
+  if(busy)return;busy=true;progress(null);status('Abrindo o PDF…');$('panel').hidden=false;
+  try{await needPdfLib();const buf=await it.file.arrayBuffer();
+    try{await PDFLib.PDFDocument.load(new Uint8Array(buf),{updateMetadata:false})}catch(e){throw new Error(libError(e))}
+    if(doc){doc.destroy();doc=null}doc=await openPdf(buf);
+    $('info').textContent=it.name+' · '+doc.numPages+(doc.numPages===1?' página':' páginas')+' · '+fmtSize(it.size);status('');pv.index=0;pv.now()}
+  catch(e){status('Erro: '+e.message,true);$('panel').hidden=!Q.items.length}finally{busy=false}}
+const Q=makeQueue($('queue'),{onSelect:openItem,onEmpty:()=>{$('panel').hidden=true;if(doc){doc.destroy();doc=null}},onChange:n=>{
+  $('range').disabled=n>1;$('range').placeholder=n>1?'todas as páginas (vários arquivos)':'ex.: 1-3,5';if(n>1)$('range').value=''}});
+dropzone($('drop'),{label:'Arraste os PDFs aqui',hint:'ou clique para escolher (pode ser mais de um)',accept:'application/pdf,.pdf',multiple:true,filter:isPdf,erro:'Selecione arquivos PDF.',onFiles:fs=>{if(busy)return;Q.add(fs)}});
 
 const abs=p=>new URL(p,location.href).href;
 let armed=false;
@@ -77,51 +82,77 @@ function pageText(items){
 const fmtT=s=>s<60?Math.round(s)+' s':Math.floor(s/60)+' min '+Math.round(s%60)+' s';
 
 $('cancel').onclick=()=>{cancelled=true;status('Cancelando…');if(worker){worker.terminate();worker=null}if(abortRun)abortRun()}; // terminate() deixa o recognize pendente; abortRun libera o laço
-$('go').onclick=async()=>{
-  if(busy||!doc)return;busy=true;cancelled=false;$('go').disabled=true;$('cancel').hidden=false;const aborted=new Promise((_,no)=>{abortRun=()=>no(new Error('cancelado.'))});aborted.catch(()=>{});
+// processa um PDF (File) com o worker já iniciado; devolve {outs:[{name,blob}], words, skipped, total}
+async function ocrOne(file,w,fileFrac,fileSpan,pages0){
+  const buf=await file.arrayBuffer(),bytes=new Uint8Array(buf),dpi=+$('dpi').value,outMode=$('out').value;
+  const {PDFDocument,StandardFonts}=PDFLib;
+  try{await PDFDocument.load(bytes,{updateMetadata:false})}catch(e){throw new Error(libError(e))}
+  const d=await openPdf(buf);
   try{
-    const n=doc.numPages,pages=parseRange($('range').value,n),dpi=+$('dpi').value,outMode=$('out').value;
-    const {PDFDocument,StandardFonts}=PDFLib;
-    status('Preparando o reconhecimento (carregando o idioma)…');progress(2);
-    let cur=0;const total=pages.length;
-    worker=await Promise.race([startWorker(p=>progress(5+((cur+p)/total)*90)),aborted]);
+    const n=d.numPages,pages=parseRange(pages0,n),total=pages.length,fname=baseName(file.name);
     const out=await PDFDocument.load(bytes,{updateMetadata:false});
     const font=await out.embedFont(StandardFonts.Helvetica);const charset=new Set(font.getCharacterSet());
     const opage=out.getPages();const texts=[];let skipped=0,words=0;const t0=Date.now();
     for(let k=0;k<total;k++){
       if(cancelled)throw new Error('cancelado.');
-      cur=k;const pn=pages[k];
-      const el=(Date.now()-t0)/1000,eta=k?el/k*(total-k):0;
-      status('Página '+pn+' ('+(k+1)+' de '+total+')'+(k?' · faltam cerca de '+fmtT(eta):'')+'…');
-      const p=await doc.getPage(pn);
+      cur=k;curTotal=total;fileProg=p=>progress(fileFrac+((k+p)/total)*fileSpan);
+      const pn=pages[k],el=(Date.now()-t0)/1000,eta=k?el/k*(total-k):0;
+      status(label+'Página '+pn+' ('+(k+1)+' de '+total+')'+(k?' · faltam cerca de '+fmtT(eta):'')+'…');
+      const p=await d.getPage(pn);
       const existing=pageText((await p.getTextContent()).items);
       if(existing.length>20){skipped++;texts.push(existing);p.cleanup();continue}
       const c=await pageCanvas(p,dpi/72,40e6);p.cleanup();
-      const r=await Promise.race([worker.recognize(c),aborted]);
+      const r=await Promise.race([w.recognize(c),aborted]);
       const W0=c.width,H0=c.height;freeCanvas(c);
       if(cancelled)throw new Error('cancelado.');
       texts.push((r.data.text||'').trim());
       // texto invisível por cima da página original, palavra por palavra
       const pg=opage[pn-1],{w:W,h:H}=visualSize(pg),sx=W/W0,sy=H/H0;
-      for(const w of flatWords(r.data)){
-        let t=Array.from(w.text||'').filter(ch=>charset.has(ch.codePointAt(0))).join('');if(!t.trim()||!w.bbox)continue;
-        const bw=(w.bbox.x1-w.bbox.x0)*sx,bh=(w.bbox.y1-w.bbox.y0)*sy,w1=font.widthOfTextAtSize(t,1);
+      for(const wd of flatWords(r.data)){
+        let t=Array.from(wd.text||'').filter(ch=>charset.has(ch.codePointAt(0))).join('');if(!t.trim()||!wd.bbox)continue;
+        const bw=(wd.bbox.x1-wd.bbox.x0)*sx,bh=(wd.bbox.y1-wd.bbox.y0)*sy,w1=font.widthOfTextAtSize(t,1);
         if(bw<=0||bh<=0||!w1)continue;
         const size=Math.max(1,Math.min(bw/w1,bh*1.6));
-        drawVisual(pg,w.bbox.x0*sx,H-w.bbox.y1*sy+bh*0.2,t,{size,font,opacity:0,angle:0});words++;
+        drawVisual(pg,wd.bbox.x0*sx,H-wd.bbox.y1*sy+bh*0.2,t,{size,font,opacity:0,angle:0});words++;
       }
       await tick();
     }
+    const want={pdf:['pdf'],txt:['txt'],both:['pdf','txt']}[outMode],outs=[];
+    if(!words&&skipped===total)return {outs,words,skipped,total,nothing:true,secs:(Date.now()-t0)/1000};
+    if(want.includes('pdf'))outs.push({name:fname+' - pesquisavel.pdf',blob:new Blob([await out.save()],{type:'application/pdf'})});
+    if(want.includes('txt'))outs.push({name:fname+' - ocr.txt',blob:new Blob([pages.map((pn,i)=>'--- Página '+pn+' ---\n\n'+(texts[i]||'')).join('\n\n')],{type:'text/plain;charset=utf-8'})});
+    return {outs,words,skipped,total,secs:(Date.now()-t0)/1000};
+  }finally{d.destroy()}
+}
+let cur=0,curTotal=1,fileProg=()=>{},label='',aborted=null;
+$('go').onclick=async()=>{
+  if(busy||!Q.items.length)return;busy=true;cancelled=false;$('go').disabled=true;$('test').disabled=true;$('cancel').hidden=false;
+  aborted=new Promise((_,no)=>{abortRun=()=>no(new Error('cancelado.'))});aborted.catch(()=>{});
+  const list=Q.items.slice(),N=list.length,all=[];let words=0,okFiles=0,secs=0;
+  list.forEach((it,i)=>Q.mark(i,'na fila',''));
+  try{
+    await needPdfLib();status('Preparando o reconhecimento (carregando o idioma)…');progress(2);
+    worker=await Promise.race([startWorker(p=>fileProg(p)),aborted]);
+    for(let i=0;i<N;i++){
+      if(cancelled)break;
+      const it=list[i],idx=Q.items.indexOf(it);label=N>1?'Arquivo '+(i+1)+' de '+N+' · ':'';
+      Q.mark(idx,'lendo…','proc');
+      try{
+        const r=await ocrOne(it.file,worker,5+i/N*90,90/N,N>1?'':$('range').value);
+        if(r.nothing){Q.mark(Q.items.indexOf(it),'já tem texto em todas as páginas; nada a fazer','err')}
+        else{all.push(...r.outs);words+=r.words;okFiles++;secs+=r.secs;Q.mark(Q.items.indexOf(it),r.words.toLocaleString('pt-BR')+' palavras · '+fmtT(r.secs),'ok')}
+        if(N===1&&r.nothing){status('Todas as páginas escolhidas já têm texto selecionável; não há nada para reconhecer.',true);progress(null);return}
+      }catch(e){if(cancelled)break;Q.mark(Q.items.indexOf(it),libError(e),'err');if(N===1)throw e}
+    }
+    if(cancelled)throw new Error('cancelado.');
     progress(97);status('Gerando os arquivos…');
-    const want={pdf:['pdf'],txt:['txt'],both:['pdf','txt']}[outMode];
-    if(!words&&skipped===total){status('Todas as páginas escolhidas já têm texto selecionável; não há nada para reconhecer.',true);progress(null);return}
-    if(want.includes('pdf')){const o=await out.save();download(new Blob([o],{type:'application/pdf'}),fname+' - pesquisavel.pdf')}
-    if(want.includes('txt')){const body=pages.map((pn,i)=>'--- Página '+pn+' ---\n\n'+(texts[i]||'')).join('\n\n');
-      download(new Blob([body],{type:'text/plain;charset=utf-8'}),fname+' - ocr.txt')}
+    if(!all.length){status('Nenhum arquivo foi processado. Veja os avisos na lista.',true);progress(null);return}
+    if(N===1||all.length===1){all.forEach(o=>download(o.blob,o.name))}
+    else{await needZip();const z=new JSZip();all.forEach(o=>z.file(o.name,o.blob));const zb=await z.generateAsync({type:'blob',compression:'STORE'});download(zb,'OCR - '+okFiles+' arquivos.zip')}
     progress(100);
-    status('Pronto! '+words.toLocaleString('pt-BR')+' palavras reconhecidas em '+(total-skipped)+(total-skipped===1?' página':' páginas')+(skipped?' ('+skipped+' já tinha'+(skipped===1?'':'m')+' texto)':'')+' · '+fmtT((Date.now()-t0)/1000)+'.');
+    status('Pronto! '+words.toLocaleString('pt-BR')+' palavras reconhecidas'+(N>1?' em '+okFiles+' de '+N+' arquivos':'')+' · '+fmtT(secs)+'.'+(all.length>1&&N>1?' Baixado em um ZIP.':''));
   }catch(e){status(cancelled?'OCR cancelado.':'Erro: '+libError(e),!cancelled);progress(null)}
-  finally{abortRun=null;if(worker){try{await worker.terminate()}catch(e){}worker=null}busy=false;$('go').disabled=false;$('cancel').hidden=true}
+  finally{abortRun=null;if(worker){try{await worker.terminate()}catch(e){}worker=null}busy=false;$('go').disabled=false;$('test').disabled=false;$('cancel').hidden=true}
 };
 </script>
 </body>

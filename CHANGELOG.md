@@ -2,6 +2,19 @@
 
 Versionamento: `MAIOR.MENOR.CORREÇÃO`. Correção = ajuste/bug; Menor = funcionalidade nova; Maior = mudança que quebra o uso.
 
+## 2.3.0
+
+**Cinco ferramentas novas, fila de arquivos, modo escuro e página de Novidades.**
+- **Senha do PDF** (`senha.html`): proteger com senha (AES-256, com opção de impedir impressão/cópia/edição) ou remover a senha de um arquivo que a pessoa pode abrir. Usa qpdf em WebAssembly (`ferramentas/vendor/qpdf/`, local; texto e imagens preservados) e confere o resultado antes de baixar.
+- **Cortar margens** (`cortar.html`): automático (detecta o conteúdo) ou manual em mm; prévia.
+- **Assinar e carimbar** (`assinar.html`): assinatura desenhada ou de imagem (remove fundo branco) e carimbos de texto com data; posição escolhida clicando na prévia.
+- **Tarja de dados sensíveis** (`tarja.html`): busca automática de CPF, CNPJ, e-mail, telefone ou texto; tarjas desenhadas à mão; só as páginas tarjadas viram imagem e o dado coberto é removido de verdade.
+- **Girar páginas** (`girar.html`): todas, ímpares, pares ou escolhidas; prévia.
+- **Fila de arquivos** no OCR e no Comprimir: vários PDFs de uma vez, com status por arquivo e resultado em ZIP.
+- **Modo escuro** (botão no cabeçalho; segue o sistema por padrão; escolha salva no navegador).
+- **Novidades** (`novidades.html`): histórico de versões em linguagem simples; seção "Em breve" no painel; o número da versão no rodapé abre a página.
+- Painel com 15 ferramentas. O leitor do flipbook (`viewer-template.html`) segue inalterado.
+
 ## 2.2.0
 
 - **Comprimir:** escala de 5 níveis — 1 Otimizar (mantém o texto pesquisável; recomprime só as imagens internas e mostra o tamanho final exato), 2 Pouca, 3 Média, 4 Muita e 5 Máxima compressão (as páginas viram imagem; estimativa de tamanho na prévia).

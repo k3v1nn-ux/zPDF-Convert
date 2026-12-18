@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Girar páginas</title>
+<link rel="stylesheet" href="comum.css?v=2.3.0">
+</head>
+<body>
+<div id="content">
+<div id="drop"></div>
+<div id="panel" hidden>
+ <div class="info" id="info"></div>
+ <div class="opts">
+  <label>Girar<select id="ang"><option value="90">90° para a direita</option><option value="270">90° para a esquerda</option><option value="180">180° (de cabeça para baixo)</option></select></label>
+  <label>Quais páginas<select id="which"><option value="all">Todas</option><option value="odd">Só as ímpares</option><option value="even">Só as pares</option><option value="range">Escolher…</option></select></label>
+  <label id="g-range" hidden>Páginas<input type="text" id="range" placeholder="ex.: 1-3,5"></label>
+ </div>
+ <div id="pv"></div>
+ <div class="confirm">Confira a pré-visualização acima. Ao confirmar, o PDF é gerado e baixado.</div>
+ <div class="btns"><button class="go" id="go">Confirmar e baixar PDF</button></div>
+</div>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+<div class="bar" id="bar"><i id="bi"></i></div>
+</div>
+<script src="comum.js?v=2.3.0"></script>
+<script>
+shell({titulo:'Girar páginas',sub:'Endireite páginas digitalizadas de lado ou de cabeça para baixo, em todas ou só em algumas.',icon:'<path d="M21 12a9 9 0 1 1-3-6.700"/><path d="M21 4v5h-5"/>'});
+let bytes=null,src=null,fname='',busy=false,count=0;
+function selected(){
+  const w=$('which').value;
+  if(w==='all')return Array.from({length:count},(_,i)=>i+1);
+  if(w==='odd')return Array.from({length:count},(_,i)=>i+1).filter(n=>n%2===1);
+  if(w==='even')return Array.from({length:count},(_,i)=>i+1).filter(n=>n%2===0);
+  return parseRange($('range').value,count);
+}
+function rotate(doc,idxs){const {degrees}=PDFLib,a=+$('ang').value,pages=doc.getPages();
+  idxs.forEach(i=>{const pg=pages[i];pg.setRotation(degrees((pg.getRotation().angle+a)%360))})}
+
+const pv=previewPanel($('pv'),{count:()=>count,draw:async(i,box,msg,stale)=>{
+  const {PDFDocument}=PDFLib;let sel;try{sel=selected()}catch(e){sel=[];msg.textContent=e.message}
+  const one=await PDFDocument.create();const [cp]=await one.copyPages(src,[i]);one.addPage(cp);
+  if(sel.includes(i+1))rotate(one,[0]);else if(!msg.textContent)msg.textContent='Esta página não será girada.';
+  await showPdfBytes(box,await one.save(),stale);
+}});
+const upd=()=>pv.refresh();
+$('which').addEventListener('change',()=>{$('g-range').hidden=$('which').value!=='range';upd()});
+['ang','range'].forEach(id=>{$(id).addEventListener('input',upd);$(id).addEventListener('change',upd)});
+
+dropzone($('drop'),{label:'Arraste o PDF aqui',accept:'application/pdf,.pdf',filter:isPdf,erro:'Selecione um arquivo PDF.',onFiles:async([f])=>{
+  if(busy)return;busy=true;progress(null);status('Abrindo o PDF…');$('range').value='';$('panel').hidden=true;
+  try{await needPdfLib();bytes=new Uint8Array(await f.arrayBuffer());
+    src=await PDFLib.PDFDocument.load(bytes,{updateMetadata:false});count=src.getPageCount();fname=baseName(f.name);
+    $('info').textContent=f.name+' · '+count+(count===1?' página':' páginas')+' · '+fmtSize(f.size);$('panel').hidden=false;status('');pv.index=0;pv.now()}
+  catch(e){status('Erro: '+libError(e),true)}finally{busy=false}}});
+
+$('go').onclick=async()=>{
+  if(busy||!bytes)return;busy=true;$('go').disabled=true;
+  try{
+    const sel=selected();const doc=await PDFLib.PDFDocument.load(bytes,{updateMetadata:false});
+    if(!sel.length)throw new Error('nenhuma página selecionada.');
+    rotate(doc,sel.map(n=>n-1));status('Gerando o PDF…');progress(60);const out=await doc.save();
+    download(new Blob([out],{type:'application/pdf'}),fname+' - girado.pdf');
+    progress(100);status('Pronto! '+sel.length+(sel.length===1?' página girada':' páginas giradas')+' ('+fmtSize(out.length)+').');
+  }catch(e){status('Erro: '+libError(e),true);progress(null)}finally{busy=false;$('go').disabled=false}
+};
+</script>
+</body>
+</html>

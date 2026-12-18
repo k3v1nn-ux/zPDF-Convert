@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tarja de dados sensíveis</title>
+<link rel="stylesheet" href="comum.css?v=2.3.0">
+</head>
+<body>
+<div id="content">
+<div id="drop"></div>
+<div id="panel" hidden>
+ <div class="info" id="info"></div>
+ <div class="note" style="margin-top:14px"><b>Como usar:</b> (1) clique em um tipo de dado para <b>encontrar automaticamente</b> nas páginas, e/ou (2) <b>arraste o mouse (ou o dedo) sobre a pré-visualização</b> para desenhar uma tarja. Clique numa tarja para removê-la.</div>
+ <div class="mini" id="finders">
+  <button type="button" class="tag" data-k="cpf">Achar CPF</button>
+  <button type="button" class="tag" data-k="cnpj">Achar CNPJ</button>
+  <button type="button" class="tag" data-k="mail">Achar e-mail</button>
+  <button type="button" class="tag" data-k="tel">Achar telefone</button>
+ </div>
+ <div class="opts">
+  <label>Achar um texto específico<input type="text" id="custom" placeholder="ex.: nome ou número de processo" maxlength="80"></label>
+ </div>
+ <div class="btns" style="margin-top:8px"><button class="alt" id="findc">Procurar este texto</button></div>
+ <label class="chk"><input type="checkbox" id="all"> As tarjas que eu desenhar valem para <b>todas as páginas</b> (ex.: cabeçalho ou rodapé)</label>
+ <div class="opts"><label>Qualidade das páginas tarjadas<select id="dpi"><option value="150">Rápida (150 dpi)</option><option value="200" selected>Normal (200 dpi)</option><option value="300">Alta (300 dpi)</option></select></label></div>
+ <div id="pv"></div>
+ <div class="sumry" id="sum"></div>
+ <div class="mini"><button type="button" class="tag" id="clrpage">Remover as tarjas desta página</button><button type="button" class="tag" id="clrall">Remover todas</button></div>
+ <div class="note"><b>Importante:</b> nas páginas com tarja, a página vira imagem e <b>o dado coberto é apagado de verdade</b> (não dá para copiar nem recuperar). As demais páginas ficam como estão. A busca automática pode errar: <b>confira cada página</b> pela pré-visualização antes de confirmar. Também não altera os metadados do arquivo (autor, programa).</div>
+ <div class="confirm">Confira a pré-visualização acima. Ao confirmar, o PDF é gerado e baixado.</div>
+ <div class="btns"><button class="go" id="go">Confirmar e baixar PDF</button></div>
+</div>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+<div class="bar" id="bar"><i id="bi"></i></div>
+</div>
+<script src="comum.js?v=2.3.0"></script>
+<script>
+shell({titulo:'Tarja de dados sensíveis',sub:'Cubra nomes, CPFs e outros dados antes de compartilhar um PDF. O que fica sob a tarja é removido de verdade.',icon:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12h10" stroke-width="4"/>'});
+let bytes=null,src=null,pdoc=null,fname='',busy=false,count=0;
+let rects=[]; // {p: índice da página (ou -1 = todas), x,y,w,h em fração da página visível (origem em cima à esquerda), auto}
+let layer=null,curPage=0; // camada de tarjas da página exibida
+
+const PAT={
+  cpf:{n:'CPF',re:/(?<!\d)\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?!\d)/g},
+  cnpj:{n:'CNPJ',re:/(?<!\d)\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}(?!\d)/g},
+  mail:{n:'e-mail',re:/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g},
+  tel:{n:'telefone',re:/(?<!\d)(?:\(?\d{2}\)?\s?)?9?\d{4}[-\s]?\d{4}(?!\d)/g}
+};
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+
+/* ---- busca automática no texto do PDF ---- */
+async function findIn(re,label){
+  if(busy||!pdoc)return;busy=true;let added=0,noText=0;
+  try{
+    for(let k=0;k<count;k++){
+      status('Procurando '+label+' — página '+(k+1)+' de '+count+'…');progress(k/count*100);
+      const p=await pdoc.getPage(k+1),vp=p.getViewport({scale:1}),tc=await p.getTextContent();p.cleanup();
+      if(!tc.items.some(it=>it.str&&it.str.trim()))noText++;
+      for(const it of tc.items){
+        if(!it.str)continue;const L=it.str.length;re.lastIndex=0;let m;
+        while((m=re.exec(it.str))){
+          if(!m[0].length){re.lastIndex++;continue}
+          // caixa do trecho: interpola ao longo da largura do item (com folga de 1 caractere de cada lado)
+          const s=Math.max(0,(m.index-1)/L),e=Math.min(1,(m.index+m[0].length+1)/L);
+          // posição em unidades do PDF: ponto-base do texto + direção do texto (d) e "para cima" (u)
+          const tr=it.transform,hx=Math.hypot(tr[0],tr[1])||1,hy=Math.hypot(tr[2],tr[3])||1,w=it.width,h=it.height||hy;
+          const d=[tr[0]/hx,tr[1]/hx],u=[tr[2]/hy,tr[3]/hy];
+          const pts=[[w*s,-h*0.25],[w*e,-h*0.25],[w*s,h*1.05],[w*e,h*1.05]].map(([a,b])=>{
+            const X=tr[4]+d[0]*a+u[0]*b,Y=tr[5]+d[1]*a+u[1]*b;
+            return [vp.transform[0]*X+vp.transform[2]*Y+vp.transform[4],vp.transform[1]*X+vp.transform[3]*Y+vp.transform[5]]});
+          const xs=pts.map(a=>a[0]),ys=pts.map(a=>a[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+          const r={p:k,x:Math.max(0,x0/vp.width),y:Math.max(0,y0/vp.height),w:0,h:0,auto:true};r.w=Math.min(1,x1/vp.width)-r.x;r.h=Math.min(1,y1/vp.height)-r.y;
+          if(r.w>0.002&&r.h>0.002){rects.push(r);added++}
+        }
+      }
+      if(k%4===3)await tick();
+    }
+    progress(null);
+    if(!added)status(noText===count?'Este PDF não tem texto (é uma digitalização). Desenhe as tarjas na pré-visualização, ou rode o OCR antes.':'Não encontrei '+label+' no texto do PDF. Se for digitalizado, desenhe as tarjas manualmente.',noText===count);
+    else status('Encontrei '+added+(added===1?' ocorrência':' ocorrências')+' de '+label+'. Confira cada página na pré-visualização.');
+    draw();summary();
+  }catch(e){progress(null);status('Erro: '+libError(e),true)}finally{busy=false}
+}
+document.querySelectorAll('#finders .tag').forEach(b=>b.onclick=()=>{const k=PAT[b.dataset.k];findIn(k.re,k.n)});
+$('findc').onclick=()=>{const t=$('custom').value.trim();if(!t){status('Digite o texto a procurar.',true);return}findIn(new RegExp(esc(t),'gi'),'"'+t+'"')};
+$('custom').addEventListener('keydown',e=>{if(e.key==='Enter')$('findc').click()});
+
+/* ---- pré-visualização com desenho de tarjas ---- */
+function visible(i){return rects.filter(r=>r.p===i||r.p===-1)}
+function draw(){if(layer)paintRects()}
+function paintRects(){
+  layer.querySelectorAll('.rc').forEach(n=>{if(!n.classList.contains('new'))n.remove()});
+  visible(curPage).forEach(r=>{const d=document.createElement('div');d.className='rc'+(r.p===-1?' all':'')+(r.auto?' hit':'');
+    d.style.cssText='left:'+r.x*100+'%;top:'+r.y*100+'%;width:'+r.w*100+'%;height:'+r.h*100+'%';d.title='Clique para remover esta tarja';d.dataset.id=rects.indexOf(r);layer.appendChild(d)});
+}
+const pv=previewPanel($('pv'),{count:()=>count,draw:async(i,box,msg,stale)=>{
+  curPage=i;
+  const p=await pdoc.getPage(i+1),w=p.getViewport({scale:1}).width;
+  const c=await pageCanvas(p,Math.min(3,560*Math.max(1,devicePixelRatio||1)/w),30e6);p.cleanup();
+  if(stale()){freeCanvas(c);return}
+  c.style.width=Math.min(560,Math.round(c.width/Math.max(1,devicePixelRatio||1)))+'px';
+  const wrap=document.createElement('div');wrap.className='rects';wrap.appendChild(c);box.textContent='';box.appendChild(wrap);layer=wrap;paintRects();attach(wrap);
+  msg.textContent='Arraste sobre a página para cobrir um trecho. Tarjas em preto já serão aplicadas.';
+}});
+function attach(wrap){
+  let start=null,tmp=null;
+  const frac=e=>{const r=wrap.getBoundingClientRect();return {x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))}};
+  wrap.addEventListener('pointerdown',e=>{
+    const hit=e.target.closest&&e.target.closest('.rc');
+    if(hit&&!hit.classList.contains('new')){rects.splice(+hit.dataset.id,1);paintRects();summary();e.preventDefault();return}
+    start=frac(e);wrap.setPointerCapture(e.pointerId);tmp=document.createElement('div');tmp.className='rc new';wrap.appendChild(tmp);e.preventDefault()});
+  wrap.addEventListener('pointermove',e=>{if(!start)return;const q=frac(e),x=Math.min(start.x,q.x),y=Math.min(start.y,q.y);
+    tmp.style.cssText='left:'+x*100+'%;top:'+y*100+'%;width:'+Math.abs(q.x-start.x)*100+'%;height:'+Math.abs(q.y-start.y)*100+'%'});
+  const end=e=>{if(!start)return;const q=frac(e),x=Math.min(start.x,q.x),y=Math.min(start.y,q.y),w=Math.abs(q.x-start.x),h=Math.abs(q.y-start.y);
+    tmp.remove();tmp=null;start=null;
+    if(w>0.01&&h>0.005){rects.push({p:$('all').checked?-1:curPage,x,y,w,h,auto:false});paintRects();summary()}};
+  wrap.addEventListener('pointerup',end);wrap.addEventListener('pointercancel',()=>{if(tmp)tmp.remove();start=null;tmp=null});
+}
+function summary(){
+  const pages=new Set();let all=false;rects.forEach(r=>{if(r.p===-1)all=true;else pages.add(r.p)});
+  const n=all?count:pages.size;
+  $('sum').innerHTML=rects.length?'<b>'+rects.length+(rects.length===1?' tarja':' tarjas')+'</b> em <b>'+n+(n===1?' página':' páginas')+'</b>'+(all?' (inclui tarjas em todas as páginas)':'')+'. Só essas páginas serão transformadas em imagem.':'Nenhuma tarja ainda.';
+}
+$('clrpage').onclick=()=>{rects=rects.filter(r=>r.p!==curPage);paintRects();summary()};
+$('clrall').onclick=()=>{rects=[];paintRects();summary()};
+
+dropzone($('drop'),{label:'Arraste o PDF aqui',accept:'application/pdf,.pdf',filter:isPdf,erro:'Selecione um arquivo PDF.',onFiles:async([f])=>{
+  if(busy)return;busy=true;progress(null);status('Abrindo o PDF…');$('panel').hidden=true;rects=[];layer=null;
+  try{await needPdfLib();bytes=new Uint8Array(await f.arrayBuffer());
+    src=await PDFLib.PDFDocument.load(bytes,{updateMetadata:false});count=src.getPageCount();fname=baseName(f.name);
+    if(pdoc){pdoc.destroy();pdoc=null}pdoc=await openPdf(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));
+    $('info').textContent=f.name+' · '+count+(count===1?' página':' páginas')+' · '+fmtSize(f.size);$('panel').hidden=false;status('');summary();pv.index=0;pv.now()}
+  catch(e){status('Erro: '+libError(e),true)}finally{busy=false}}});
+
+$('go').onclick=async()=>{
+  if(busy||!bytes)return;
+  if(!rects.length){status('Adicione pelo menos uma tarja antes de confirmar.',true);return}
+  busy=true;$('go').disabled=true;
+  try{
+    const {PDFDocument}=PDFLib,out=await PDFDocument.create(),dpi=+$('dpi').value;let hidden=0;
+    const allRects=rects.filter(r=>r.p===-1);
+    for(let i=0;i<count;i++){
+      status('Processando a página '+(i+1)+' de '+count+'…');progress(i/count*92);
+      const rs=[...allRects,...rects.filter(r=>r.p===i)];
+      if(!rs.length){const [cp]=await out.copyPages(src,[i]);out.addPage(cp)}
+      else{
+        const p=await pdoc.getPage(i+1),vp=p.getViewport({scale:1});
+        const c=await pageCanvas(p,dpi/72,40e6);p.cleanup();const x=c.getContext('2d');x.fillStyle='#000';
+        rs.forEach(r=>x.fillRect(Math.floor(r.x*c.width),Math.floor(r.y*c.height),Math.ceil(r.w*c.width)+1,Math.ceil(r.h*c.height)+1));
+        const b=await canvasBlob(c,'image/jpeg',0.9);freeCanvas(c);
+        const img=await out.embedJpg(new Uint8Array(await b.arrayBuffer()));
+        out.addPage([vp.width,vp.height]).drawImage(img,{x:0,y:0,width:vp.width,height:vp.height});hidden++;
+      }
+      await tick();
+    }
+    status('Gerando o PDF…');const res=await out.save();progress(100);
+    download(new Blob([res],{type:'application/pdf'}),fname+' - tarjado.pdf');
+    status('Pronto! '+hidden+(hidden===1?' página tarjada':' páginas tarjadas')+' ('+fmtSize(res.length)+'). Abra o arquivo e confira antes de compartilhar.');
+  }catch(e){status('Erro: '+libError(e),true);progress(null)}finally{busy=false;$('go').disabled=false}
+};
+</script>
+</body>
+</html>

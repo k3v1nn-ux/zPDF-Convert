@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Senha do PDF</title>
+<link rel="stylesheet" href="comum.css?v=2.3.0">
+</head>
+<body>
+<div id="content">
+<div id="drop"></div>
+<div id="panel" hidden>
+ <div class="info" id="info"></div>
+ <div class="opts">
+  <label>O que fazer<select id="mode"><option value="lock">Proteger com senha</option><option value="unlock">Remover a senha</option></select></label>
+ </div>
+ <div class="opts" id="g-cur" hidden>
+  <label><span id="curlbl">Senha atual do arquivo</span><input type="password" id="cur" autocomplete="off" placeholder="digite a senha atual"></label>
+ </div>
+ <div id="g-lock">
+  <div class="opts">
+   <label>Nova senha (para abrir o PDF)<input type="password" id="pw1" autocomplete="new-password" maxlength="64"></label>
+   <label>Repita a senha<input type="password" id="pw2" autocomplete="new-password" maxlength="64"></label>
+  </div>
+  <label class="chk"><input type="checkbox" id="r-print"> Impedir impressão</label>
+  <label class="chk"><input type="checkbox" id="r-copy"> Impedir copiar texto e imagens</label>
+  <label class="chk"><input type="checkbox" id="r-edit"> Impedir edição</label>
+  <div class="note">A proteção usa criptografia AES de 256 bits. <b>Guarde a senha:</b> não há como recuperá-la depois. As restrições (impressão, cópia, edição) dependem do leitor de PDF respeitá-las; a senha para abrir é a proteção real.</div>
+ </div>
+ <div class="sumry" id="sum"></div>
+ <div class="btns"><button class="go" id="go">Confirmar e baixar PDF</button></div>
+</div>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+<div class="bar" id="bar"><i id="bi"></i></div>
+</div>
+<script src="comum.js?v=2.3.0"></script>
+<script>
+shell({titulo:'Senha do PDF',sub:'Proteja um PDF com senha ou remova a senha de um arquivo que você pode abrir.',icon:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'});
+let bytes=null,fname='',busy=false,encrypted=false,nPages=0;
+const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].map(b=>'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%55]).join('')};
+
+// verifica (sem senha) se o PDF pede senha para abrir
+async function pdfAsksPassword(buf){
+  await needPdfJs();
+  const task=pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0)),isEvalSupported:false});
+  let asked=false;task.onPassword=()=>{asked=true;task.destroy()};
+  try{const d=await task.promise;const n=d.numPages;d.destroy();return {asked:false,n}}
+  catch(e){if(asked||e.name==='PasswordException')return {asked:true,n:0};throw new Error('o arquivo não parece ser um PDF válido.')}
+}
+// confirma o resultado: abre com a senha informada e confere se pede (ou não) senha sem ela
+async function opensWith(buf,pw){
+  await needPdfJs();const task=pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0)),password:pw||undefined,isEvalSupported:false});
+  try{const d=await task.promise;const n=d.numPages;d.destroy();return n}catch(e){return 0}
+}
+
+function refresh(){
+  const m=$('mode').value;$('g-lock').hidden=m!=='lock';
+  $('g-cur').hidden=!(encrypted||m==='unlock');
+  $('curlbl').textContent=encrypted?'Senha atual do arquivo (o PDF já pede senha)':'Senha atual (deixe vazio se abre sem senha)';
+  $('go').textContent=m==='lock'?'Confirmar e proteger':'Confirmar e remover a senha';
+  let h='';
+  if(m==='lock'){
+    const r=[];if($('r-print').checked)r.push('impressão');if($('r-copy').checked)r.push('cópia');if($('r-edit').checked)r.push('edição');
+    h='<b>Resumo:</b> o PDF será salvo com <b>senha para abrir</b>'+(r.length?' e com <b>bloqueio de '+r.join(', ')+'</b>':', sem outras restrições')+'. O original não é alterado.';
+  }else h='<b>Resumo:</b> será gerado uma cópia <b>sem senha e sem restrições</b>. Use apenas em documentos que você tem autorização para abrir. O texto e as imagens são mantidos.';
+  $('sum').innerHTML=h;
+}
+['mode','r-print','r-copy','r-edit'].forEach(id=>$(id).addEventListener('change',refresh));
+
+dropzone($('drop'),{label:'Arraste o PDF aqui',accept:'application/pdf,.pdf',filter:isPdf,erro:'Selecione um arquivo PDF.',onFiles:async([f])=>{
+  if(busy)return;busy=true;progress(null);status('Abrindo o PDF…');$('panel').hidden=true;['cur','pw1','pw2'].forEach(i=>$(i).value='');
+  try{bytes=new Uint8Array(await f.arrayBuffer());fname=baseName(f.name);
+    const r=await pdfAsksPassword(bytes);encrypted=r.asked;nPages=r.n;
+    $('info').textContent=f.name+' · '+(encrypted?'protegido por senha':nPages+(nPages===1?' página':' páginas'))+' · '+fmtSize(f.size);
+    $('mode').value=encrypted?'unlock':'lock';refresh();$('panel').hidden=false;status('')}
+  catch(e){status('Erro: '+e.message,true)}finally{busy=false}}});
+
+$('go').onclick=async()=>{
+  if(busy||!bytes)return;const m=$('mode').value,cur=$('cur').value;
+  if(m==='lock'){
+    if(!$('pw1').value){status('Digite a nova senha.',true);return}
+    if($('pw1').value!==$('pw2').value){status('As duas senhas não são iguais.',true);return}
+    if($('pw1').value.length<4){status('Use uma senha com pelo menos 4 caracteres.',true);return}
+  }
+  busy=true;$('go').disabled=true;progress(30);status('Processando…');
+  try{
+    const base=cur?['--password='+cur]:[];let out,ownerPw='',restr=0;
+    if(m==='lock'){
+      const fl=[];if($('r-print').checked){fl.push('--print=none');restr++}if($('r-copy').checked){fl.push('--extract=n');restr++}if($('r-edit').checked){fl.push('--modify=none','--annotate=n','--assemble=n');restr++}
+      ownerPw=rnd(20);
+      out=await qpdfRun(bytes,[...base,'--encrypt',$('pw1').value,ownerPw,'256',...fl,'--','/in.pdf','/out.pdf']);
+    }else out=await qpdfRun(bytes,[...base,'--decrypt','/in.pdf','/out.pdf']);
+    progress(70);status('Conferindo o resultado…');
+    const b=out.buffer.slice(out.byteOffset,out.byteOffset+out.byteLength);
+    if(m==='lock'){
+      const semSenha=await pdfAsksPassword(b),com=await opensWith(b,$('pw1').value);
+      if(!semSenha.asked||!com)throw new Error('a conferência da proteção falhou; o arquivo não foi baixado.');
+    }else{const r=await pdfAsksPassword(b);if(r.asked)throw new Error('não foi possível remover a senha; o arquivo não foi baixado.')}
+    download(new Blob([out],{type:'application/pdf'}),fname+(m==='lock'?' - protegido.pdf':' - sem senha.pdf'));
+    progress(100);
+    status(m==='lock'?'Pronto! PDF protegido ('+fmtSize(out.length)+'). Conferi que ele pede a senha para abrir. '+(restr?'Para alterar as restrições depois, use esta senha de proprietário (anote agora): '+ownerPw:''):'Pronto! Senha removida ('+fmtSize(out.length)+'). Conferi que o arquivo abre sem senha.');
+  }catch(e){
+    const bad=e&&e.qpdfCode!=null;
+    status('Erro: '+(bad?(cur||encrypted?'não foi possível abrir o PDF com essa senha (ou o arquivo está danificado).':'não foi possível processar este PDF.'):e.message),true);progress(null)}
+  finally{busy=false;$('go').disabled=false}
+};
+</script>
+</body>
+</html>

@@ -1,6 +1,13 @@
 /* Funções comuns das ferramentas PDF. Tudo roda no navegador; nada é enviado a servidor. */
-const VERSION='2.2.0'; // manter igual à constante de ../index.html
+const VERSION='2.3.0'; // manter igual à constante de ../index.html
 const $=id=>document.getElementById(id);
+
+/* Tema claro/escuro: segue o sistema até a pessoa escolher; a escolha fica salva neste navegador */
+(function(){let t=null;try{t=localStorage.getItem('zpdf-tema')}catch(e){}
+  if(t!=='dark'&&t!=='light')t=matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  document.documentElement.dataset.theme=t})();
+function toggleTheme(){const n=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('zpdf-tema',n)}catch(e){}
+  const b=document.querySelector('.theme');if(b){b.title=n==='dark'?'Usar tema claro':'Usar tema escuro';b.setAttribute('aria-label',b.title)}}
 
 const ICONS={
   upload:'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2e9a6b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-5m0 0-2 2m2-2 2 2"/></svg>',
@@ -28,18 +35,19 @@ function shell(o){
   const sup=SUPORTE_URL&&!SUPORTE_URL.startsWith('__')?'<a class="sup" href="'+SUPORTE_URL+'" target="_blank" rel="noopener" title="Abrir chamado no GLPI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.500" y="13" width="4" height="6" rx="1.500"/><rect x="17.500" y="13" width="4" height="6" rx="1.500"/><path d="M20 19c0 1.500-2 2.500-5 2.500"/></svg>Suporte</a>':'';
   card.innerHTML=
    '<header class="org"><div class="rows"><div class="row"><span class="full">Diretoria de Modernização, Tecnologia da Informação e Comunicação</span><span class="sig">DIRMTIC</span></div>'+
-   '<div class="row"><span class="full">Divisão de Infraestrutura de TI</span><span class="sig">DIVINF</span></div></div>'+sup+'</header>'+
+   '<div class="row"><span class="full">Divisão de Infraestrutura de TI</span><span class="sig">DIVINF</span></div></div><div class="orgbtns"><button type="button" class="theme" onclick="toggleTheme()"><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></svg></button>'+sup+'</div></header>'+
    '<div class="body">'+(o.back===false?'':'<a class="back" href="'+(ROOT||'./')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Todas as ferramentas</a>')+
    '<div class="hero"><div class="logo"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+o.icon+'</svg></div>'+
    '<div><h1></h1><p class="sub"></p></div></div><div class="slot"></div>'+
    '<div class="priv"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1b5a3f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'+
    '<span><b>Documentos protegidos.</b> Tudo acontece no seu navegador. Nenhum arquivo é enviado a servidor.</span></div></div>'+
-   '<footer class="foot"><span>'+SITE+' · DIRMTIC · DIVINF</span><span class="ver">v'+VERSION+'</span></footer>';
+   '<footer class="foot"><span>'+SITE+' · DIRMTIC · DIVINF</span><a class="ver" href="'+(ROOT||'./')+'novidades.html" title="Ver as novidades">v'+VERSION+'</a></footer>';
   card.querySelector('h1').textContent=o.titulo;
   card.querySelector('.sub').textContent=o.sub;
   card.querySelector('.slot').appendChild(c);
   document.body.prepend(card);
   document.title=o.back===false?SITE:o.titulo+' · '+SITE;
+  toggleTheme();toggleTheme(); // só atualiza o rótulo do botão
   fit();addEventListener('resize',fit);
 }
 
@@ -200,3 +208,58 @@ async function showPdfBytes(box,bytes,stale,maxW){
 }
 /* Controle deslizante com porcentagem ao lado */
 function bindRange(id,fmt,onchange){const r=$(id),out=$(id+'-v');const f=()=>{out.textContent=fmt(+r.value)};r.addEventListener('input',()=>{f();onchange&&onchange()});f()}
+
+
+/* ===== qpdf (WebAssembly, local): proteger e remover senha sem perder texto/imagens ===== */
+let _qpdf=null;
+async function needQpdf(){
+  if(_qpdf)return _qpdf;
+  await loadScript('vendor/qpdf/qpdf.js');
+  _qpdf=await Module({locateFile:()=>'vendor/qpdf/qpdf.wasm?v='+VERSION,noInitialRun:true,print:()=>{},printErr:()=>{}});
+  return _qpdf;
+}
+/* args usam /in.pdf e /out.pdf; devolve os bytes do resultado */
+async function qpdfRun(bytes,args){
+  const q=await needQpdf();
+  try{q.FS.unlink('/out.pdf')}catch(e){}
+  q.FS.writeFile('/in.pdf',bytes);
+  const code=q.callMain(args);
+  let out=null;try{out=q.FS.readFile('/out.pdf')}catch(e){}
+  try{q.FS.unlink('/in.pdf')}catch(e){}try{q.FS.unlink('/out.pdf')}catch(e){}
+  if(!out||code===2)throw Object.assign(new Error('qpdf falhou'),{qpdfCode:code});
+  return out;
+}
+
+/* Converte um ponto "como a página aparece" para as coordenadas internas da página (compensa /Rotate) */
+function visToRaw(page,vx,vy){
+  const R=page.getRotation().angle%360,{width:W,height:H}=page.getSize();
+  if(R===0)return [vx,vy];if(R===90)return [W-vy,vx];if(R===180)return [W-vx,H-vy];return [vy,H-vx];
+}
+
+/* ===== Fila de arquivos (vários PDFs de uma vez) =====
+   host: <ul>. o.onSelect(item) abre o item para pré-visualizar; o.onEmpty() quando a fila esvazia; o.onChange() quando muda o tamanho da fila.
+   Cada item: {file,name,size,st,msg}  (st: ''|'proc'|'ok'|'err') */
+function makeQueue(host,o){
+  host.classList.add('list','queue');const items=[];let active=-1;
+  function render(){
+    host.textContent='';host.hidden=items.length<2;
+    items.forEach((it,i)=>{
+      const li=document.createElement('li');if(i===active)li.style.borderColor='var(--g3)';
+      const nm=document.createElement('div');nm.className='nm'+(it.st==='err'?' bad':'');nm.textContent=it.name;
+      const sm=document.createElement('small');sm.textContent=fmtSize(it.size)+(it.msg?' · '+it.msg:'');nm.appendChild(sm);li.appendChild(nm);
+      li.appendChild(iconBtn('right','Pré-visualizar este arquivo',()=>select(i)));
+      li.appendChild(iconBtn('x','Tirar da fila',()=>remove(i)));host.appendChild(li)});
+  }
+  function select(i){active=i;render();o.onSelect&&o.onSelect(items[i],i)}
+  function add(files){
+    files.forEach(f=>{if(!items.some(x=>x.name===f.name&&x.size===f.size))items.push({file:f,name:f.name,size:f.size,st:'',msg:''})});
+    o.onChange&&o.onChange(items.length);if(active<0&&items.length)select(0);else render();
+  }
+  function remove(i){items.splice(i,1);o.onChange&&o.onChange(items.length);
+    if(!items.length){active=-1;render();o.onEmpty&&o.onEmpty();return}
+    if(i===active)select(Math.min(i,items.length-1));else{if(i<active)active--;render()}}
+  function mark(i,msg,st){items[i].msg=msg;items[i].st=st||'';render()}
+  function clear(){items.length=0;active=-1;render()}
+  render();
+  return {items,add,select,remove,mark,clear,get active(){return active}};
+}

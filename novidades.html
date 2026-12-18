@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Novidades</title>
+<link rel="stylesheet" href="ferramentas/comum.css?v=2.3.0">
+<style>
+.nv h2{margin:0 0 2px;font-size:22px;letter-spacing:-.01em}
+.nv .meta{color:var(--mute);font-size:13px;margin-bottom:14px}
+.nv h3{margin:20px 0 8px;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:800}
+.nv p.sum{margin:0;line-height:1.55;font-size:14.5px}
+.nv ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.nv li{display:flex;gap:11px;align-items:flex-start;font-size:14px;line-height:1.5}
+.nv li i{flex:none;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;margin-top:2px;color:#fff;font-style:normal}
+.nv li i svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.nv li.add i{background:#2f7cf6}.nv li.chg i{background:#7b8794}.nv li.fix i{background:#e08a1e}
+.nv hr{border:0;border-top:1px solid var(--line);margin:26px 0 6px}
+.nv details{border-top:1px solid var(--line);padding:12px 0}
+.nv details:first-of-type{margin-top:6px}
+.nv summary{cursor:pointer;font-weight:700;font-size:15px;list-style:none;display:flex;align-items:baseline;gap:10px}
+.nv summary::-webkit-details-marker{display:none}
+.nv summary::before{content:"▸";color:var(--g3);font-size:12px;transition:transform .15s}
+.nv details[open] summary::before{transform:rotate(90deg)}
+.nv summary small{font-weight:500;color:var(--mute);font-size:12.5px}
+.nv details .in{padding:6px 0 4px 22px}
+.nv .kw{font-weight:700}
+</style>
+</head>
+<body>
+<div id="content">
+<div class="nv" id="nv"></div>
+</div>
+<script src="ferramentas/comum.js?v=2.3.0"></script>
+<script>
+shell({titulo:'Novidades',sub:'O que mudou em cada versão do zPDF Convert.',icon:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>'});
+
+// Para registrar uma nova versão: acrescente um item NO INÍCIO da lista. Tipos: add (novo), chg (alterado), fix (corrigido).
+const REL=[
+ {v:'2.3.0',d:'17/12/2026',s:'Cinco ferramentas novas (senha, cortar margens, assinar e carimbar, tarja de dados sensíveis e girar páginas), fila de vários arquivos no OCR e em Comprimir, modo escuro e esta página de novidades.',
+  i:[['add','Senha do PDF: proteja um PDF com senha (criptografia AES de 256 bits, com opção de impedir impressão, cópia e edição) ou remova a senha de um arquivo que você pode abrir. O texto e as imagens são mantidos.'],
+     ['add','Cortar margens: tira bordas e sombras de digitalizações, automaticamente (detecta o conteúdo) ou com margens em milímetros, com pré-visualização.'],
+     ['add','Assinar e carimbar: insira sua assinatura (desenhada na tela ou a partir de uma imagem) ou um carimbo (RECEBIDO, CÓPIA, CONFERE COM O ORIGINAL…) com data, no lugar que você clicar.'],
+     ['add','Tarja de dados sensíveis: encontra CPF, CNPJ, e-mail, telefone ou um texto à escolha, e também permite desenhar tarjas. O que fica sob a tarja é removido de verdade.'],
+     ['add','Girar páginas: gire todas, as ímpares, as pares ou páginas escolhidas, com pré-visualização.'],
+     ['add','Fila de arquivos: o OCR e o Comprimir aceitam vários PDFs de uma vez, processados um após o outro; o resultado vem em um ZIP.'],
+     ['add','Modo escuro: botão com a lua/sol no cabeçalho; a escolha fica salva neste navegador e, por padrão, acompanha o tema do sistema.'],
+     ['add','Esta página de Novidades e a seção “Em breve” no painel inicial.'],
+     ['chg','Cores das telas reorganizadas para suportar os dois temas (claro e escuro).']]},
+ {v:'2.2.0',d:'17/12/2026',s:'Escala de compressão em cinco níveis e divisão de PDF em partes iguais.',
+  i:[['add','Comprimir: 5 níveis, de “Otimizar” (mantém o texto pesquisável e mostra o tamanho final exato) a “Máxima compressão”.'],
+     ['add','Dividir e organizar: dividir em partes iguais por quantidade de partes, por páginas em cada parte ou por tamanho máximo em MB, com a lista das partes antes de baixar (ZIP).']]},
+ {v:'2.1.1',d:'17/12/2026',s:'Botão Suporte ativado.',
+  i:[['add','Botão Suporte que abre o GLPI da SEJUSP em nova aba, no cabeçalho e no rodapé do conversor de flipbook.']]},
+ {v:'2.1.0',d:'17/12/2026',s:'Pré-visualização antes de confirmar e transparência em porcentagem.',
+  i:[['add','Marca d’água com controle deslizante de transparência (em %) e prévia ao vivo.'],
+     ['add','Pré-visualização em Numerar, Imagem → PDF, PDF → Imagem, PDF → Texto, Comprimir e OCR (com botão para testar a leitura); o arquivo só é gerado após “Confirmar e baixar”.'],
+     ['chg','O repositório e o endereço do site passaram a se chamar zPDF-Convert.'],
+     ['fix','Mensagem da pré-visualização que podia ficar desatualizada ao trocar de página rapidamente.']]},
+ {v:'2.0.0',d:'17/12/2026',s:'Novo nome (zPDF Convert) e painel de ferramentas como página inicial.',
+  i:[['add','Painel com todas as ferramentas em quadrados.'],['add','Marca d’água por texto ou por imagem.'],['add','Destaque no botão “Todas as ferramentas”.'],['chg','O conversor de flipbook passou para flipbook.html (o leitor não foi alterado).'],['fix','Grade do painel que empilhava os últimos cartões.']]},
+ {v:'1.4.0',d:'17/12/2026',s:'OCR em português.',i:[['add','OCR · Digitalizados: reconhece o texto de PDFs escaneados e gera PDF pesquisável e/ou .txt, com estimativa de tempo e botão Cancelar. Funciona sem internet.']]},
+ {v:'1.3.0',d:'17/12/2026',s:'Texto, marca d’água e numeração.',i:[['add','PDF → Texto.'],['add','Marca d’água em texto.'],['add','Numerar páginas (posição, formato e número inicial).']]},
+ {v:'1.2.0',d:'17/12/2026',s:'Primeiras ferramentas de PDF.',i:[['add','PDF → Imagem, Imagem → PDF, Juntar, Dividir e organizar e Comprimir, todas no navegador.']]},
+ {v:'1.1.0',d:'17/12/2026',s:'Revisão completa do flipbook.',i:[['chg','Abertura mais rápida de PDFs grandes e menor uso de memória.'],['fix','PDF de uma página aparecia em branco; barra de rolagem indevida na contracapa.'],['add','Pedido de senha para PDFs protegidos e busca ignorando acentos.']]},
+ {v:'1.0.0',d:'17/12/2026',s:'Primeira versão.',i:[['add','Conversor de PDF em flipbook (livro virtual com virada de página) em um único arquivo .html, sem enviar nada a servidor.']]}
+];
+const IC={add:'<svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg>',chg:'<svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>',fix:'<svg viewBox="0 0 24 24"><path d="m5 12 4.500 4.500L19 7"/></svg>'};
+const NAME={add:'Novo',chg:'Alterado',fix:'Corrigido'};
+function block(r){
+  let h='';
+  [['add'],['chg'],['fix']].forEach(([t])=>{const it=r.i.filter(x=>x[0]===t);if(!it.length)return;
+    h+='<h3>'+NAME[t]+'</h3><ul>'+it.map(x=>'<li class="'+t+'"><i>'+IC[t]+'</i><span></span></li>').join('')+'</ul>'});
+  const d=document.createElement('div');d.innerHTML=h;
+  const spans=d.querySelectorAll('li span');let k=0;['add','chg','fix'].forEach(t=>r.i.filter(x=>x[0]===t).forEach(x=>{spans[k++].textContent=x[1]}));
+  return d;
+}
+const root=$('nv'),cur=REL[0];
+const h=document.createElement('h2');h.textContent='Novidades nesta versão';root.appendChild(h);
+const m=document.createElement('div');m.className='meta';m.textContent='v'+cur.v+' · '+cur.d+(cur.v!==VERSION?'  (o site está na v'+VERSION+')':'');root.appendChild(m);
+const s=document.createElement('h3');s.textContent='Resumo';s.style.marginTop='4px';root.appendChild(s);
+const p=document.createElement('p');p.className='sum';p.textContent=cur.s;root.appendChild(p);
+root.appendChild(block(cur));
+root.appendChild(document.createElement('hr'));
+const old=document.createElement('h3');old.textContent='Versões anteriores';root.appendChild(old);
+REL.slice(1).forEach(r=>{const dt=document.createElement('details');const sm=document.createElement('summary');
+  sm.innerHTML='<span>v'+r.v+'</span><small></small>';sm.querySelector('small').textContent=r.d+' · '+r.s;dt.appendChild(sm);
+  const inn=document.createElement('div');inn.className='in';inn.appendChild(block(r));dt.appendChild(inn);root.appendChild(dt)});
+</script>
+</body>
+</html>
