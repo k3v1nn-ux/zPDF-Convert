@@ -2,6 +2,10 @@
 
 Versionamento: `MAIOR.MENOR.CORREÇÃO`. Correção = ajuste/bug; Menor = funcionalidade nova; Maior = mudança que quebra o uso.
 
+## 2.1.1
+
+Botão **Suporte** ativado (abre o GLPI da SEJUSP em nova aba), no cabeçalho do painel e das ferramentas e no rodapé do conversor de flipbook.
+
 ## 2.1.0
 
 **Pré-visualização antes de confirmar.** Nas ferramentas, o resultado aparece na tela (gerado pelo mesmo código que gera o arquivo final) e só é baixado depois de "Confirmar e baixar".

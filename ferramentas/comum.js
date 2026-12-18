@@ -1,5 +1,5 @@
 /* Funções comuns das ferramentas PDF. Tudo roda no navegador; nada é enviado a servidor. */
-const VERSION='2.1.0'; // manter igual à constante de ../index.html
+const VERSION='2.1.1'; // manter igual à constante de ../index.html
 const $=id=>document.getElementById(id);
 
 const ICONS={
@@ -16,7 +16,7 @@ const ICONS={
 
 const fit=()=>{const u=Math.max(1,Math.min(3,Math.min(innerWidth/1536,innerHeight/864)));const c=document.querySelector('.card');if(c)c.style.zoom=u.toFixed(3)};
 
-const SUPORTE_URL='__SUPORTE_URL__'; // endereço do GLPI (abrir chamado)
+const SUPORTE_URL='https://glpi.sejusp.acre.dev.br/glpi/index.php?noAUTO=1'; // endereço do GLPI (abrir chamado)
 const IN_TOOLS=/\/ferramentas\//.test(location.pathname);
 const ROOT=IN_TOOLS?'../':'';
 const SITE='zPDF Convert';
