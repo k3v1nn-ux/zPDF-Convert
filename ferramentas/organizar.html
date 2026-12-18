@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dividir e organizar PDF</title>
-<link rel="stylesheet" href="comum.css?v=2.1.1">
+<link rel="stylesheet" href="comum.css?v=2.2.0">
 </head>
 <body>
 <div id="content">
@@ -26,14 +26,26 @@
   <button class="go" id="save">Confirmar e baixar PDF organizado</button>
   <button class="alt" id="zip">Confirmar e baixar páginas separadas (ZIP)</button>
  </div>
+
+ <div class="pv" id="split" style="margin-top:22px">
+  <b>Dividir em partes iguais</b>
+  <div class="note" style="margin-top:4px">Usa as páginas mantidas e a ordem da grade acima. Escolha como dividir e clique em "Ver como ficará" para conferir cada parte antes de baixar.</div>
+  <div class="opts">
+   <label>Dividir por<select id="smode"><option value="n">Quantidade de partes</option><option value="p">Páginas por parte</option><option value="mb">Tamanho máximo por parte (MB)</option></select></label>
+   <label><span id="slabel">Quantas partes?</span><input type="text" id="sval" value="2" inputmode="decimal"></label>
+  </div>
+  <div class="btns"><button class="alt" id="scalc">Ver como ficará a divisão</button></div>
+  <ul class="list" id="splan"></ul>
+  <div class="btns"><button class="go" id="sgo" hidden>Confirmar e baixar partes (ZIP)</button></div>
+ </div>
 </div>
 <div class="status" id="status" role="status" aria-live="polite"></div>
 <div class="bar" id="bar"><i id="bi"></i></div>
 </div>
-<script src="comum.js?v=2.1.1"></script>
+<script src="comum.js?v=2.2.0"></script>
 <script>
 shell({titulo:'Dividir e organizar',sub:'Reordene, gire, exclua e separe as páginas de um PDF.',icon:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="9" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 17h7m-3-3 3 3-3 3"/>',wide:true});
-let bytes=null,doc=null,fname='',pages=[],thumbs={},token=0,busy=false,dragFrom=null;
+let srcDoc=null,bytes=null,doc=null,fname='',pages=[],thumbs={},token=0,busy=false,dragFrom=null;
 const MAXW=130,MAXH=180;
 
 dropzone($('drop'),{label:'Arraste o PDF aqui',accept:'application/pdf,.pdf',filter:isPdf,erro:'Selecione um arquivo PDF.',onFiles:async([f])=>{
@@ -41,7 +53,7 @@ dropzone($('drop'),{label:'Arraste o PDF aqui',accept:'application/pdf,.pdf',fil
   try{
     await needPdfLib();
     const buf=await f.arrayBuffer();bytes=new Uint8Array(buf);
-    try{await PDFLib.PDFDocument.load(bytes,{updateMetadata:false})}catch(e){throw new Error(libError(e))}
+    try{srcDoc=await PDFLib.PDFDocument.load(bytes,{updateMetadata:false})}catch(e){throw new Error(libError(e))}
     if(doc){doc.destroy();doc=null}
     doc=await openPdf(buf);fname=baseName(f.name);thumbs={};
     pages=Array.from({length:doc.numPages},(_,i)=>({o:i,rot:0,del:false}));
@@ -75,6 +87,7 @@ function kept(){return pages.filter(p=>!p.del)}
 function updInfo(){$('info').textContent=fname+' · '+pages.length+(pages.length===1?' página':' páginas')+' · '+kept().length+' mantida'+(kept().length===1?'':'s')}
 
 function draw(){
+  if(typeof resetPlan==='function')resetPlan();
   const g=$('grid');g.textContent='';
   pages.forEach((pg,i)=>{
     const d=document.createElement('div');d.className='pg'+(pg.del?' del':'');d.dataset.o=pg.o;d.draggable=true;
@@ -108,7 +121,7 @@ $('restore').onclick=()=>{pages.forEach(p=>p.del=false);draw();status('')};
 
 async function build(list){
   const {PDFDocument,degrees}=PDFLib;
-  const src=await PDFDocument.load(bytes,{updateMetadata:false});
+  const src=srcDoc;
   const out=await PDFDocument.create();
   const cps=await out.copyPages(src,list.map(p=>p.o));
   cps.forEach((cp,i)=>{const base=cp.getRotation().angle;cp.setRotation(degrees((base+list[i].rot)%360));out.addPage(cp)});
@@ -134,6 +147,65 @@ $('zip').onclick=async()=>{
     status('Compactando…');const z=await zip.generateAsync({type:'blob',compression:'STORE'},m=>progress(90+m.percent*0.1));
     download(z,fname+' - paginas.zip');progress(100);status('Pronto! '+list.length+' PDFs baixados em um arquivo ZIP ('+fmtSize(z.size)+').');
   }catch(e){status('Erro: '+libError(e),true);progress(null)}finally{busy=false;$('save').disabled=$('zip').disabled=false}
+};
+
+// ===== Dividir em partes iguais =====
+let plan=null;
+const SL={n:'Quantas partes?',p:'Quantas páginas em cada parte?',mb:'Tamanho máximo de cada parte (MB)'},SV={n:'2',p:'10',mb:'5'};
+function resetPlan(){plan=null;if($('splan')){$('splan').textContent='';$('sgo').hidden=true}}
+$('smode').onchange=()=>{$('slabel').textContent=SL[$('smode').value];$('sval').value=SV[$('smode').value];resetPlan()};
+$('sval').addEventListener('input',resetPlan);
+function rangeText(list){ // páginas originais da parte, juntando sequências (ex.: 1–10)
+  const n=list.map(p=>p.o+1),out=[];let a=n[0],b=n[0];
+  for(let i=1;i<=n.length;i++){if(i<n.length&&n[i]===b+1){b=n[i];continue}out.push(a===b?String(a):a+'–'+b);a=n[i];b=n[i]}
+  return out.length>6?out.slice(0,6).join(', ')+'…':out.join(', ');
+}
+function showPlan(){
+  const ul=$('splan');ul.textContent='';
+  plan.forEach((pt,i)=>{const li=document.createElement('li');const nm=document.createElement('div');nm.className='nm'+(pt.over?' bad':'');
+    nm.textContent='Parte '+(i+1)+' · páginas '+rangeText(pt.list);const sm=document.createElement('small');
+    sm.textContent=pt.list.length+(pt.list.length===1?' página':' páginas')+' · '+fmtSize(pt.bytes.length)+(pt.over?' · acima do limite (uma única página já é maior)':'');nm.appendChild(sm);li.appendChild(nm);ul.appendChild(li)});
+  $('sgo').hidden=false;
+}
+$('scalc').onclick=async()=>{
+  if(busy)return;const list=kept();if(!list.length){status('Todas as páginas estão excluídas.',true);return}
+  busy=true;resetPlan();['save','zip','scalc'].forEach(id=>$(id).disabled=true);
+  try{
+    const mode=$('smode').value,val=parseFloat(String($('sval').value).replace(',','.'));
+    if(!(val>0))throw new Error('Informe um valor maior que zero.');
+    let groups=[],limit=0;
+    if(mode==='n'){const k=Math.floor(val);if(k<2)throw new Error('Escolha pelo menos 2 partes.');if(k>list.length)throw new Error('Há só '+list.length+' páginas; não dá para fazer '+k+' partes.');
+      const base=Math.floor(list.length/k),extra=list.length%k;let pos=0;for(let i=0;i<k;i++){const len=base+(i<extra?1:0);groups.push(list.slice(pos,pos+len));pos+=len}}
+    else if(mode==='p'){const ps=Math.floor(val);if(ps<1)throw new Error('Informe pelo menos 1 página por parte.');if(ps>=list.length)throw new Error('Cada parte teria todas as páginas ('+list.length+'); escolha um número menor.');
+      for(let pos=0;pos<list.length;pos+=ps)groups.push(list.slice(pos,pos+ps))}
+    const parts=[];
+    if(mode==='mb'){
+      limit=val*1048576;status('Medindo o documento…');progress(5);
+      const full=await build(list);
+      if(full.length<=limit)throw new Error('O arquivo inteiro ('+fmtSize(full.length)+') já cabe no limite de '+fmtSize(limit)+'; não precisa dividir.');
+      const avg=full.length/list.length;let pos=0;
+      while(pos<list.length){
+        status('Calculando a parte '+(parts.length+1)+'…');progress(5+pos/list.length*90);
+        const rest=list.length-pos;let len=Math.min(rest,Math.max(1,Math.floor(limit/avg*0.95)));
+        let b=await build(list.slice(pos,pos+len)),guard=0;
+        while(b.length>limit&&len>1&&guard++<12){len=Math.max(1,Math.min(len-1,Math.floor(len*limit/b.length*0.97)));b=await build(list.slice(pos,pos+len))}
+        if(b.length<limit*0.85&&len<rest&&guard<12){const l2=Math.min(rest,Math.floor(len*limit/b.length*0.97));if(l2>len){const b2=await build(list.slice(pos,pos+l2));if(b2.length<=limit){len=l2;b=b2}}}
+        parts.push({list:list.slice(pos,pos+len),bytes:b,over:b.length>limit});pos+=len;await tick();
+      }
+    }else{
+      for(let i=0;i<groups.length;i++){status('Calculando a parte '+(i+1)+' de '+groups.length+'…');progress(i/groups.length*95);parts.push({list:groups[i],bytes:await build(groups[i]),over:false});await tick()}
+    }
+    plan=parts;showPlan();progress(100);status('Divisão calculada: '+parts.length+' partes. Confira abaixo e confirme para baixar.');
+  }catch(e){status('Erro: '+libError(e),true);progress(null)}
+  finally{busy=false;['save','zip','scalc'].forEach(id=>$(id).disabled=false)}
+};
+$('sgo').onclick=async()=>{
+  if(busy||!plan)return;busy=true;$('sgo').disabled=true;
+  try{await needZip();const zip=new JSZip();
+    plan.forEach((pt,i)=>zip.file(fname+'_parte'+String(i+1).padStart(2,'0')+'.pdf',pt.bytes));
+    status('Compactando…');const z=await zip.generateAsync({type:'blob',compression:'STORE'},m=>progress(m.percent));
+    download(z,fname+' - partes.zip');progress(100);status('Pronto! '+plan.length+' partes baixadas em um arquivo ZIP ('+fmtSize(z.size)+').')}
+  catch(e){status('Erro: '+libError(e),true);progress(null)}finally{busy=false;$('sgo').disabled=false}
 };
 </script>
 </body>

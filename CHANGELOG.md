@@ -2,6 +2,11 @@
 
 Versionamento: `MAIOR.MENOR.CORREÇÃO`. Correção = ajuste/bug; Menor = funcionalidade nova; Maior = mudança que quebra o uso.
 
+## 2.2.0
+
+- **Comprimir:** escala de 5 níveis — 1 Otimizar (mantém o texto pesquisável; recomprime só as imagens internas e mostra o tamanho final exato), 2 Pouca, 3 Média, 4 Muita e 5 Máxima compressão (as páginas viram imagem; estimativa de tamanho na prévia).
+- **Dividir e organizar:** nova divisão em partes iguais — por quantidade de partes, por páginas em cada parte ou por tamanho máximo (MB) de cada parte. Mostra a lista de partes (páginas e tamanho de cada uma) antes de confirmar; baixa em um ZIP. Respeita páginas excluídas, ordem e rotação da grade.
+
 ## 2.1.1
 
 Botão **Suporte** ativado (abre o GLPI da SEJUSP em nova aba), no cabeçalho do painel e das ferramentas e no rodapé do conversor de flipbook.

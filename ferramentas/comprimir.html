@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Comprimir PDF</title>
-<link rel="stylesheet" href="comum.css?v=2.1.1">
+<link rel="stylesheet" href="comum.css?v=2.2.0">
 </head>
 <body>
 <div id="content">
@@ -14,13 +14,15 @@
  <div class="opts">
   <label>Nível de compressão
    <select id="lvl">
-    <option value="alta">Leve · melhor aparência (150 dpi)</option>
-    <option value="media" selected>Média · equilíbrio (110 dpi)</option>
-    <option value="baixa">Forte · menor tamanho (80 dpi)</option>
+    <option value="otim" selected>1 · Otimizar — mantém o texto (reduz só as imagens internas)</option>
+    <option value="alta">2 · Pouca compressão — melhor aparência (150 dpi)</option>
+    <option value="media">3 · Média — equilíbrio (110 dpi)</option>
+    <option value="baixa">4 · Muita compressão (80 dpi)</option>
+    <option value="max">5 · Máxima — menor tamanho possível (60 dpi)</option>
    </select>
   </label>
  </div>
- <div class="note"><b>Atenção:</b> as páginas são transformadas em imagens. O tamanho cai bastante, mas o texto deixa de ser selecionável e pesquisável. Guarde o PDF original.</div>
+ <div class="note" id="lvlnote"></div>
  <div id="pv"></div>
  <div class="confirm">A pré-visualização mostra como a página fica após comprimir e uma <b>estimativa</b> do tamanho final. Ao confirmar, o PDF é comprimido e você baixa em seguida.</div>
  <div class="btns"><button class="go" id="go">Confirmar e comprimir</button></div>
@@ -29,13 +31,75 @@
 <div class="bar" id="bar"><i id="bi"></i></div>
 <div class="btns"><button class="go" id="dl" hidden>Baixar PDF comprimido</button></div>
 </div>
-<script src="comum.js?v=2.1.1"></script>
+<script src="comum.js?v=2.2.0"></script>
 <script>
 shell({titulo:'Comprimir PDF',sub:'Reduza o tamanho de um PDF para enviar por e-mail ou sistema.',icon:'<path d="M4 14h6v6m10-10h-6V4M14 10l7-7M3 21l7-7"/>'});
-const LV={alta:{dpi:150,q:0.8},media:{dpi:110,q:0.65},baixa:{dpi:80,q:0.5}};
-let doc=null,fname='',orig=0,result=null,busy=false;
+const LV={otim:{opt:true},alta:{dpi:150,q:0.8},media:{dpi:110,q:0.65},baixa:{dpi:80,q:0.5},max:{dpi:60,q:0.4}};
+let doc=null,fname='',orig=0,origBytes=null,result=null,busy=false,opt=null;
+function lvlNote(){$('lvlnote').innerHTML=LV[$('lvl').value].opt
+  ?'<b>Otimizar</b> mantém o texto selecionável e pesquisável e as páginas como estão: só recomprime as fotos/digitalizações embutidas e reorganiza o arquivo. É o mais seguro, mas reduz menos em PDFs que são só texto.'
+  :'<b>Atenção:</b> neste nível as páginas viram imagens. O tamanho cai bastante, mas o texto deixa de ser selecionável e pesquisável. Guarde o PDF original.'}
+
+// Otimizar: recomprime as imagens JPEG internas (reduz resolução excessiva) e regrava o arquivo, sem rasterizar as páginas
+async function optimizePdf(bytes,onMsg){
+  const {PDFDocument,PDFName,PDFRawStream,PDFNumber,PDFArray}=PDFLib;
+  const d=await PDFDocument.load(bytes,{updateMetadata:false}),ctx=d.context;
+  const N=n=>PDFName.of(n),imgs=[];
+  for(const [ref,obj] of ctx.enumerateIndirectObjects()){
+    if(!(obj instanceof PDFRawStream))continue;const dict=obj.dict;
+    if(dict.get(N('Subtype'))!==N('Image'))continue;
+    let f=dict.get(N('Filter'));if(f instanceof PDFArray&&f.size()===1)f=f.get(0);
+    if(f!==N('DCTDecode'))continue;
+    if(dict.get(N('Decode'))||dict.get(N('Mask')))continue;
+    const cs=dict.get(N('ColorSpace'));
+    const okCs=cs===N('DeviceRGB')||cs===N('DeviceGray')||(cs instanceof PDFArray&&cs.get(0)===N('ICCBased'));
+    if(!okCs)continue;
+    imgs.push({ref,obj,dict});
+  }
+  let changed=0;
+  for(let k=0;k<imgs.length;k++){
+    const {ref,obj,dict}=imgs[k];onMsg('Otimizando imagem '+(k+1)+' de '+imgs.length+'…');
+    try{
+      const bmp=await createImageBitmap(new Blob([obj.contents],{type:'image/jpeg'}),{imageOrientation:'none'});
+      const sc=Math.min(1,1800/Math.max(bmp.width,bmp.height));
+      const w=Math.max(1,Math.round(bmp.width*sc)),h=Math.max(1,Math.round(bmp.height*sc));
+      const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(bmp,0,0,w,h);bmp.close();
+      const b=await canvasBlob(c,'image/jpeg',0.72);freeCanvas(c);
+      if(b.size<obj.contents.length*0.9){
+        const nb=new Uint8Array(await b.arrayBuffer());
+        const nd=ctx.obj({Type:'XObject',Subtype:'Image',Width:w,Height:h,ColorSpace:'DeviceRGB',BitsPerComponent:8,Filter:'DCTDecode',Length:nb.length});
+        const sm=dict.get(N('SMask'));if(sm)nd.set(N('SMask'),sm);
+        ctx.assign(ref,PDFRawStream.of(nd,nb));changed++;
+      }
+    }catch(e){console.warn('imagem ignorada',e)}
+    if(k%3===2)await tick();
+  }
+  onMsg('Gravando o arquivo…');
+  const out=await d.save({useObjectStreams:true});
+  return {bytes:out,images:imgs.length,changed};
+}
+async function ensureOpt(onMsg){
+  if(opt)return opt;
+  await needPdfLib();const r=await optimizePdf(origBytes,onMsg);
+  r.doc=await openPdf(r.bytes.buffer.slice(0));opt=r;return opt;
+}
+
 const pv=previewPanel($('pv'),{count:()=>doc?doc.numPages:0,draw:async(i,box,msg,stale)=>{
-  const {dpi,q}=LV[$('lvl').value];
+  const L=LV[$('lvl').value];
+  if(L.opt){
+    msg.textContent='Otimizando o arquivo para calcular o tamanho exato… (pode levar alguns segundos)';
+    const r=await ensureOpt(t=>{if(!stale())msg.textContent=t});
+    if(stale())return;
+    const p=await r.doc.getPage(i+1);const w=p.getViewport({scale:1}).width;
+    const c=await pageCanvas(p,Math.min(3,560*Math.max(1,devicePixelRatio||1)/w),30e6);p.cleanup();
+    c.style.width=Math.min(560,Math.round(c.width/Math.max(1,devicePixelRatio||1)))+'px';showCanvas(box,c,stale);
+    const gain=Math.round((1-r.bytes.length/orig)*100);
+    msg.textContent=r.bytes.length<orig
+      ?'Tamanho final (exato): '+fmtSize(r.bytes.length)+' — redução de '+gain+'% (original: '+fmtSize(orig)+'). '+r.changed+' de '+r.images+' imagens recomprimidas; texto preservado.'
+      :'Este PDF já está otimizado (resultado '+fmtSize(r.bytes.length)+' contra '+fmtSize(orig)+'). Para reduzir mais, escolha um nível com compressão maior (o texto deixa de ser pesquisável).';
+    return;
+  }
+  const {dpi,q}=L;
   const p=await doc.getPage(i+1);const c=await pageCanvas(p,dpi/72,40e6);p.cleanup();
   const b=await canvasBlob(c,'image/jpeg',q);
   const bmp=await createImageBitmap(b);const v=document.createElement('canvas');v.width=bmp.width;v.height=bmp.height;v.getContext('2d').drawImage(bmp,0,0);bmp.close();freeCanvas(c);
@@ -43,29 +107,34 @@ const pv=previewPanel($('pv'),{count:()=>doc?doc.numPages:0,draw:async(i,box,msg
   const est=b.size*doc.numPages;
   msg.textContent='Esta página ficaria com cerca de '+fmtSize(b.size)+'. Estimativa do arquivo final: ≈ '+fmtSize(est)+' (original: '+fmtSize(orig)+')'+(est>=orig?' — o resultado pode ficar maior que o original; este PDF provavelmente já é leve.':'.');
 }});
-$('lvl').addEventListener('change',()=>pv.refresh());
+$('lvl').addEventListener('change',()=>{lvlNote();result=null;$('dl').hidden=true;pv.refresh()});lvlNote();
 dropzone($('drop'),{label:'Arraste o PDF aqui',accept:'application/pdf,.pdf',filter:isPdf,erro:'Selecione um arquivo PDF.',onFiles:async([f])=>{
   if(busy)return;busy=true;progress(null);result=null;$('dl').hidden=true;$('panel').hidden=true;status('Abrindo o PDF…');
-  try{if(doc){doc.destroy();doc=null}doc=await openPdf(await f.arrayBuffer());fname=baseName(f.name);orig=f.size;
+  try{if(doc){doc.destroy();doc=null}if(opt){opt.doc.destroy();opt=null}
+    const buf=await f.arrayBuffer();origBytes=new Uint8Array(buf);doc=await openPdf(buf);fname=baseName(f.name);orig=f.size;
     $('info').textContent=f.name+' · '+doc.numPages+(doc.numPages===1?' página':' páginas')+' · '+fmtSize(f.size);$('panel').hidden=false;status('');pv.index=0;pv.now()}
   catch(e){status('Erro: '+e.message,true)}finally{busy=false}}});
 $('go').onclick=async()=>{
   if(busy||!doc)return;busy=true;$('go').disabled=true;$('dl').hidden=true;result=null;
   try{
-    await needPdfLib();const {PDFDocument}=PDFLib;const {dpi,q}=LV[$('lvl').value];
-    const out=await PDFDocument.create();const n=doc.numPages;
-    for(let i=1;i<=n;i++){
-      status('Comprimindo página '+i+' de '+n+'…');progress((i-1)/n*95);
-      const p=await doc.getPage(i);const v=p.getViewport({scale:1});
-      const c=await pageCanvas(p,dpi/72,40e6);p.cleanup();
-      const b=await canvasBlob(c,'image/jpeg',q);freeCanvas(c);
-      const img=await out.embedJpg(new Uint8Array(await b.arrayBuffer()));
-      const pg=out.addPage([v.width,v.height]);pg.drawImage(img,{x:0,y:0,width:v.width,height:v.height});
-      await tick();
+    await needPdfLib();const {PDFDocument}=PDFLib;const L=LV[$('lvl').value];
+    let bytes;
+    if(L.opt){const r=await ensureOpt(t=>status(t));bytes=r.bytes;progress(100)}
+    else{
+      const {dpi,q}=L;const out=await PDFDocument.create();const n=doc.numPages;
+      for(let i=1;i<=n;i++){
+        status('Comprimindo página '+i+' de '+n+'…');progress((i-1)/n*95);
+        const p=await doc.getPage(i);const v=p.getViewport({scale:1});
+        const c=await pageCanvas(p,dpi/72,40e6);p.cleanup();
+        const b=await canvasBlob(c,'image/jpeg',q);freeCanvas(c);
+        const img=await out.embedJpg(new Uint8Array(await b.arrayBuffer()));
+        const pg=out.addPage([v.width,v.height]);pg.drawImage(img,{x:0,y:0,width:v.width,height:v.height});
+        await tick();
+      }
+      status('Gerando o PDF…');bytes=await out.save();progress(100);
     }
-    status('Gerando o PDF…');const bytes=await out.save();progress(100);
     const pct=Math.round((1-bytes.length/orig)*100);
-    if(bytes.length>=orig){status('O resultado ('+fmtSize(bytes.length)+') ficou maior que o original ('+fmtSize(orig)+'). Este PDF provavelmente já é leve (texto e desenhos vetoriais) e não se beneficia desta compressão. Use o original.',true)}
+    if(bytes.length>=orig){status('O resultado ('+fmtSize(bytes.length)+') não ficou menor que o original ('+fmtSize(orig)+'). Este PDF já é leve; use o original'+(L.opt?' ou escolha um nível com mais compressão.':'.'),true)}
     else{result=new Blob([bytes],{type:'application/pdf'});$('dl').hidden=false;
       status('Pronto! De '+fmtSize(orig)+' para '+fmtSize(bytes.length)+' (redução de '+pct+'%).')}
   }catch(e){status('Erro: '+libError(e),true);progress(null)}finally{busy=false;$('go').disabled=false}
