@@ -2,6 +2,10 @@
 
 Versionamento: `MAIOR.MENOR.CORREÇÃO`. Correção = ajuste/bug; Menor = funcionalidade nova; Maior = mudança que quebra o uso.
 
+## 2.6.1
+
+**Documento sigiloso:** tarja **desenhada à mão** na pré-visualização (arraste sobre a página; clique numa tarja para removê-la; botão para limpar todas), combinada com a tarja automática. Funciona também em PDF digitalizado.
+
 ## 2.6.0
 
 **Novas ferramentas:**
