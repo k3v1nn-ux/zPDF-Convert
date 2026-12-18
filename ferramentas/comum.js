@@ -1,5 +1,5 @@
 /* Funções comuns das ferramentas PDF. Tudo roda no navegador; nada é enviado a servidor. */
-const VERSION='1.2.0'; // manter igual à constante de ../index.html
+const VERSION='1.3.0'; // manter igual à constante de ../index.html
 const $=id=>document.getElementById(id);
 
 const ICONS={
@@ -137,3 +137,17 @@ function libError(e){
   if(/parse|header|trailer|xref|Invalid/i.test(e&&e.message||''))return 'o arquivo não parece ser um PDF válido.';
   return e&&e.message||String(e);
 }
+
+/* Desenha texto numa página do pdf-lib usando coordenadas "como a página aparece" (origem no canto inferior esquerdo
+   da página já girada). Compensa páginas com /Rotate. angle = inclinação visual em graus. */
+function drawVisual(page,vx,vy,text,o){
+  const {degrees}=PDFLib,R=page.getRotation().angle%360,{width:W,height:H}=page.getSize();
+  let x,y;
+  if(R===0){x=vx;y=vy}else if(R===90){x=W-vy;y=vx}else if(R===180){x=W-vx;y=H-vy}else{x=vy;y=H-vx}
+  const opt={x,y,size:o.size,font:o.font,color:o.color,rotate:degrees(((o.angle||0)+R)%360)};
+  if(o.opacity!=null)opt.opacity=o.opacity;
+  page.drawText(text,opt);
+}
+function visualSize(page){const R=page.getRotation().angle%180,{width:W,height:H}=page.getSize();return R?{w:H,h:W}:{w:W,h:H}}
+// fontes padrão do PDF só aceitam caracteres do alfabeto latino (com acentos); avisa em português
+function safeWidth(font,text){try{return font.widthOfTextAtSize(text,1)}catch(e){throw new Error('o texto tem caracteres que a fonte do PDF não suporta (use letras, números e acentos comuns).')}}

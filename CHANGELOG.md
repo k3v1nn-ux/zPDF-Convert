@@ -2,6 +2,11 @@
 
 Versionamento: `MAIOR.MENOR.CORREÇÃO`. Correção = ajuste/bug; Menor = funcionalidade nova; Maior = mudança que quebra o uso.
 
+## 1.3.0
+
+Três ferramentas novas em `ferramentas/`: **PDF → Texto** (.txt, avisa quando o PDF é só imagem), **Marca d'água** (diagonal, horizontal ou repetida; cor, tamanho e transparência) e **Numerar páginas** (posição, formato e número inicial). Ambas respeitam páginas giradas. O leitor do flipbook segue inalterado.
+- O intervalo de páginas é limpo ao escolher um novo arquivo.
+
 ## 1.2.0
 
 Novo: **Ferramentas PDF** (`/ferramentas/`), tudo no navegador, sem enviar arquivos a servidor.
