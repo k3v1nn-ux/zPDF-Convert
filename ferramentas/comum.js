@@ -1,5 +1,5 @@
 /* Funções comuns das ferramentas PDF. Tudo roda no navegador; nada é enviado a servidor. */
-const VERSION='2.5.1'; // manter igual à constante de ../index.html
+const VERSION='2.6.0'; // manter igual à constante de ../index.html
 const $=id=>document.getElementById(id);
 
 /* Tema claro/escuro: segue o sistema até a pessoa escolher; a escolha fica salva neste navegador */
@@ -306,15 +306,15 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   });
 }
 
-/* ===== Base de apoio (LGPD, LAI e decreto) — janela com trechos de referência ===== */
+/* ===== Base de apoio (LGPD e LAI) — janela com trechos de referência ===== */
 const BASE_APOIO=[
  {t:'LGPD — Lei 13.709/2018',u:'https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm',i:[
   ['Art. 5º, I','Dado pessoal: “informação relacionada a pessoa natural identificada ou identificável;”'],
   ['Art. 5º, XI','Anonimização: “utilização de meios técnicos razoáveis e disponíveis no momento do tratamento, por meio dos quais um dado perde a possibilidade de associação, direta ou indireta, a um indivíduo;”'],
   ['Art. 6º, III (necessidade)','“limitação do tratamento ao mínimo necessário para a realização de suas finalidades, com abrangência dos dados pertinentes, proporcionais e não excessivos em relação às finalidades do tratamento de dados;”'],
   ['Art. 6º, VII (segurança)','“utilização de medidas técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou difusão;”'],
-  ['Art. 12, caput','“Os dados anonimizados não serão considerados dados pessoais, para os fins desta Lei, salvo quando o processo de anonimização ao qual foram submetidos for revertido, utilizando exclusivamente meios próprios, ou quando, com esforços razoáveis, puder ser revertido.”'],
-  ['Art. 46, caput','“Os agentes de tratamento devem adotar medidas de segurança, técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou difusão.”'],
+  ['Art. 12, caput','“Os dados anonimizados não serão considerados dados pessoais para os fins desta Lei, salvo quando o processo de anonimização ao qual foram submetidos for revertido, utilizando exclusivamente meios próprios, ou quando, com esforços razoáveis, puder ser revertido.”'],
+  ['Art. 46, caput','“Os agentes de tratamento devem adotar medidas de segurança, técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou qualquer forma de tratamento inadequado ou ilícito.”'],
   ['Art. 4º, III, “a”, e § 1º (segurança pública)','A LGPD não se aplica ao tratamento de dados pessoais “realizado para fins exclusivos de: a) segurança pública;”, que “será regido por legislação específica, que deverá prever medidas proporcionais e estritamente necessárias ao atendimento do interesse público, observados o devido processo legal, os princípios gerais de proteção e os direitos do titular previstos nesta Lei.”']]},
  {t:'LAI — Lei 12.527/2011 (Acesso à Informação)',u:'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12527.htm',i:[
   ['Art. 7º, § 2º','“Quando não for autorizado acesso integral à informação por ser ela parcialmente sigilosa, é assegurado o acesso à parte não sigilosa por meio de certidão, extrato ou cópia com ocultação da parte sob sigilo.”'],
@@ -354,3 +354,18 @@ function layoutLado(){
   new MutationObserver(()=>{if(!panel.hidden&&matchMedia('(min-width:1000px)').matches)cols.scrollIntoView({behavior:'smooth',block:'start'})}).observe(panel,{attributes:true,attributeFilter:['hidden']});
 }
 layoutLado();
+
+/* ===== Remove do PDF os objetos que ficaram sem uso =====
+   O pdf-lib grava todos os objetos que leu, mesmo os que nada mais usa. Depois de apagar metadados, o conteúdo
+   antigo (ex.: bloco XMP com o nome do autor) ficaria escondido no arquivo. Aqui só fica o que é alcançável. */
+function removerOrfaos(doc){
+  const {PDFRef,PDFDict,PDFArray,PDFStream}=PDFLib,ctx=doc.context,vistos=new Set(),pilha=[];
+  const visit=o=>{if(!o)return;if(o instanceof PDFRef){if(vistos.has(o.tag))return;vistos.add(o.tag);pilha.push(ctx.lookup(o))}else pilha.push(o)};
+  visit(ctx.trailerInfo.Root);visit(ctx.trailerInfo.Info);visit(ctx.trailerInfo.Encrypt);
+  while(pilha.length){const o=pilha.pop();
+    if(o instanceof PDFStream)visit(o.dict);
+    else if(o instanceof PDFDict)for(const [,v] of o.entries())visit(v);
+    else if(o instanceof PDFArray)for(const v of o.asArray())visit(v)}
+  let n=0;for(const [ref] of ctx.enumerateIndirectObjects())if(!vistos.has(ref.tag)){ctx.delete(ref);n++}
+  return n;
+}

@@ -2,6 +2,14 @@
 
 Versionamento: `MAIOR.MENOR.CORREÇÃO`. Correção = ajuste/bug; Menor = funcionalidade nova; Maior = mudança que quebra o uso.
 
+## 2.6.0
+
+**Novas ferramentas:**
+- **Documento sigiloso**: envia o PDF uma vez e aplica, em sequência, tarja automática (CPF, CNPJ, e-mail, telefone e textos digitados), marca d’água de controle, limpeza de metadados, verificação final (metadados, anexos, JavaScript, comentários/formulários e dados no texto) e senha AES-256. Pré-visualização ao vivo ao lado das opções; o download só acontece após confirmar. Recibo opcional (.txt) com hash SHA-256, sem gravar os dados encontrados nem senhas. Cada passo traz a base legal (LGPD e LAI) em transcrição de referência.
+- **Metadados do PDF**: mostra e remove título, autor, programas, datas, bloco XMP e metadados das páginas.
+
+**Revisão:** transcrições da LGPD conferidas com o texto oficial do Planalto; corrigidos o art. 12 (vírgula) e o art. 46 (final do caput), também na Base de apoio. Se as opções mudarem durante o processamento, o resultado desatualizado não é oferecido para download. A limpeza de metadados também apaga do arquivo os objetos que ficaram sem uso (o pdf-lib os gravaria e o conteúdo antigo, como o bloco XMP, continuaria escondido no PDF). A verificação final passa a avisar sobre comentários e campos de formulário, cujo texto não é tarjado.
+
 ## 2.5.1
 
 **Tarja:** o campo de texto específico agora aceita **vários textos separados por ponto e vírgula** (ex.: `Maria Fulana de Tal; Processo 1234/2026`) e traz instruções de preenchimento (frases podem ser usadas, desde que estejam inteiras na mesma linha do documento; se não achar, procurar partes menores).

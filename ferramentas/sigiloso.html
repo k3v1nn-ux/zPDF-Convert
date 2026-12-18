@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Documento sigiloso</title>
+<link rel="stylesheet" href="comum.css?v=2.6.0">
+<style>
+.aviso{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--warnbg);border:1px solid var(--warnline);font-size:13px;color:var(--warntx);line-height:1.5;text-align:justify;hyphens:auto}
+.passo{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--soft2)}
+.passo h3{margin:0 0 4px;font-size:15px;color:var(--ink)}
+.passo h3 i{font-style:normal;display:inline-block;min-width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;background:var(--g2);color:#fff;font-size:13px;margin-right:8px}
+.passo p{margin:4px 0 8px;font-size:13.5px;line-height:1.5;color:var(--ink);text-align:justify;hyphens:auto}
+.passo .chk{font-weight:600}
+.passo .sub2{margin-left:25px}
+.passo details{margin-top:8px;font-size:13px}
+.passo summary{cursor:pointer;color:var(--mute);font-weight:600}
+.passo blockquote{margin:8px 0 0;padding:8px 12px;border-left:3px solid var(--g3);background:rgba(127,127,127,.08);border-radius:0 8px 8px 0;line-height:1.5;text-align:justify;hyphens:auto}
+.passo blockquote small{display:block;margin-top:4px;color:var(--mute);font-weight:600;text-align:left}
+.passo .obs{margin-top:8px;color:var(--mute);font-size:12.5px;line-height:1.45;text-align:justify;hyphens:auto}
+.passo textarea{width:100%;font:inherit;font-size:13.5px;color:var(--ink);padding:8px 10px;border:1px solid var(--fline);border-radius:10px;background:var(--field);resize:vertical;box-sizing:border-box}
+.passo .opts{margin:8px 0 0}
+.vr{margin:6px 0;padding:8px 12px;border-radius:10px;border:1px solid var(--line);font-size:13.5px;line-height:1.4}
+.vr.ok{border-color:#2f9e5f}.vr.wn{border-color:#d9a200;background:var(--warnbg);color:var(--warntx)}
+.vr b{margin-right:6px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+.dir{order:-1}
+@media(min-width:1000px){
+ .cols{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);height:calc(100vh - 24px);min-height:420px;align-items:stretch}
+ .esq,.dir{order:0;height:100%;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+ .esq{padding-right:10px}
+ .esq>.passo:first-child{margin-top:0}
+}
+#pvvazio{margin:6px 0 0;color:var(--mute);font-size:13.5px;line-height:1.5}
+.fonte{margin-top:18px;font-size:12px;color:var(--mute);line-height:1.5}
+.fonte a{color:var(--g2)}
+</style>
+</head>
+<body>
+<div id="content">
+<div class="aviso"><b>Ferramenta de apoio.</b> Ela ajuda a preparar um PDF para compartilhar, mas <b>não substitui a análise de uma pessoa nem do jurídico/encarregado de dados</b>. A tarja automática só acha o que segue um padrão (CPF, e-mail…) ou o texto que você digitar, e <b>só funciona em PDF pesquisável</b> (com texto selecionável); em PDF digitalizado (imagem), rode antes o <a href="ocr.html" style="color:inherit;font-weight:700">OCR</a>. Nomes, endereços e trechos precisam de leitura humana. Nada sai do seu computador. Os textos de lei abaixo são <b>transcrições de referência</b>: confira sempre o texto oficial (links no fim da página). <button type="button" class="lnk" style="background:none;border:0;padding:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer" onclick="baseApoio()">Abrir a Base de apoio (LGPD e LAI)</button>.</div>
+
+<div class="passo" id="atencao"></div>
+
+<div class="cols"><div class="esq">
+<div class="passo"><h3><i>★</i>Envie o PDF uma única vez</h3>
+ <p>Escolha abaixo o que fazer. Tudo é aplicado em sequência, no mesmo arquivo, e você baixa <b>um só PDF</b> no final. Para tarjar uma área desenhada à mão, use antes a ferramenta <a href="tarja.html">Tarja de dados</a>.</p>
+ <div id="drop"></div>
+ <div class="info" id="info" hidden></div>
+</div>
+
+<div class="passo" data-leis="lai7,lai31,lai31i,lgpd6iii,lgpd5xi,lgpd12" data-obs="A LAI manda entregar a parte não sigilosa “com ocultação da parte sob sigilo” (art. 7º, § 2º), em vez de negar o documento todo. A tarja por rasterização é irreversível, o que ajuda a caracterizar anonimização (art. 5º, XI, e art. 12).">
+ <h3><i>1</i>Tarjar dados pessoais e sigilosos</h3>
+ <label class="chk"><input type="checkbox" id="o-tarja" checked>Aplicar tarja automática no texto do PDF</label>
+ <div class="sub2">
+  <label class="chk"><input type="checkbox" id="t-cpf" checked>CPF</label>
+  <label class="chk"><input type="checkbox" id="t-cnpj" checked>CNPJ</label>
+  <label class="chk"><input type="checkbox" id="t-mail" checked>E-mail</label>
+  <label class="chk"><input type="checkbox" id="t-tel" checked>Telefone</label>
+  <p style="margin-bottom:4px">Outros textos a cobrir, como nome de pessoa ou número de processo:</p>
+  <textarea id="t-extra" rows="2" placeholder="Maria Fulana de Tal; Processo 1234/2026"></textarea>
+  <p class="dica" style="margin:6px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute);text-align:justify;hyphens:auto"><b>Como preencher:</b> digite o texto como aparece no documento (maiúsculas e minúsculas não importam; acentos, sim). Para procurar <b>vários</b>, separe com <b>ponto e vírgula</b> ou coloque um por linha. Exemplo: <i>Maria Fulana de Tal; Processo 1234/2026</i>. Pode ser uma frase, mas ela só é achada se estiver inteira na mesma linha do documento; se não achar, procure partes menores (por exemplo, só o sobrenome).</p>
+  <div class="opts"><label>Qualidade das páginas tarjadas<select id="t-dpi"><option value="150">150 dpi (menor)</option><option value="200" selected>200 dpi</option><option value="300">300 dpi (melhor)</option></select></label></div>
+  <p class="obs" style="margin-top:8px">As páginas com tarja viram imagem (o texto sob a tarja é removido de verdade); as demais ficam como estão. Se o PDF for digitalizado, rode antes o <a href="ocr.html">OCR</a>.</p>
+ </div>
+</div>
+
+<div class="passo" data-leis="lai25,lai25p1,lgpd6x" data-obs="Nenhum desses artigos exige marca d’água. Ela é uma medida de controle que apoia o dever de controlar acesso e divulgação (LAI, art. 25) e a prestação de contas (LGPD, art. 6º, X). Para informação classificada (reservada, secreta, ultrassecreta) siga a marcação do decreto de regulamentação da LAI aplicável ao órgão.">
+ <h3><i>2</i>Marca d’água de controle (opcional)</h3>
+ <label class="chk"><input type="checkbox" id="o-marca">Aplicar marca d’água em todas as páginas</label>
+ <div class="sub2"><div class="opts">
+  <label>Texto<input type="text" id="m-texto" value="USO RESTRITO" maxlength="60"></label>
+  <label>Intensidade<select id="m-op"><option value="0.15">Suave</option><option value="0.25" selected>Média</option><option value="0.4">Forte</option></select></label>
+ </div></div>
+</div>
+
+<div class="passo" data-leis="lgpd5i,lgpd6vii,lgpd46" data-obs="As leis não citam “metadados”. O enquadramento é indireto: nome de usuário e do computador gravados no arquivo podem ser dado pessoal (art. 5º, I) e o vazamento é um risco que as medidas de segurança devem evitar (arts. 6º, VII, e 46).">
+ <h3><i>3</i>Limpar metadados</h3>
+ <label class="chk"><input type="checkbox" id="o-meta" checked>Remover autor, programa, datas, título e bloco XMP</label>
+</div>
+
+<div class="passo" data-leis="lgpd6viii,lgpd6x,lgpd37" data-obs="O recibo ajuda a demonstrar que medidas foram adotadas (art. 6º, X) e a manter o registro das operações (art. 37). Ele não substitui o registro oficial do órgão.">
+ <h3><i>4</i>Verificação final e recibo</h3>
+ <p>A verificação roda sempre, no arquivo já tratado: confere metadados, anexos escondidos, JavaScript e dados que parecem CPF válido, CNPJ, e-mail ou telefone no texto. Os valores encontrados <b>não são mostrados nem gravados</b>; só as páginas e as quantidades.</p>
+ <label class="chk"><input type="checkbox" id="o-rec" checked>Gerar recibo (.txt) com data, hash SHA-256 e resultado</label>
+</div>
+
+<div class="passo" data-leis="lgpd46,lgpd6vii,lai25" data-obs="A senha reduz o risco de acesso não autorizado durante o envio e o armazenamento. As restrições de impressão e cópia dependem do leitor de PDF e não são uma garantia absoluta. Envie a senha por um canal diferente do arquivo.">
+ <h3><i>5</i>Proteger com senha</h3>
+ <label class="chk"><input type="checkbox" id="o-senha">Proteger o PDF final com senha (AES-256)</label>
+ <div class="sub2"><div class="opts">
+  <label>Senha<input type="password" id="s-1" autocomplete="new-password"></label>
+  <label>Repita a senha<input type="password" id="s-2" autocomplete="new-password"></label>
+ </div>
+ <label class="chk"><input type="checkbox" id="s-print">Bloquear impressão</label>
+ <label class="chk"><input type="checkbox" id="s-copy">Bloquear cópia de texto</label>
+ <label class="chk"><input type="checkbox" id="s-edit">Bloquear edição</label></div>
+</div>
+
+<div class="btns"><button class="go" id="go" disabled>Processar e baixar</button><button class="go" id="rec" hidden style="background:transparent;color:var(--g2);border:1px solid var(--g2)">Baixar recibo (.txt)</button><button class="go" id="baixar" hidden>Confirmar e baixar PDF</button></div>
+<div id="vres"></div>
+<div class="sumry" id="fim" hidden></div>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+<div class="bar" id="bar"><i id="bi"></i></div>
+</div>
+<div class="dir"><div class="passo" style="margin-top:14px"><h3>Pré-visualização ao vivo</h3>
+ <p id="pvvazio">Envie o PDF para ver aqui, página por página, como ele fica. A imagem muda na hora conforme você marca as opções de tarja e de marca d’água.</p>
+ <div id="pvwrap" hidden><div id="pv"></div></div>
+</div></div>
+</div>
+
+<div class="fonte" id="fonte"></div>
+</div>
+<script src="comum.js?v=2.6.0"></script>
+<script>
+shell({titulo:'Documento sigiloso',sub:'Envie o PDF uma vez e aplique tarja, marca d’água, limpeza de metadados, verificação e senha de uma só vez, com a base legal de cada passo.',icon:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/>',wide:true});
+(()=>{
+/* ---------- base legal (transcrições de referência) ---------- */
+const L={
+ lgpd5i:{r:'LGPD (Lei 13.709/2018), art. 5º, I',t:'Dado pessoal: “informação relacionada a pessoa natural identificada ou identificável;”'},
+ lgpd5xi:{r:'LGPD, art. 5º, XI',t:'Anonimização: “utilização de meios técnicos razoáveis e disponíveis no momento do tratamento, por meio dos quais um dado perde a possibilidade de associação, direta ou indireta, a um indivíduo;”'},
+ lgpd6iii:{r:'LGPD, art. 6º, III (necessidade)',t:'“limitação do tratamento ao mínimo necessário para a realização de suas finalidades, com abrangência dos dados pertinentes, proporcionais e não excessivos em relação às finalidades do tratamento de dados;”'},
+ lgpd6vii:{r:'LGPD, art. 6º, VII (segurança)',t:'“utilização de medidas técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou difusão;”'},
+ lgpd6viii:{r:'LGPD, art. 6º, VIII (prevenção)',t:'“adoção de medidas para prevenir a ocorrência de danos em virtude do tratamento de dados pessoais;”'},
+ lgpd6x:{r:'LGPD, art. 6º, X (responsabilização e prestação de contas)',t:'“demonstração, pelo agente, da adoção de medidas eficazes e capazes de comprovar a observância e o cumprimento das normas de proteção de dados pessoais e, inclusive, da eficácia dessas medidas.”'},
+ lgpd12:{r:'LGPD, art. 12, caput',t:'“Os dados anonimizados não serão considerados dados pessoais para os fins desta Lei, salvo quando o processo de anonimização ao qual foram submetidos for revertido, utilizando exclusivamente meios próprios, ou quando, com esforços razoáveis, puder ser revertido.”'},
+ lgpd37:{r:'LGPD, art. 37',t:'“O controlador e o operador devem manter registro das operações de tratamento de dados pessoais que realizarem, especialmente quando baseado no legítimo interesse.”'},
+ lgpd46:{r:'LGPD, art. 46, caput',t:'“Os agentes de tratamento devem adotar medidas de segurança, técnicas e administrativas aptas a proteger os dados pessoais de acessos não autorizados e de situações acidentais ou ilícitas de destruição, perda, alteração, comunicação ou qualquer forma de tratamento inadequado ou ilícito.”'},
+ lai7:{r:'LAI (Lei 12.527/2011), art. 7º, § 2º',t:'“Quando não for autorizado acesso integral à informação por ser ela parcialmente sigilosa, é assegurado o acesso à parte não sigilosa por meio de certidão, extrato ou cópia com ocultação da parte sob sigilo.”'},
+ lai25:{r:'LAI, art. 25, caput',t:'“É dever do Estado controlar o acesso e a divulgação de informações sigilosas produzidas por seus órgãos e entidades, assegurando a sua proteção.”'},
+ lai25p1:{r:'LAI, art. 25, § 1º',t:'“O acesso, a divulgação e o tratamento de informação classificada como sigilosa ficarão restritos a pessoas que tenham necessidade de conhecê-la e que sejam devidamente credenciadas na forma do regulamento, sem prejuízo das atribuições dos agentes públicos autorizados por lei.”'},
+ lai31:{r:'LAI, art. 31, caput',t:'“O tratamento das informações pessoais deve ser feito de forma transparente e com respeito à intimidade, vida privada, honra e imagem das pessoas, bem como às liberdades e garantias individuais.”'},
+ lai31i:{r:'LAI, art. 31, § 1º, I',t:'As informações pessoais “terão seu acesso restrito, independentemente de classificação de sigilo e pelo prazo máximo de 100 (cem) anos a contar da sua data de produção, a agentes públicos legalmente autorizados e à pessoa a que elas se referirem;”'},
+ lgpd4:{r:'LGPD, art. 4º, III, “a”, e § 1º',t:'A LGPD não se aplica ao tratamento de dados pessoais “realizado para fins exclusivos de: a) segurança pública;”. Nesses casos, “será regido por legislação específica, que deverá prever medidas proporcionais e estritamente necessárias ao atendimento do interesse público, observados o devido processo legal, os princípios gerais de proteção e os direitos do titular previstos nesta Lei.”'}
+};
+const cx=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+function leis(ids,obs){
+  const d=cx('details');d.append(cx('summary',null,'Base legal deste passo'));
+  ids.forEach(id=>{const q=cx('blockquote');q.append(document.createTextNode(L[id].t),cx('small',null,L[id].r));d.append(q)});
+  if(obs)d.append(cx('div','obs',obs));return d;
+}
+document.querySelectorAll('.passo[data-leis]').forEach(p=>p.append(leis(p.dataset.leis.split(','),p.dataset.obs)));
+{const a=$('atencao');const h=cx('h3');h.append(cx('i',null,'!'),document.createTextNode('Atenção: documentos de segurança pública'));
+ a.append(h,cx('p',null,'A LGPD exclui de sua aplicação direta o tratamento feito para fins exclusivos de segurança pública, que terá lei específica. Isso não libera o cuidado: LAI e normas internas continuam valendo. Consulte o jurídico/encarregado do órgão sobre qual regra vale para cada documento.'),leis(['lgpd4'],null))}
+[['LGPD','https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm'],['LAI','https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12527.htm']].forEach(([n,u],i)=>{
+  const f=$('fonte');if(!i)f.append(document.createTextNode('Textos oficiais: '));else f.append(document.createTextNode(' · '));
+  const a=cx('a',null,n+' (planalto.gov.br)');a.href=u;a.target='_blank';a.rel='noopener noreferrer';f.append(a)});
+
+/* ---------- utilidades ---------- */
+const PAT={
+ cpf:{n:'CPF',re:/(?<!\d)\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?!\d)/g},
+ cnpj:{n:'CNPJ',re:/(?<!\d)\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}(?!\d)/g},
+ mail:{n:'e-mail',re:/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g},
+ tel:{n:'telefone',re:/(?<!\d)(?:\(?\d{2}\)?\s?)?9?\d{4}[-\s]?\d{4}(?!\d)/g}
+};
+const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const cpfOk=s=>{const d=s.replace(/\D/g,'');if(d.length!==11||/^(\d)\1+$/.test(d))return false;
+  for(const n of [9,10]){let t=0;for(let i=0;i<n;i++)t+=+d[i]*(n+1-i);const c=(t*10)%11%10;if(c!==+d[n])return false}return true};
+const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].map(b=>'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%55]).join('')};
+async function sha256(buf){const h=new Uint8Array(await crypto.subtle.digest('SHA-256',buf));return Array.from(h,b=>b.toString(16).padStart(2,'0')).join('')}
+const plural=(n,a,b)=>n+' '+(n===1?a:b);
+
+function lerMeta(doc){
+  const {PDFName,PDFDict}=PDFLib,ctx=doc.context,ref=ctx.trailerInfo.Info,info=ref?ctx.lookup(ref):null;let campos=0;
+  if(info instanceof PDFDict)for(const [,v0] of info.entries()){const v=ctx.lookup(v0);let t='';try{t=v.decodeText?v.decodeText():String(v)}catch(e){t='?'}if(t.trim())campos++}
+  return {campos,xmp:doc.catalog.has(PDFName.of('Metadata'))};
+}
+
+/* ---------- passo 1: tarja automática ---------- */
+async function tarjar(buf,O,say){
+  const {PDFDocument}=PDFLib,src=await PDFDocument.load(buf,{updateMetadata:false}),pdf=await openPdf(buf),n=pdf.numPages;
+  const pats=[];['cpf','cnpj','mail','tel'].forEach(k=>{if(O['t-'+k])pats.push(PAT[k])});
+  O.extras.forEach(t=>pats.push({n:'texto digitado',re:new RegExp(escRe(t),'gi')}));
+  const porPg=new Map(),cont={};
+  for(let k=0;k<n;k++){
+    say('Procurando dados — página '+(k+1)+' de '+n+'…',k/n*40);
+    const p=await pdf.getPage(k+1),vp=p.getViewport({scale:1}),tc=await p.getTextContent();p.cleanup();
+    for(const it of tc.items){
+      if(!it.str)continue;const len=it.str.length;
+      for(const pt of pats){const re=new RegExp(pt.re.source,pt.re.flags);let m;
+        while((m=re.exec(it.str))){
+          if(!m[0].length){re.lastIndex++;continue}
+          const s=Math.max(0,(m.index-1)/len),e=Math.min(1,(m.index+m[0].length+1)/len);
+          const tr=it.transform,hx=Math.hypot(tr[0],tr[1])||1,hy=Math.hypot(tr[2],tr[3])||1,w=it.width,h=it.height||hy;
+          const d=[tr[0]/hx,tr[1]/hx],u=[tr[2]/hy,tr[3]/hy];
+          const pts=[[w*s,-h*0.25],[w*e,-h*0.25],[w*s,h*1.05],[w*e,h*1.05]].map(([a,b])=>{
+            const X=tr[4]+d[0]*a+u[0]*b,Y=tr[5]+d[1]*a+u[1]*b;
+            return [vp.transform[0]*X+vp.transform[2]*Y+vp.transform[4],vp.transform[1]*X+vp.transform[3]*Y+vp.transform[5]]});
+          const xs=pts.map(a=>a[0]),ys=pts.map(a=>a[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+          const r={x:Math.max(0,x0/vp.width),y:Math.max(0,y0/vp.height)};r.w=Math.min(1,x1/vp.width)-r.x;r.h=Math.min(1,y1/vp.height)-r.y;
+          if(r.w>0.002&&r.h>0.002){if(!porPg.has(k))porPg.set(k,[]);porPg.get(k).push(r);cont[pt.n]=(cont[pt.n]||0)+1}
+        }}
+    }
+    if(k%4===3)await tick();
+  }
+  const total=Object.values(cont).reduce((a,b)=>a+b,0);
+  if(!total){return {bytes:buf,pgs:new Set(),cont,total:0}}
+  const out=await PDFDocument.create({updateMetadata:false}),dpi=+O['t-dpi'];
+  for(let i=0;i<n;i++){
+    say('Tarjando a página '+(i+1)+' de '+n+'…',40+i/n*35);
+    const rs=porPg.get(i);
+    if(!rs){const [cp]=await out.copyPages(src,[i]);out.addPage(cp)}
+    else{
+      const p=await pdf.getPage(i+1),vp=p.getViewport({scale:1});
+      const c=await pageCanvas(p,dpi/72,40e6);p.cleanup();const x=c.getContext('2d');x.fillStyle='#000';
+      rs.forEach(r=>x.fillRect(Math.floor(r.x*c.width),Math.floor(r.y*c.height),Math.ceil(r.w*c.width)+1,Math.ceil(r.h*c.height)+1));
+      const b=await canvasBlob(c,'image/jpeg',0.9);freeCanvas(c);
+      const img=await out.embedJpg(new Uint8Array(await b.arrayBuffer()));
+      out.addPage([vp.width,vp.height]).drawImage(img,{x:0,y:0,width:vp.width,height:vp.height});
+    }
+    await tick();
+  }
+  pdf.destroy();
+  return {bytes:await out.save(),pgs:new Set(porPg.keys()),cont,total};
+}
+
+/* ---------- passo 2: marca d'água de texto ---------- */
+async function marcar(buf,O){
+  const {PDFDocument,StandardFonts,rgb}=PDFLib,doc=await PDFDocument.load(buf,{updateMetadata:false});
+  const font=await doc.embedFont(StandardFonts.HelveticaBold),w1=safeWidth(font,O.mtexto),color=rgb(.4,.4,.4),op=+O.mop;
+  for(const pg of doc.getPages()){
+    const {w:W,h:H}=visualSize(pg),ang=30,size=Math.max(8,Math.min(W*0.28/w1,60));
+    const stamp=(cx0,cy0)=>{const t=ang*Math.PI/180,tw=w1*size,th=size*0.3;
+      drawVisual(pg,cx0-(tw/2*Math.cos(t)-th*Math.sin(t)),cy0-(tw/2*Math.sin(t)+th*Math.cos(t)),O.mtexto,{size,font,color,opacity:op,angle:ang})};
+    for(let r=0;r<5;r++)for(let c=0;c<3;c++)stamp(W*(c+0.5)/3+(r%2?W*0.08:-W*0.08),H*(r+0.5)/5);
+  }
+  return await doc.save();
+}
+
+/* ---------- passo 3: limpar metadados ---------- */
+async function limparMeta(buf){
+  const {PDFName,PDFDict,PDFDocument}=PDFLib,doc=await PDFDocument.load(buf,{updateMetadata:false}),ctx=doc.context;
+  const ref=ctx.trailerInfo.Info,info=ref?ctx.lookup(ref):null;
+  if(info instanceof PDFDict)for(const k of info.keys())info.delete(k);
+  const MD=PDFName.of('Metadata'),PI=PDFName.of('PieceInfo');
+  doc.catalog.delete(MD);doc.catalog.delete(PI);
+  for(const pg of doc.getPages()){pg.node.delete(MD);pg.node.delete(PI)} // metadados também podem ficar em cada página
+  removerOrfaos(doc); // apaga de fato o conteúdo antigo que ficou solto no arquivo
+  return await doc.save();
+}
+
+/* ---------- passo 4: verificação ---------- */
+async function verificar(buf,tarjadas,say){
+  const {PDFDocument,PDFName,PDFDict}=PDFLib,L2=[],add=(t,x)=>L2.push({t,x});
+  const doc=await PDFDocument.load(buf,{updateMetadata:false}),m=lerMeta(doc);
+  if(m.campos||m.xmp)add('wn','Há metadados: '+m.campos+' campo(s) preenchido(s)'+(m.xmp?' e bloco XMP':'')+'.');else add('ok','Sem metadados (informações do documento e XMP vazios).');
+  const nm=doc.catalog.lookup(PDFName.of('Names')),has=k=>nm instanceof PDFDict&&nm.has(PDFName.of(k));
+  add(has('EmbeddedFiles')?'wn':'ok',has('EmbeddedFiles')?'Há arquivos anexados dentro do PDF. Eles podem conter dados que não aparecem nas páginas.':'Sem arquivos anexados.');
+  const js=has('JavaScript')||doc.catalog.has(PDFName.of('OpenAction'));
+  add(js?'wn':'ok',js?'Há ação automática ou JavaScript no arquivo. Prefira remover.':'Sem JavaScript ou ação automática.');
+  // comentários e campos de formulário: o texto deles não entra na tarja nem na busca abaixo
+  const ST=PDFName.of('Subtype'),LINK=PDFName.of('Link');let anot=0;const pgA=[];
+  doc.getPages().forEach((pg,i)=>{const a=pg.node.lookup(PDFName.of('Annots'));if(a&&a.asArray){const n=a.asArray().map(r=>doc.context.lookup(r)).filter(d=>d instanceof PDFDict&&d.get(ST)!==LINK).length;if(n){anot+=n;pgA.push(i+1)}}});
+  const form=doc.catalog.has(PDFName.of('AcroForm'));
+  if(anot||form)add('wn',(anot?plural(anot,'comentário ou anotação','comentários ou anotações')+' (páginas '+pgA.join(', ')+')':'')+(anot&&form?' e ':'')+(form?'campos de formulário':'')+': o conteúdo deles não é conferido nem tarjado. Remova-os antes, se tiverem dados pessoais.');
+  else add('ok','Sem comentários ou campos de formulário.');
+  const V=[
+   {n:'CPF válido',re:PAT.cpf.re,ok:cpfOk},{n:'CNPJ (formato)',re:PAT.cnpj.re},{n:'e-mail',re:PAT.mail.re},{n:'telefone (possível)',re:PAT.tel.re}];
+  const pdf=await openPdf(buf),ach=V.map(()=>({tot:0,pg:[]})),semTexto=[];
+  for(let k=1;k<=pdf.numPages;k++){
+    say('Conferindo o texto — página '+k+' de '+pdf.numPages+'…',75+k/pdf.numPages*15);
+    const p=await pdf.getPage(k),tc=await p.getTextContent();p.cleanup();
+    const tx=tc.items.map(i=>i.str).join(' ');
+    if(!tx.trim()){if(!tarjadas.has(k-1))semTexto.push(k);continue}
+    V.forEach((pt,i)=>{let n=0;for(const mm of tx.matchAll(new RegExp(pt.re.source,pt.re.flags)))if(!pt.ok||pt.ok(mm[0]))n++;if(n){ach[i].tot+=n;ach[i].pg.push(k+(n>1?' ('+n+')':''))}});
+  }
+  pdf.destroy();
+  V.forEach((pt,i)=>{if(ach[i].tot)add('wn',pt.n+': '+ach[i].tot+' ocorrência(s) no texto — páginas '+ach[i].pg.join(', ')+'.');else add('ok','Nenhum '+pt.n+' no texto.')});
+  if(tarjadas.size)add('ok',plural(tarjadas.size,'página tarjada virou imagem','páginas tarjadas viraram imagem')+' (sem texto escondido sob a tarja). Confira-as visualmente.');
+  if(semTexto.length)add('wn',plural(semTexto.length,'página sem texto pesquisável','páginas sem texto pesquisável')+' ('+(semTexto.length>8?semTexto.slice(0,8).join(', ')+'…':semTexto.join(', '))+'): é imagem. A verificação não enxerga dados nelas; confira visualmente.');
+  return L2;
+}
+
+/* ---------- passo 5: senha ---------- */
+async function testarSenha(buf,pw){
+  await needPdfJs();let asked=false;
+  const t=pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0)),isEvalSupported:false});t.onPassword=()=>{asked=true;t.destroy()};
+  try{await t.promise}catch(e){}
+  let ok=false;try{const d=await pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0)),isEvalSupported:false,password:pw}).promise;ok=d.numPages>0;d.destroy()}catch(e){}
+  return asked&&ok;
+}
+
+/* ---------- carregar o arquivo ---------- */
+let bytes=null,fname='',nomeArq='',busy=false,ultimo=null,final=null,srcDoc=null,pvCount=0,versao=0;
+function lerOpcoes(){
+  const O={};document.querySelectorAll('.passo input[type=checkbox],.passo select,.passo input[type=text],.passo input[type=password]').forEach(e=>{if(e.id)O[e.id]=e.type==='checkbox'?e.checked:e.value});
+  O.mtexto=(O['m-texto']||'').trim();O.mop=O['m-op'];
+  O.extras=$('t-extra').value.split(/[\n;]+/).map(s=>s.trim()).filter(Boolean);return O;
+}
+const pv=previewPanel($('pv'),{count:()=>pvCount,draw:async(i,box,msg,stale)=>{
+  const {PDFDocument}=PDFLib,one=await PDFDocument.create({updateMetadata:false});const [cp]=await one.copyPages(srcDoc,[i]);one.addPage(cp);
+  let b=await one.save();const O=lerOpcoes(),av=[];
+  if(O['o-tarja']){
+    if(O['t-cpf']||O['t-cnpj']||O['t-mail']||O['t-tel']||O.extras.length){const r=await tarjar(b,O,()=>{});b=r.bytes;av.push(r.total?plural(r.total,'trecho coberto','trechos cobertos')+' nesta página.':'Nenhum dado dos tipos escolhidos nesta página.')}
+    else av.push('Na tarja, marque ao menos um tipo de dado.')}
+  if(O['o-marca']){if(O.mtexto){try{b=await marcar(b,O)}catch(e){av.push(e.message)}}else av.push('Digite o texto da marca d’água.')}
+  msg.textContent=av.join(' ');
+  await showPdfBytes(box,b,stale);
+}});
+let tdeb;
+const aoMudar=e=>{versao++;final=null;$('baixar').hidden=true;
+  if(srcDoc&&e.target&&/^(t-|m-|o-tarja$|o-marca$)/.test(e.target.id||'')){clearTimeout(tdeb);tdeb=setTimeout(()=>pv.refresh(),600)}};
+const temEtapa=()=>['o-tarja','o-marca','o-meta','o-senha'].some(id=>$(id).checked);
+const rotulo=()=>{$('go').textContent=temEtapa()?'Processar e baixar PDF':'Só verificar (não altera o arquivo)'};
+['o-tarja','o-marca','o-meta','o-senha'].forEach(id=>$(id).addEventListener('change',rotulo));rotulo();
+
+dropzone($('drop'),{label:'Arraste o PDF aqui',accept:'application/pdf,.pdf',filter:isPdf,erro:'Selecione um arquivo PDF.',onFiles:async([f])=>{
+  if(busy)return;busy=true;progress(null);status('Lendo o PDF…');$('go').disabled=true;$('rec').hidden=true;$('vres').textContent='';$('fim').hidden=true;$('baixar').hidden=true;$('pvwrap').hidden=true;$('pvvazio').hidden=false;srcDoc=null;ultimo=null;final=null;
+  try{await needPdfLib();bytes=new Uint8Array(await f.arrayBuffer());fname=baseName(f.name);nomeArq=f.name;
+    const doc=await PDFLib.PDFDocument.load(bytes,{ignoreEncryption:true,updateMetadata:false});
+    if(doc.isEncrypted){bytes=null;throw new Error('o PDF tem senha. Remova a senha na ferramenta “Senha do PDF” antes.')}
+    const i=$('info');i.hidden=false;i.textContent=f.name+' · '+plural(doc.getPageCount(),'página','páginas')+' · '+fmtSize(f.size);
+    srcDoc=doc;pvCount=doc.getPageCount();document.querySelector('.cols').scrollIntoView({behavior:'smooth',block:'start'});$('pvvazio').hidden=true;$('pvwrap').hidden=false;pv.index=0;pv.now();
+    $('go').disabled=false;status('Arquivo carregado. A pré-visualização ao lado muda conforme as opções; depois clique em processar.');
+  }catch(e){status('Erro: '+libError(e),true)}finally{busy=false}}});
+
+/* ---------- processar ---------- */
+$('go').onclick=async()=>{
+  if(busy||!bytes)return;
+  const O=lerOpcoes();
+  if(O['o-tarja']&&!(O['t-cpf']||O['t-cnpj']||O['t-mail']||O['t-tel']||O.extras.length)){status('Na tarja, marque ao menos um tipo de dado ou digite um texto.',true);return}
+  if(O['o-marca']&&!O.mtexto){status('Digite o texto da marca d’água.',true);return}
+  if(O['o-senha']){
+    if(!O['s-1']){status('Digite a senha de proteção.',true);return}
+    if(O['s-1']!==O['s-2']){status('As duas senhas não são iguais.',true);return}
+    if(O['s-1'].length<4){status('Use uma senha com pelo menos 4 caracteres.',true);return}
+  }
+  busy=true;$('go').disabled=true;$('rec').hidden=true;$('vres').textContent='';$('fim').hidden=true;$('baixar').hidden=true;ultimo=null;final=null;
+  const say=(m,p)=>{status(m);progress(p)},v0=versao;
+  try{
+    let cur=bytes,tarjadas=new Set();const feitos=[];
+    if(O['o-tarja']){const r=await tarjar(cur,O,say);cur=r.bytes;tarjadas=r.pgs;
+      const det=Object.entries(r.cont).map(([k,v])=>k+': '+v).join(', ');
+      feitos.push(r.total?'Tarja aplicada em '+plural(tarjadas.size,'página','páginas')+' ('+det+').':'Tarja: nenhum dado dos tipos escolhidos foi encontrado no texto.')}
+    if(O['o-marca']){say('Aplicando a marca d’água…',78);cur=await marcar(cur,O);feitos.push('Marca d’água aplicada: “'+O.mtexto+'”.')}
+    if(O['o-meta']){say('Limpando os metadados…',82);cur=await limparMeta(cur);feitos.push('Metadados removidos.')}
+    const V=await verificar(cur,tarjadas,say);
+    let ownerPw='';const preSenha=cur;
+    if(O['o-senha']){
+      say('Protegendo com senha…',92);await needQpdf();
+      const fl=[];if(O['s-print'])fl.push('--print=none');if(O['s-copy'])fl.push('--extract=n');if(O['s-edit'])fl.push('--modify=none','--annotate=n','--assemble=n');
+      ownerPw=rnd(20);
+      const out=await qpdfRun(cur,['--encrypt',O['s-1'],ownerPw,'256',...fl,'--','/in.pdf','/out.pdf']);
+      const b=out.buffer.slice(out.byteOffset,out.byteOffset+out.byteLength);
+      if(!await testarSenha(b,O['s-1']))throw new Error('a conferência da senha falhou; o arquivo não foi baixado.');
+      cur=new Uint8Array(b);feitos.push('PDF protegido com senha (AES-256)'+(fl.length?', com restrições.':'.'));
+    }
+    const box=$('vres');V.forEach(v=>{const d=cx('div','vr '+v.t);d.append(cx('b',null,v.t==='ok'?'✔':'⚠'),document.createTextNode(v.x));box.append(d)});
+    const avisos=V.filter(v=>v.t==='wn').length,mudou=temEtapa();
+    ultimo={nome:nomeArq,pag:plural(srcDoc.getPageCount(),'página','páginas'),hashIn:await sha256(bytes),hashOut:mudou?await sha256(cur):null,tamIn:bytes.length,tamOut:mudou?cur.length:null,feitos,V,avisos,senha:!!O['o-senha']};
+    if(versao!==v0)throw new Error('as opções foram alteradas durante o processamento; clique em processar de novo.');
+    if(mudou){final={bytes:cur,name:fname+' - sigiloso.pdf'};$('baixar').hidden=false}
+    const fim=$('fim');fim.hidden=false;fim.textContent='';
+    fim.append(cx('b',null,mudou?'Pronto ('+fmtSize(cur.length)+'). Confira a verificação e clique em “Confirmar e baixar PDF”.'+(O['o-senha']?' O arquivo baixado terá a senha.':'')+'':'Verificação concluída.'),document.createTextNode(' '+(avisos?'A verificação achou '+plural(avisos,'ponto','pontos')+' de atenção (veja acima). Leia o documento antes de compartilhar.':'Nenhum ponto de atenção automático. Ainda assim, leia o documento antes de compartilhar.')));
+    if(O['o-senha']&&(O['s-print']||O['s-copy']||O['s-edit']))fim.append(document.createElement('br'),document.createTextNode('Senha de proprietário (para alterar as restrições depois; anote agora): '+ownerPw));
+    if(O['o-rec']){$('rec').hidden=false}
+    progress(100);status(mudou?'Pronto! Confira a verificação e confirme o download.':'Verificação concluída.');
+  }catch(e){status('Erro: '+libError(e),true);progress(null)}finally{busy=false;$('go').disabled=false}
+};
+
+document.querySelectorAll('.passo input,.passo select,.passo textarea').forEach(e=>{e.addEventListener('input',aoMudar);e.addEventListener('change',aoMudar)});
+$('baixar').onclick=()=>{if(final)download(new Blob([final.bytes],{type:'application/pdf'}),final.name)};
+
+$('rec').onclick=()=>{
+  if(!ultimo)return;const R=ultimo;
+  const t=['RECIBO DE TRATAMENTO — Ant4res PDF Convert v'+VERSION,'Data/hora: '+new Date().toLocaleString('pt-BR'),'',
+   'Arquivo original: '+R.nome,R.pag+' · '+fmtSize(R.tamIn),'SHA-256 do original: '+R.hashIn,
+   R.hashOut?'Arquivo gerado: '+baseName(R.nome)+' - sigiloso.pdf ('+fmtSize(R.tamOut)+')':'Arquivo não alterado (somente verificação).',
+   R.hashOut?'SHA-256 do gerado: '+R.hashOut:'','',
+   'Passos aplicados:',...(R.feitos.length?R.feitos.map(x=>' - '+x):[' - nenhum (somente verificação)']),'',
+   'Verificação automática (feita antes da senha, se houve):',...R.V.map(v=>' '+(v.t==='ok'?'[OK] ':'[ATENÇÃO] ')+v.x),'',
+   'Pontos de atenção: '+R.avisos,'',
+   'Observações: a verificação é automática e de apoio; não substitui a análise humana nem o parecer do jurídico/encarregado de dados. Os valores encontrados (CPF, e-mail etc.) e as senhas não são gravados neste recibo. O processamento ocorreu no navegador; nenhum dado foi enviado a servidores.'].join('\n');
+  download(new Blob([t],{type:'text/plain;charset=utf-8'}),baseName(R.nome)+' - recibo.txt');
+};
+})();
+</script>
+</body>
+</html>
