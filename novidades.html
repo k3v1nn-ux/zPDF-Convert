@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Novidades</title>
-<link rel="stylesheet" href="ferramentas/comum.css?v=2.5.0">
+<link rel="stylesheet" href="ferramentas/comum.css?v=2.5.1">
 <style>
 .nv h2{margin:0 0 2px;font-size:22px;letter-spacing:-.01em}
 .nv .meta{color:var(--mute);font-size:13px;margin-bottom:14px}
@@ -31,12 +31,13 @@
 <div id="content">
 <div class="nv" id="nv"></div>
 </div>
-<script src="ferramentas/comum.js?v=2.5.0"></script>
+<script src="ferramentas/comum.js?v=2.5.1"></script>
 <script>
 shell({titulo:'Novidades',sub:'O que mudou em cada versão do Ant4res PDF Convert.',icon:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>'});
 
 // Para registrar uma nova versão: acrescente um item NO INÍCIO da lista. Tipos: add (novo), chg (alterado), fix (corrigido).
 const REL=[
+ {v:'2.5.1',d:'18/12/2026',s:'Tarja: vários textos de uma vez, com instruções.',i:[['add','Tarja: no campo de texto específico dá para procurar vários nomes ou trechos de uma vez, separando com ponto e vírgula.'],['chg','Tarja: instruções logo abaixo do campo explicam como preencher (frases, maiúsculas, acentos e o que fazer se o texto não for achado).']]},
  {v:'2.5.0',d:'18/12/2026',s:'Pré-visualização ao lado das opções.',i:[['chg','Nas ferramentas com pré-visualização, em telas largas, as opções ficam à esquerda (com rolagem própria) e a pré-visualização fica fixa ao lado: você muda uma opção e vê o resultado na hora, sem subir e descer a página.'],['chg','Em celulares e telas estreitas, a pré-visualização aparece em cima e as opções embaixo.']]},
  {v:'2.4.5',d:'18/12/2026',s:'Base de apoio simplificada.',i:[['chg','A Base de apoio agora traz apenas a LGPD e a LAI; o decreto foi retirado.']]},
  {v:'2.4.4',d:'18/12/2026',s:'Base de apoio jurídica e aviso reforçado na Tarja.',i:[['add','Base de apoio: janela com trechos da LGPD e da LAI, com link para o texto oficial. Fica na página inicial (cartão dourado) e na Tarja.'],['chg','Tarja: o aviso no topo explica que também é possível digitar um nome ou trecho, que a busca automática só funciona em PDFs pesquisáveis (digitalizados pedem OCR antes) e que a análise do jurídico continua indicada.']]},
