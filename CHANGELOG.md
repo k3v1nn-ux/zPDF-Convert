@@ -2,6 +2,10 @@
 
 Versionamento: `MAIOR.MENOR.CORREÇÃO`. Correção = ajuste/bug; Menor = funcionalidade nova; Maior = mudança que quebra o uso.
 
+## 2.4.3
+
+Textos de instrução das ferramentas **justificados**. Em **Em breve**: *Documento sigiloso* (fluxo único com tarja, marca d’água, limpeza de metadados, verificação, recibo e senha, citando a base legal de cada passo) e *Metadados do PDF*. Essas duas funções ainda não estão no ar.
+
 ## 2.4.2
 
 Crédito do autor (**k3v1nn-ux**, com link para o GitHub) no rodapé de todas as telas e do leitor do flipbook. Versão do cache do aplicativo atualizada para que quem já instalou veja o rodapé novo.
