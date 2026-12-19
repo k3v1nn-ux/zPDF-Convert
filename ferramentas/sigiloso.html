@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Documento sigiloso</title>
-<link rel="stylesheet" href="comum.css?v=2.7.1">
+<link rel="stylesheet" href="comum.css?v=2.7.2">
 <style>
 .aviso{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--warnbg);border:1px solid var(--warnline);font-size:13px;color:var(--warntx);line-height:1.5;text-align:justify;hyphens:auto}
 .passo{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--soft2)}
@@ -52,8 +52,8 @@
 
 <div class="passo" data-leis="lai25" data-obs="Os graus, prazos e a marcação vêm do guia operacional do kit (LAI, arts. 23 a 25; Decreto 7.845/2012, arts. 22 a 26; Decreto AC 7.977/2014; Portaria CGE/AC 111/2025). É um resumo de apoio, não transcrição de lei: confira os textos oficiais na Base de apoio. A ferramenta só cumpre a parte que cabe a um programa (marcas no PDF); o TCI, a capa, a credencial e o envio físico precisam ser feitos fora dela.">
  <h3><i>G</i>Grau de sigilo (modelos prontos, opcional)</h3>
- <p style="margin:0 0 8px">Clique em um grau para já deixar marcado tudo o que a ferramenta cumpre para ele. Se você desmarcar algo depois, o aviso diz que o arquivo deixou de pertencer ao grau, e a verificação final mostra o que falta.</p>
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button type="button" class="preset" data-c="R" style="background:transparent;color:var(--g2);border:1px solid var(--g2);border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer">Reservado</button><button type="button" class="preset" data-c="S" style="background:transparent;color:var(--g2);border:1px solid var(--g2);border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer">Secreto</button><button type="button" class="preset" data-c="U" style="background:transparent;color:var(--g2);border:1px solid var(--g2);border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer">Ultrassecreto</button><button type="button" class="preset" data-c="" style="background:transparent;color:var(--g2);border:1px solid var(--g2);border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer">Sem grau</button></div>
+ <p style="margin:0 0 8px">Clique em um grau para já deixar marcado tudo o que a ferramenta cumpre para ele, ou em <b>Personalizar</b> para desmarcar tudo e escolher você mesmo. Se você desmarcar algo depois, o aviso diz que o arquivo deixou de pertencer ao grau, e a verificação final mostra o que falta.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button type="button" class="preset" data-c="R" style="background:transparent;color:var(--g2);border:1px solid var(--g2);border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer">Reservado</button><button type="button" class="preset" data-c="S" style="background:transparent;color:var(--g2);border:1px solid var(--g2);border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer">Secreto</button><button type="button" class="preset" data-c="U" style="background:transparent;color:var(--g2);border:1px solid var(--g2);border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer">Ultrassecreto</button><button type="button" class="preset" data-c="" style="background:transparent;color:var(--g2);border:1px solid var(--g2);border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer">Personalizar</button></div>
  <div class="info" id="origem" style="display:block;margin-bottom:8px" hidden></div>
  <div class="info" id="catinfo" style="display:block;margin-bottom:8px">Nenhum grau escolhido.</div>
  <label class="chk"><input type="checkbox" id="o-grau">Marcar o grau em caixa alta no cabeçalho e no rodapé de todas as páginas</label>
@@ -142,7 +142,7 @@
 
 <div class="fonte" id="fonte"></div>
 </div>
-<script src="comum.js?v=2.7.1"></script>
+<script src="comum.js?v=2.7.2"></script>
 <script>
 shell({titulo:'Documento sigiloso',sub:'Envie o PDF uma vez e aplique tarja, marca d’água, limpeza de metadados, verificação e senha de uma só vez, com a base legal de cada passo.',icon:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/>',wide:true});
 (()=>{
