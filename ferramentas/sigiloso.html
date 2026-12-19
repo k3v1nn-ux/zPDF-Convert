@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Documento sigiloso</title>
-<link rel="stylesheet" href="comum.css?v=2.6.5">
+<link rel="stylesheet" href="comum.css?v=2.6.6">
 <style>
 .aviso{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--warnbg);border:1px solid var(--warnline);font-size:13px;color:var(--warntx);line-height:1.5;text-align:justify;hyphens:auto}
 .passo{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--soft2)}
@@ -61,7 +61,7 @@
   <p style="margin-bottom:4px">Outros textos a cobrir, como nome de pessoa ou número de processo:</p>
   <textarea id="t-extra" rows="2" placeholder="Maria Fulana de Tal; Processo 1234/2026"></textarea>
   <p class="dica" style="margin:6px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute);text-align:justify;hyphens:auto"><b>Como preencher:</b> digite o texto como aparece no documento (maiúsculas e minúsculas não importam; acentos, sim). Para procurar <b>vários</b>, separe com <b>ponto e vírgula</b> ou coloque um por linha. Exemplo: <i>Maria Fulana de Tal; Processo 1234/2026</i>. Pode ser uma frase, mas ela só é achada se estiver inteira na mesma linha do documento; se não achar, procure partes menores (por exemplo, só o sobrenome).</p>
-  <p class="dica" style="margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute);text-align:justify;hyphens:auto"><b>Tarja à mão:</b> na pré-visualização ao lado, <b>arraste o mouse (ou o dedo) sobre a página</b> para cobrir uma área, como uma assinatura, um nome ou um trecho de imagem. Para desfazer, use <b>Desfazer a última</b> (ou Ctrl+Z); clique numa tarja já desenhada para removê-la. Vale para a página que está aberta. <span id="manN">Nenhuma tarja à mão.</span> <button type="button" class="lnk" id="manDes" style="background:none;border:0;padding:0;color:var(--g2);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer" hidden>Desfazer a última</button> <button type="button" class="lnk" id="manLimpa" style="background:none;border:0;padding:0;color:var(--g2);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer" hidden>Limpar todas</button></p>
+  <p class="dica" style="margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute);text-align:justify;hyphens:auto"><b>Tarja à mão:</b> na pré-visualização ao lado, <b>arraste o mouse (ou o dedo) sobre a página</b> para cobrir uma área, como uma assinatura, um nome ou um trecho de imagem. Para desfazer, use <b>Desfazer a última</b> (ou Ctrl+Z); clique numa tarja já desenhada para removê-la. Vale para a página que está aberta. <label class="chk" style="margin:6px 0 0"><input type="checkbox" id="man-all">Aplicar a próxima tarja desenhada em <b>todas as páginas</b> (útil para cabeçalho ou rodapé)</label><span id="manN">Nenhuma tarja à mão.</span> <button type="button" class="lnk" id="manDes" style="background:none;border:0;padding:0;color:var(--g2);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer" hidden>Desfazer a última</button> <button type="button" class="lnk" id="manLimpa" style="background:none;border:0;padding:0;color:var(--g2);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer" hidden>Limpar todas</button></p>
   <div class="opts"><label>Qualidade das páginas tarjadas<select id="t-dpi"><option value="150">150 dpi (menor)</option><option value="200" selected>200 dpi</option><option value="300">300 dpi (melhor)</option></select></label></div>
   <p class="obs" style="margin-top:8px">As páginas com tarja viram imagem (o texto sob a tarja é removido de verdade); as demais ficam como estão. Se o PDF for digitalizado, rode antes o <a href="ocr.html">OCR</a>.</p>
  </div>
@@ -69,10 +69,23 @@
 
 <div class="passo" data-leis="lai25,lai25p1,lgpd6x" data-obs="Nenhum desses artigos exige marca d’água. Ela é uma medida de controle que apoia o dever de controlar acesso e divulgação (LAI, art. 25) e a prestação de contas (LGPD, art. 6º, X). Para informação classificada (reservada, secreta, ultrassecreta) siga a marcação do decreto de regulamentação da LAI aplicável ao órgão.">
  <h3><i>2</i>Marca d’água de controle (opcional)</h3>
- <label class="chk"><input type="checkbox" id="o-marca">Aplicar marca d’água em todas as páginas</label>
+ <label class="chk"><input type="checkbox" id="o-marca">Aplicar marca d’água</label>
  <div class="sub2"><div class="opts">
+  <label>Tipo<select id="m-kind"><option value="text">Texto</option><option value="img">Imagem</option></select></label>
+  <label>Disposição<select id="m-lay"></select></label>
+ </div>
+ <div class="opts" id="m-gt">
   <label>Texto<input type="text" id="m-texto" value="USO RESTRITO" maxlength="60"></label>
-  <label>Intensidade<select id="m-op"><option value="0.15">Suave</option><option value="0.25" selected>Média</option><option value="0.4">Forte</option></select></label>
+  <label>Cor<select id="m-col"><option value="gray">Cinza</option><option value="red">Vermelho</option><option value="blue">Azul</option><option value="black">Preto</option></select></label>
+ </div>
+ <div class="opts" id="m-gi" hidden>
+  <label>Imagem (PNG com fundo transparente, JPG ou WebP)<input type="file" id="m-img" accept="image/*"></label>
+  <span id="m-imgn" style="font-size:12.5px;color:var(--mute)">Nenhuma imagem escolhida.</span>
+ </div>
+ <div class="opts">
+  <label>Tamanho<select id="m-sz"><option value="0.35">Pequeno</option><option value="0.55" selected>Médio</option><option value="0.75">Grande</option></select></label>
+  <label>Intensidade<select id="m-op"><option value="0.15">Suave</option><option value="0.25" selected>Média</option><option value="0.4">Forte</option><option value="0.7">Muito forte</option></select></label>
+  <label>Páginas (vazio = todas)<input type="text" id="m-range" placeholder="ex.: 1-3,5"></label>
  </div></div>
 </div>
 
@@ -102,7 +115,7 @@
  <label class="chk"><input type="checkbox" id="s-edit">Bloquear edição</label></div>
 </div>
 
-<div class="btns"><button class="go" id="go" disabled>Processar e baixar</button><button class="go" id="rec" hidden style="background:transparent;color:var(--g2);border:1px solid var(--g2)">Baixar recibo (.txt)</button><button class="go" id="baixar" hidden>Confirmar e baixar PDF</button></div>
+<div class="btns"><button class="go" id="go" disabled>Processar</button><button class="go" id="rec" hidden style="background:transparent;color:var(--g2);border:1px solid var(--g2)">Baixar recibo (.txt)</button><button class="go" id="baixar" hidden>Baixar o PDF conferido</button></div>
 <div id="vres"></div>
 <div class="sumry" id="fim" hidden></div>
 <div class="status" id="status" role="status" aria-live="polite"></div>
@@ -116,7 +129,7 @@
 
 <div class="fonte" id="fonte"></div>
 </div>
-<script src="comum.js?v=2.6.5"></script>
+<script src="comum.js?v=2.6.6"></script>
 <script>
 shell({titulo:'Documento sigiloso',sub:'Envie o PDF uma vez e aplique tarja, marca d’água, limpeza de metadados, verificação e senha de uma só vez, com a base legal de cada passo.',icon:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/>',wide:true});
 (()=>{
@@ -221,14 +234,32 @@ async function tarjar(buf,O,say){
 }
 
 /* ---------- passo 2: marca d'água de texto ---------- */
-async function marcar(buf,O){
-  const {PDFDocument,StandardFonts,rgb}=PDFLib,doc=await PDFDocument.load(buf,{updateMetadata:false});
-  const font=await doc.embedFont(StandardFonts.HelveticaBold),w1=safeWidth(font,O.mtexto),color=rgb(.4,.4,.4),op=+O.mop;
-  for(const pg of doc.getPages()){
-    const {w:W,h:H}=visualSize(pg),ang=30,size=Math.max(8,Math.min(W*0.28/w1,60));
-    const stamp=(cx0,cy0)=>{const t=ang*Math.PI/180,tw=w1*size,th=size*0.3;
-      drawVisual(pg,cx0-(tw/2*Math.cos(t)-th*Math.sin(t)),cy0-(tw/2*Math.sin(t)+th*Math.cos(t)),O.mtexto,{size,font,color,opacity:op,angle:ang})};
-    for(let r=0;r<5;r++)for(let c=0;c<3;c++)stamp(W*(c+0.5)/3+(r%2?W*0.08:-W*0.08),H*(r+0.5)/5);
+const M_LAY={text:[['diag','Diagonal no centro'],['horiz','Horizontal no centro'],['tile','Repetida na página']],img:[['center','Centralizada'],['tile','Repetida na página'],['corner','Canto inferior direito']]};
+let mImg=null;
+function mKind(){const k=$('m-kind').value;$('m-gt').hidden=k!=='text';$('m-gi').hidden=k!=='img';$('m-lay').innerHTML=M_LAY[k].map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')}
+$('m-kind').addEventListener('change',mKind);mKind();
+$('m-img').addEventListener('change',async()=>{const f=$('m-img').files[0];if(!f)return;
+  try{const bmp=await createImageBitmap(f),k=Math.min(1,2000/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close();
+    const b=await canvasBlob(c,'image/png');freeCanvas(c);mImg=new Uint8Array(await b.arrayBuffer());$('m-imgn').textContent=f.name}
+  catch(e){mImg=null;$('m-imgn').textContent='Não foi possível ler a imagem.'}
+  versao++;final=null;$('baixar').hidden=true;if(srcDoc)pv.refresh()});
+const marcaFalta=O=>O['m-kind']==='img'?(mImg?'':'Escolha a imagem da marca d’água.'):(O.mtexto?'':'Digite o texto da marca d’água.');
+async function marcar(buf,O,idxs){
+  const {PDFDocument,StandardFonts,rgb}=PDFLib,doc=await PDFDocument.load(buf,{updateMetadata:false}),pages=doc.getPages();
+  if(!idxs)idxs=parseRange(O['m-range'],pages.length).map(n=>n-1);
+  const kind=O['m-kind'],lay=O['m-lay'],frac=+O['m-sz'],op=+O.mop;let font,w1,color,img;
+  if(kind==='text'){font=await doc.embedFont(StandardFonts.HelveticaBold);w1=safeWidth(font,O.mtexto);color={gray:rgb(.4,.4,.4),red:rgb(.8,.1,.1),blue:rgb(.1,.25,.8),black:rgb(0,0,0)}[O['m-col']]}
+  else img=await doc.embedPng(mImg);
+  for(const i of idxs){const pg=pages[i],{w:W,h:H}=visualSize(pg);
+    if(kind==='text'){
+      const stamp=(cx,cy,size,ang)=>{const t=ang*Math.PI/180,tw=w1*size,th=size*0.3;drawVisual(pg,cx-(tw/2*Math.cos(t)-th*Math.sin(t)),cy-(tw/2*Math.sin(t)+th*Math.cos(t)),O.mtexto,{size,font,color,opacity:op,angle:ang})};
+      if(lay==='tile'){const size=Math.max(8,Math.min(W*0.28/w1,60));for(let r=0;r<5;r++)for(let c=0;c<3;c++)stamp(W*(c+0.5)/3+(r%2?W*0.08:-W*0.08),H*(r+0.5)/5,size,30)}
+      else if(lay==='horiz')stamp(W/2,H/2,Math.max(8,Math.min(W*frac/w1,300)),0);
+      else stamp(W/2,H/2,Math.max(8,Math.min(Math.hypot(W,H)*frac/w1,300)),Math.atan2(H,W)*180/Math.PI);
+    }else{const ar=img.height/img.width,put=(cx,cy,wi)=>{wi=Math.min(wi,H*0.9/ar);drawVisualImage(pg,img,cx-wi/2,cy-wi*ar/2,wi,wi*ar,{opacity:op})};
+      if(lay==='tile'){const wi=W*frac*0.4;for(let r=0;r<4;r++)for(let c=0;c<3;c++)put(W*(c+0.5)/3+(r%2?W*0.06:-W*0.06),H*(r+0.5)/4,wi)}
+      else if(lay==='corner'){const wi=Math.min(W*frac*0.5,H*0.4/ar),m=W*0.04;drawVisualImage(pg,img,W-m-wi,m,wi,wi*ar,{opacity:op})}
+      else put(W/2,H/2,W*frac*1.1)}
   }
   return await doc.save();
 }
@@ -302,7 +333,7 @@ const pv=previewPanel($('pv'),{count:()=>pvCount,draw:async(i,box,msg,stale)=>{
     const mp=man.get(i)||[];O.man=mp.length?{0:mp}:{};
     if(O['t-cpf']||O['t-cnpj']||O['t-mail']||O['t-tel']||O.extras.length||mp.length){const r=await tarjar(b,O,()=>{});b=r.bytes;av.push(r.total?plural(r.total,'trecho coberto','trechos cobertos')+' nesta página.':'Nenhum dado dos tipos escolhidos nesta página.')}
     else av.push('Na tarja, marque ao menos um tipo de dado.')}
-  if(O['o-marca']){if(O.mtexto){try{b=await marcar(b,O)}catch(e){av.push(e.message)}}else av.push('Digite o texto da marca d’água.')}
+  if(O['o-marca']){const fl=marcaFalta(O);if(fl)av.push(fl);else{try{const sel=parseRange(O['m-range'],srcDoc.getPageCount());if(sel.includes(i+1))b=await marcar(b,O,[0]);else av.push('Esta página está fora do intervalo da marca d’água.')}catch(e){av.push(e.message)}}}
   msg.textContent=av.join(' ');
   await showPdfBytes(box,b,stale);
   const cv=box.querySelector('canvas');if(cv&&!stale()&&O['o-tarja'])ligarDesenho(cv,i);
@@ -318,12 +349,12 @@ function ligarDesenho(cv,pg){
   cv.onpointerup=e=>{rmBan();if(!ini)return;const f=pos(e),a=ini;ini=null;const r=cv.getBoundingClientRect();
     const x=Math.min(a[0],f[0]),y=Math.min(a[1],f[1]),w=Math.abs(f[0]-a[0]),h=Math.abs(f[1]-a[1]),lista=man.get(pg)||[];
     if(w*r.width<6&&h*r.height<6){const k=lista.findIndex(q=>f[0]>=q.x&&f[0]<=q.x+q.w&&f[1]>=q.y&&f[1]<=q.y+q.h);if(k<0)return;lista.splice(k,1)}
-    else{const r1={x,y,w,h};lista.push(r1);hist.push({pg,r:r1})}
-    man.set(pg,lista);manResumo();pv.refresh()};
+    else{const r1={x,y,w,h};if($('man-all').checked){const reg=[];for(let q=0;q<srcDoc.getPageCount();q++){const l=man.get(q)||[],rq=q===pg?r1:{x,y,w,h};l.push(rq);man.set(q,l);reg.push({pg:q,r:rq})}hist.push({lote:reg})}else{lista.push(r1);hist.push({pg,r:r1})}}
+    man.set(pg,man.get(pg)||lista);manResumo();pv.refresh()};
 }
 $('manLimpa').onclick=()=>{hist.length=0;man.clear();manResumo();if(srcDoc)pv.refresh()};
 const hist=[];
-function desfazer(){const h=hist.pop();if(!h)return;const l=man.get(h.pg)||[];const k=l.lastIndexOf(h.r);if(k>=0)l.splice(k,1);manResumo();pv.refresh()}
+function desfazer(){const h=hist.pop();if(!h)return;for(const e of (h.lote||[h])){const l=man.get(e.pg)||[];const k=l.lastIndexOf(e.r);if(k>=0)l.splice(k,1)}manResumo();pv.refresh()}
 $('manDes').onclick=desfazer;
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test((e.target.tagName||''))){e.preventDefault();desfazer()}});
 let tdeb;
@@ -331,7 +362,7 @@ const aoMudar=e=>{versao++;final=null;$('baixar').hidden=true;
   if(srcDoc&&e.target&&/^(t-|m-|o-tarja$|o-marca$)/.test(e.target.id||'')){clearTimeout(tdeb);tdeb=setTimeout(()=>pv.refresh(),600)}};
 $('o-senha').addEventListener('change',()=>{$('s-box').hidden=!$('o-senha').checked});
 const temEtapa=()=>['o-tarja','o-marca','o-meta','o-senha'].some(id=>$(id).checked);
-const rotulo=()=>{$('go').textContent=temEtapa()?'Processar e baixar PDF':'Só verificar (não altera o arquivo)'};
+const rotulo=()=>{$('go').textContent=temEtapa()?'1. Processar o PDF':'Só verificar (não altera o arquivo)'};
 ['o-tarja','o-marca','o-meta','o-senha'].forEach(id=>$(id).addEventListener('change',rotulo));rotulo();
 
 dropzone($('drop'),{label:'Arraste o PDF aqui',accept:'application/pdf,.pdf',filter:isPdf,erro:'Selecione um arquivo PDF.',onFiles:async([f])=>{
@@ -349,7 +380,7 @@ $('go').onclick=async()=>{
   if(busy||!bytes)return;
   const O=lerOpcoes();
   if(O['o-tarja']&&!(O['t-cpf']||O['t-cnpj']||O['t-mail']||O['t-tel']||O.extras.length||Object.keys(O.man).length)){status('Na tarja, marque ao menos um tipo de dado, digite um texto ou desenhe uma tarja.',true);return}
-  if(O['o-marca']&&!O.mtexto){status('Digite o texto da marca d’água.',true);return}
+  if(O['o-marca']){const fl=marcaFalta(O);if(fl){status(fl,true);return}try{parseRange(O['m-range'],srcDoc.getPageCount())}catch(e){status(e.message,true);return}}
   if(O['o-senha']){
     if(!O['s-1']){status('Digite a senha de proteção.',true);return}
     if(O['s-1']!==O['s-2']){status('As duas senhas não são iguais.',true);return}
@@ -363,7 +394,7 @@ $('go').onclick=async()=>{
     if(O['o-tarja']){const r=await tarjar(cur,O,say);cur=r.bytes;tarjadas=r.pgs;
       const det=Object.entries(r.cont).map(([k,v])=>k+': '+v).join(', ');
       feitos.push(r.total?'Tarja aplicada em '+plural(tarjadas.size,'página','páginas')+' ('+det+').':'Tarja: nenhum dado dos tipos escolhidos foi encontrado no texto.')}
-    if(O['o-marca']){say('Aplicando a marca d’água…',78);cur=await marcar(cur,O);feitos.push('Marca d’água aplicada: “'+O.mtexto+'”.')}
+    if(O['o-marca']){say('Aplicando a marca d’água…',78);cur=await marcar(cur,O);feitos.push(O['m-kind']==='img'?'Marca d’água de imagem aplicada.':'Marca d’água aplicada: “'+O.mtexto+'”.')}
     if(O['o-meta']){say('Limpando os metadados…',82);cur=await limparMeta(cur);feitos.push('Metadados removidos.')}
     const V=await verificar(cur,tarjadas,say);
     let ownerPw='';const preSenha=cur;
@@ -382,7 +413,7 @@ $('go').onclick=async()=>{
     if(versao!==v0)throw new Error('as opções foram alteradas durante o processamento; clique em processar de novo.');
     if(mudou){final={bytes:cur,name:fname+' - sigiloso.pdf'};$('baixar').hidden=false}
     const fim=$('fim');fim.hidden=false;fim.textContent='';
-    fim.append(cx('b',null,mudou?'Pronto ('+fmtSize(cur.length)+'). Confira a verificação e clique em “Confirmar e baixar PDF”.'+(O['o-senha']?' O arquivo baixado terá a senha.':'')+'':'Verificação concluída.'),document.createTextNode(' '+(avisos?'A verificação achou '+plural(avisos,'ponto','pontos')+' de atenção (veja acima). Leia o documento antes de compartilhar.':'Nenhum ponto de atenção automático. Ainda assim, leia o documento antes de compartilhar.')));
+    fim.append(cx('b',null,mudou?'Pronto ('+fmtSize(cur.length)+'). Confira a verificação abaixo. Se estiver tudo certo, clique em “Baixar o PDF conferido”; se esqueceu algo, mude as opções e processe de novo (o botão de baixar some até lá).'+(O['o-senha']?' O arquivo baixado terá a senha.':'')+'':'Verificação concluída.'),document.createTextNode(' '+(avisos?'A verificação achou '+plural(avisos,'ponto','pontos')+' de atenção (veja acima). Leia o documento antes de compartilhar.':'Nenhum ponto de atenção automático. Ainda assim, leia o documento antes de compartilhar.')));
     if(O['o-senha']&&(O['s-print']||O['s-copy']||O['s-edit']))fim.append(document.createElement('br'),document.createTextNode(O['s-own']?'Restrições aplicadas; a senha de proprietário é a que você digitou.':'Senha de proprietário (para alterar as restrições depois; anote agora): '+ownerPw));
     if(O['o-rec']){$('rec').hidden=false}
     progress(100);status(mudou?'Pronto! Confira a verificação e confirme o download.':'Verificação concluída.');

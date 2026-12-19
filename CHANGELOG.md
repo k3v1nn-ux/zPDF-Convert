@@ -2,6 +2,10 @@
 
 Versionamento: `MAIOR.MENOR.CORREÇÃO`. Correção = ajuste/bug; Menor = funcionalidade nova; Maior = mudança que quebra o uso.
 
+## 2.6.6
+
+Documento sigiloso: marca d'água completa (texto ou **imagem**, cor, disposição, tamanho, intensidade e intervalo de páginas, como na ferramenta própria); tarja desenhada pode valer para **todas as páginas**; fluxo mais claro ("1. Processar o PDF" e depois "Baixar o PDF conferido", com instrução para refazer se esqueceu algo).
+
 ## 2.6.5
 
 Base de apoio: a LAI vem antes da LGPD e há uma nova seção **Graus de sigilo** (o que Reservado, Secreto e Ultrassecreto exigem). Página inicial: cartões na ordem de implantação.
