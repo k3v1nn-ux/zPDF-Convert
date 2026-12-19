@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Documento sigiloso</title>
-<link rel="stylesheet" href="comum.css?v=2.7.3">
+<link rel="stylesheet" href="comum.css?v=2.7.4">
 <style>
 .aviso{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--warnbg);border:1px solid var(--warnline);font-size:13px;color:var(--warntx);line-height:1.5;text-align:justify;hyphens:auto}
 .passo{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--soft2)}
@@ -142,7 +142,7 @@
 
 <div class="fonte" id="fonte"></div>
 </div>
-<script src="comum.js?v=2.7.3"></script>
+<script src="comum.js?v=2.7.4"></script>
 <script>
 shell({titulo:'Documento sigiloso',sub:'Envie o PDF uma vez e aplique tarja, marca d’água, limpeza de metadados, verificação e senha de uma só vez, com a base legal de cada passo.',icon:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/>',wide:true});
 (()=>{
@@ -291,15 +291,14 @@ async function lerOrigem(by){
     d.destroy();origem=o;
     const gs=Object.entries(o.graus).map(([g,n])=>g+' em '+n+' de '+o.total+' páginas'),l=[];
     if(gs.length)l.push('grau '+gs.join('; '));if(o.pag)l.push('paginação “Página X de Y” em '+o.pag+' de '+o.total);if(o.dc)l.push('Documento Controlado (DC) em '+o.dc+' de '+o.total);
-    box.textContent=l.length?'O que o arquivo enviado já traz no texto: '+l.join('; ')+'. Confira: pode ser só uma palavra no corpo do texto. Se for PDF digitalizado (imagem), nada é lido; rode o OCR antes.':'O arquivo enviado não traz, no texto, grau de sigilo, paginação “Página X de Y” nem marca de Documento Controlado. (Se for PDF digitalizado, nada é lido; rode o OCR antes.)';
+    const sat=['R','S','U'].filter(k=>!faltasCat({},k).length).map(k=>CAT[k].n);
+    box.textContent=l.length?'O que o arquivo enviado já traz no texto: '+l.join('; ')+'. '+(sat.length?'Isso já atende a classificação '+sat.join(' e ')+' (no que a ferramenta confere).':'Isso, sozinho, não completa nenhuma classificação.')+' Confira: pode ser só uma palavra no corpo do texto. Se for PDF digitalizado (imagem), nada é lido; rode o OCR antes.':'O arquivo enviado não traz, no texto, grau de sigilo, paginação “Página X de Y” nem marca de Documento Controlado. (Se for PDF digitalizado, nada é lido; rode o OCR antes.)';
     box.hidden=false}
   catch(e){origem=null}
   catAtual=null;atualizaCat()}
 let origem=null; // o que o PDF enviado já traz no texto: {total,graus:{RESERVADO:n,...},pag:n,dc:n}
 const tem=k=>!!origem&&origem.total>0&&origem[k]===origem.total, temGr=g=>!!origem&&origem.total>0&&origem.graus[g]===origem.total;
 function faltasCat(O,c){const f=[],n=CAT[c].n;
-  const outros=origem?Object.keys(origem.graus).filter(g=>g!==n&&origem.graus[g]>0):[];
-  if(outros.length)f.push('o texto do arquivo enviado já traz o grau '+outros.join(' e ')+' (divergente de '+n+')');
   if(!(O['o-grau']&&O['g-grau']===n)&&!temGr(n))f.push(O['o-grau']?'o grau marcado é '+O['g-grau']+', e não '+n:'o grau '+n+' não está marcado no cabeçalho e no rodapé de todas as páginas (nem a marcação está ligada)');
   if(!O['o-pag']&&!tem('pag'))f.push('falta a paginação “Página X de Y”');
   if(c!=='R'&&!(O['o-dc']&&(O['g-dc']||'').trim())&&!tem('dc'))f.push(O['o-dc']?'falta o número de controle do DC':'falta a marca de Documento Controlado (DC)');
@@ -311,7 +310,7 @@ function checklistCat(O){const out=[],ok=c=>!faltasCat(O,c).length,ks=['R','S','
   }else{const sat=ks.filter(ok);
     out.push(sat.length?{t:'ok',x:'Atende a categoria '+sat.map(k=>CAT[k].n).join(' e ')+' (pelo que a ferramenta cumpre).'}:{t:'wn',x:'Não atende nenhuma categoria de sigilo (Reservado, Secreto ou Ultrassecreto).'});
     ks.filter(k=>!sat.includes(k)).forEach(k=>out.push({t:'in',x:CAT[k].n+': não atende, porque '+faltasCat(O,k).join('; ')+'.'}))}
-  if(origem){const d=[];if(O['o-grau']&&temGr(O['g-grau']))d.push('o grau');if(O['o-pag']&&tem('pag'))d.push('a paginação');if(O['o-dc']&&tem('dc'))d.push('o DC');if(d.length)out.push({t:'in',x:'O arquivo enviado já trazia '+d.join(', ')+' no texto; a marca foi aplicada de novo e pode ficar repetida. Confira o resultado.'})}
+  if(origem){const d=[];if(O['o-grau']&&temGr(O['g-grau']))d.push('o grau');if(O['o-pag']&&tem('pag'))d.push('a paginação');if(O['o-dc']&&tem('dc'))d.push('o DC');if(d.length)out.push({t:'in',x:'O arquivo enviado já trazia '+d.join(', ')+' no texto; a marca foi aplicada de novo e pode ficar repetida. Confira o resultado.'});const ou=Object.keys(origem.graus).filter(g=>origem.graus[g]>0&&(O['o-grau']?g!==O['g-grau']:false));if(ou.length)out.push({t:'in',x:'O texto do arquivo enviado já trazia o grau '+ou.join(' e ')+', diferente do grau marcado agora ('+O['g-grau']+'). Confira.'})}
   const alvo=catAtual||(['R','S','U'].find(ok));
   if(alvo)out.push({t:'in',x:'Fora da ferramenta, para o grau '+CAT[alvo].n+' (confira antes de enviar): '+CAT[alvo].ext.join('; ')+'. Resumo do guia do kit; confira as normas oficiais.'});
   return out}
@@ -327,7 +326,8 @@ function aplicaPreset(c){catAtual=c||null;
 document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>aplicaPreset(b.dataset.c));
 ['o-grau','g-grau','o-pag','o-dc','g-dc'].forEach(id=>$(id).addEventListener('change',e=>{
   if(catAtual){const O=lerOpcoes(),f=faltasCat(O,catAtual),soNum=f.length===1&&/número de controle/.test(f[0])&&id!=='g-dc';
-    if(f.length&&!soNum){const n=CAT[catAtual].n;catAtual=null;avisoCat('O arquivo deixou de pertencer à categoria '+n+', porque '+f.join('; ')+'.')}}
+    if(f.length&&!soNum){const n=CAT[catAtual].n,sat=['R','S','U'].filter(k=>!faltasCat(O,k).length).map(k=>CAT[k].n);catAtual=null;
+      avisoCat('O arquivo deixou de atender aos requisitos da classificação '+n+', porque '+f.join('; ')+'. '+(sat.length?'Atualmente ele atende a classificação '+sat.join(' e ')+'.':'Atualmente ele não atende nenhuma classificação.'))}}
   atualizaCat()}));
 $('g-dc').addEventListener('input',atualizaCat);
 async function marcarGrau(buf,O,pos){
