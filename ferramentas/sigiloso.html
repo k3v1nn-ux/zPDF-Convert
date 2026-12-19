@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Documento sigiloso</title>
-<link rel="stylesheet" href="comum.css?v=2.7.6">
+<link rel="stylesheet" href="comum.css?v=2.7.7">
 <style>
 .aviso{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--warnbg);border:1px solid var(--warnline);font-size:13px;color:var(--warntx);line-height:1.5;text-align:justify;hyphens:auto}
 .passo{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--soft2)}
@@ -142,7 +142,7 @@
 
 <div class="fonte" id="fonte"></div>
 </div>
-<script src="comum.js?v=2.7.6"></script>
+<script src="comum.js?v=2.7.7"></script>
 <script>
 shell({titulo:'Documento sigiloso',sub:'Envie o PDF uma vez e aplique tarja, marca d’água, limpeza de metadados, verificação e senha de uma só vez, com a base legal de cada passo.',icon:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/>',wide:true});
 (()=>{
@@ -285,14 +285,14 @@ let catAtual=null;
 async function lerOrigem(by){
   origem=null;const box=$('origem');box.hidden=true;
   try{const d=await openPdf(by.buffer.slice(by.byteOffset,by.byteOffset+by.byteLength)),o={total:d.numPages,graus:{},pag:0,dc:0},re=[['ULTRASSECRETO',/\bULTRASSECRETO\b|\bULTRA-SECRETO\b/],['SECRETO',/\bSECRETO\b/],['RESERVADO',/\bRESERVADO\b/]];
-    for(let k=1;k<=d.numPages;k++){const p=await d.getPage(k),t=(await p.getTextContent()).items.map(i=>i.str).join(' ');p.cleanup();
-      re.forEach(([g,r])=>{if(r.test(t))o.graus[g]=(o.graus[g]||0)+1});
-      if(/P[áa]gina\s+\d+\s+de\s+\d+/i.test(t))o.pag++;if(/DOCUMENTO CONTROLADO|\(DC\)/i.test(t))o.dc++}
+    for(let k=1;k<=d.numPages;k++){const p=await d.getPage(k),H=p.getViewport({scale:1}).height,its=(await p.getTextContent()).items;p.cleanup();const t=its.map(i=>i.str).join(' '),bd=its.filter(i=>i.transform&&(i.transform[5]>H*0.88||i.transform[5]<H*0.12)).map(i=>i.str).join(' '); // grau e paginação só contam no cabeçalho ou rodapé
+      re.forEach(([g,r])=>{if(r.test(bd))o.graus[g]=(o.graus[g]||0)+1});
+      if(/P[áa]gina\s+\d+\s+de\s+\d+/i.test(bd))o.pag++;if(/DOCUMENTO CONTROLADO/.test(t))o.dc++}
     d.destroy();origem=o;
     const gs=Object.entries(o.graus).map(([g,n])=>g+' em '+n+' de '+o.total+' páginas'),l=[];
     if(gs.length)l.push('grau '+gs.join('; '));if(o.pag)l.push('paginação “Página X de Y” em '+o.pag+' de '+o.total);if(o.dc)l.push('Documento Controlado (DC) em '+o.dc+' de '+o.total);
     const sat=['R','S','U'].filter(k=>!faltasCat({},k).length).map(k=>CAT[k].n);
-    box.textContent=l.length?'O que o arquivo enviado já traz no texto: '+l.join('; ')+'. '+(sat.length?'Isso já atende a classificação '+sat.join(' e ')+' (no que a ferramenta confere).':'Isso, sozinho, não completa nenhuma classificação.')+' Confira: pode ser só uma palavra no corpo do texto. Se for PDF digitalizado (imagem), nada é lido; rode o OCR antes.':'O arquivo enviado não traz, no texto, grau de sigilo, paginação “Página X de Y” nem marca de Documento Controlado. (Se for PDF digitalizado, nada é lido; rode o OCR antes.)';
+    box.textContent=l.length?'O que o arquivo enviado já traz no texto: '+l.join('; ')+'. '+(sat.length?'Isso já atende a classificação '+sat.join(' e ')+' (no que a ferramenta confere).':'Isso, sozinho, não completa nenhuma classificação.')+' Só contam o grau e a paginação no cabeçalho ou no rodapé das páginas. Se for PDF digitalizado (imagem), nada é lido; rode o OCR antes.':'O arquivo enviado não traz, no texto, grau de sigilo, paginação “Página X de Y” nem marca de Documento Controlado. (Se for PDF digitalizado, nada é lido; rode o OCR antes.)';
     box.hidden=false}
   catch(e){origem=null}
   catAtual=null;atualizaCat()}
