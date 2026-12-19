@@ -2,6 +2,10 @@
 
 Versionamento: `MAIOR.MENOR.CORREÇÃO`. Correção = ajuste/bug; Menor = funcionalidade nova; Maior = mudança que quebra o uso.
 
+## 2.7.1
+
+Documento sigiloso: ao enviar o PDF, a ferramenta lê o texto e informa o que o arquivo **já traz** (grau de sigilo, paginação "Página X de Y", Documento Controlado). O que já consta conta para a categoria, os modelos por grau não repetem marcas existentes e a verificação final avisa sobre graus divergentes ou marcas repetidas.
+
 ## 2.7.0
 
 Documento sigiloso: **modelos prontos por grau de sigilo** (Reservado, Secreto, Ultrassecreto), com base no guia do kit. Um clique marca o grau em caixa alta no cabeçalho e no rodapé, a paginação "Página X de Y" e, no Secreto e no Ultrassecreto, a marca diagonal de Documento Controlado (DC) com número de controle. Se alguma opção for desmarcada, um aviso informa que o arquivo deixou de pertencer ao grau e por quê. A verificação final mostra se o arquivo atende alguma categoria, qual não atende e o motivo, e lembra o que precisa ser feito fora da ferramenta (TCI, capa, credencial, envio). Não gera documentos como TCI ou capa.

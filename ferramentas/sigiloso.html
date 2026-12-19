@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Documento sigiloso</title>
-<link rel="stylesheet" href="comum.css?v=2.7.0">
+<link rel="stylesheet" href="comum.css?v=2.7.1">
 <style>
 .aviso{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--warnbg);border:1px solid var(--warnline);font-size:13px;color:var(--warntx);line-height:1.5;text-align:justify;hyphens:auto}
 .passo{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--soft2)}
@@ -54,6 +54,7 @@
  <h3><i>G</i>Grau de sigilo (modelos prontos, opcional)</h3>
  <p style="margin:0 0 8px">Clique em um grau para já deixar marcado tudo o que a ferramenta cumpre para ele. Se você desmarcar algo depois, o aviso diz que o arquivo deixou de pertencer ao grau, e a verificação final mostra o que falta.</p>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button type="button" class="preset" data-c="R" style="background:transparent;color:var(--g2);border:1px solid var(--g2);border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer">Reservado</button><button type="button" class="preset" data-c="S" style="background:transparent;color:var(--g2);border:1px solid var(--g2);border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer">Secreto</button><button type="button" class="preset" data-c="U" style="background:transparent;color:var(--g2);border:1px solid var(--g2);border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer">Ultrassecreto</button><button type="button" class="preset" data-c="" style="background:transparent;color:var(--g2);border:1px solid var(--g2);border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer">Sem grau</button></div>
+ <div class="info" id="origem" style="display:block;margin-bottom:8px" hidden></div>
  <div class="info" id="catinfo" style="display:block;margin-bottom:8px">Nenhum grau escolhido.</div>
  <label class="chk"><input type="checkbox" id="o-grau">Marcar o grau em caixa alta no cabeçalho e no rodapé de todas as páginas</label>
  <div class="sub2"><div class="opts"><label>Grau<select id="g-grau"><option>RESERVADO</option><option>SECRETO</option><option>ULTRASSECRETO</option></select></label></div></div>
@@ -141,7 +142,7 @@
 
 <div class="fonte" id="fonte"></div>
 </div>
-<script src="comum.js?v=2.7.0"></script>
+<script src="comum.js?v=2.7.1"></script>
 <script>
 shell({titulo:'Documento sigiloso',sub:'Envie o PDF uma vez e aplique tarja, marca d’água, limpeza de metadados, verificação e senha de uma só vez, com a base legal de cada passo.',icon:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/>',wide:true});
 (()=>{
@@ -281,11 +282,27 @@ const CAT={R:{n:'RESERVADO',ext:['Termo de Classificação de Informação (TCI)
  S:{n:'SECRETO',ext:['TCI com CIDIC, anexo ao documento','capa com o grau de sigilo e termo SECRETO','Credencial de Segurança para quem acessar','controle de custódia do Documento Controlado','envelope duplo, sem menção de sigilo no externo']},
  U:{n:'ULTRASSECRETO',ext:['TCI com CIDIC, anexo ao documento','capa com o grau de sigilo e termo ULTRASSECRETO','Credencial de Segurança para quem acessar','controle de custódia do Documento Controlado','proibido enviar pelos Correios (só entrega pessoal ou canal criptografado homologado)']}};
 let catAtual=null;
-function faltasCat(O,c){const f=[];
-  if(!O['o-grau'])f.push('a marcação do grau no cabeçalho e no rodapé de todas as páginas está desligada');
-  else if(O['g-grau']!==CAT[c].n)f.push('o grau marcado é '+O['g-grau']+', e não '+CAT[c].n);
-  if(!O['o-pag'])f.push('falta a paginação “Página X de Y”');
-  if(c!=='R'){if(!O['o-dc'])f.push('falta a marca de Documento Controlado (DC)');else if(!(O['g-dc']||'').trim())f.push('falta o número de controle do DC')}
+async function lerOrigem(by){
+  origem=null;const box=$('origem');box.hidden=true;
+  try{const d=await openPdf(by.buffer.slice(by.byteOffset,by.byteOffset+by.byteLength)),o={total:d.numPages,graus:{},pag:0,dc:0},re=[['ULTRASSECRETO',/\bULTRASSECRETO\b|\bULTRA-SECRETO\b/],['SECRETO',/\bSECRETO\b/],['RESERVADO',/\bRESERVADO\b/]];
+    for(let k=1;k<=d.numPages;k++){const p=await d.getPage(k),t=(await p.getTextContent()).items.map(i=>i.str).join(' ');p.cleanup();
+      re.forEach(([g,r])=>{if(r.test(t))o.graus[g]=(o.graus[g]||0)+1});
+      if(/P[áa]gina\s+\d+\s+de\s+\d+/i.test(t))o.pag++;if(/DOCUMENTO CONTROLADO|\(DC\)/i.test(t))o.dc++}
+    d.destroy();origem=o;
+    const gs=Object.entries(o.graus).map(([g,n])=>g+' em '+n+' de '+o.total+' páginas'),l=[];
+    if(gs.length)l.push('grau '+gs.join('; '));if(o.pag)l.push('paginação “Página X de Y” em '+o.pag+' de '+o.total);if(o.dc)l.push('Documento Controlado (DC) em '+o.dc+' de '+o.total);
+    box.textContent=l.length?'O que o arquivo enviado já traz no texto: '+l.join('; ')+'. Confira: pode ser só uma palavra no corpo do texto. Se for PDF digitalizado (imagem), nada é lido; rode o OCR antes.':'O arquivo enviado não traz, no texto, grau de sigilo, paginação “Página X de Y” nem marca de Documento Controlado. (Se for PDF digitalizado, nada é lido; rode o OCR antes.)';
+    box.hidden=false}
+  catch(e){origem=null}
+  catAtual=null;atualizaCat()}
+let origem=null; // o que o PDF enviado já traz no texto: {total,graus:{RESERVADO:n,...},pag:n,dc:n}
+const tem=k=>!!origem&&origem.total>0&&origem[k]===origem.total, temGr=g=>!!origem&&origem.total>0&&origem.graus[g]===origem.total;
+function faltasCat(O,c){const f=[],n=CAT[c].n;
+  const outros=origem?Object.keys(origem.graus).filter(g=>g!==n&&origem.graus[g]>0):[];
+  if(outros.length)f.push('o texto do arquivo enviado já traz o grau '+outros.join(' e ')+' (divergente de '+n+')');
+  if(!(O['o-grau']&&O['g-grau']===n)&&!temGr(n))f.push(O['o-grau']?'o grau marcado é '+O['g-grau']+', e não '+n:'o grau '+n+' não está marcado no cabeçalho e no rodapé de todas as páginas (nem a marcação está ligada)');
+  if(!O['o-pag']&&!tem('pag'))f.push('falta a paginação “Página X de Y”');
+  if(c!=='R'&&!(O['o-dc']&&(O['g-dc']||'').trim())&&!tem('dc'))f.push(O['o-dc']?'falta o número de controle do DC':'falta a marca de Documento Controlado (DC)');
   return f}
 function checklistCat(O){const out=[],ok=c=>!faltasCat(O,c).length,ks=['R','S','U'];
   if(catAtual){const f=faltasCat(O,catAtual),n=CAT[catAtual].n;
@@ -294,6 +311,7 @@ function checklistCat(O){const out=[],ok=c=>!faltasCat(O,c).length,ks=['R','S','
   }else{const sat=ks.filter(ok);
     out.push(sat.length?{t:'ok',x:'Atende a categoria '+sat.map(k=>CAT[k].n).join(' e ')+' (pelo que a ferramenta cumpre).'}:{t:'wn',x:'Não atende nenhuma categoria de sigilo (Reservado, Secreto ou Ultrassecreto).'});
     ks.filter(k=>!sat.includes(k)).forEach(k=>out.push({t:'in',x:CAT[k].n+': não atende, porque '+faltasCat(O,k).join('; ')+'.'}))}
+  if(origem){const d=[];if(O['o-grau']&&temGr(O['g-grau']))d.push('o grau');if(O['o-pag']&&tem('pag'))d.push('a paginação');if(O['o-dc']&&tem('dc'))d.push('o DC');if(d.length)out.push({t:'in',x:'O arquivo enviado já trazia '+d.join(', ')+' no texto; a marca foi aplicada de novo e pode ficar repetida. Confira o resultado.'})}
   const alvo=catAtual||(['R','S','U'].find(ok));
   if(alvo)out.push({t:'in',x:'Fora da ferramenta, para o grau '+CAT[alvo].n+' (confira antes de enviar): '+CAT[alvo].ext.join('; ')+'. Resumo do guia do kit; confira as normas oficiais.'});
   return out}
@@ -303,7 +321,7 @@ function atualizaCat(){const O=lerOpcoes(),b=$('catinfo');
 function avisoCat(txt){let d=$('catpop');if(!d){d=document.createElement('dialog');d.id='catpop';d.style.cssText='max-width:480px;border:1px solid var(--line,#ccc);border-radius:14px;padding:18px';d.innerHTML='<b style="display:block;margin-bottom:8px">Atenção</b><p id="catpt" style="margin:0 0 14px;line-height:1.5"></p><button type="button" class="go" id="catok">Entendi</button>';document.body.append(d);d.querySelector('#catok').onclick=()=>d.close()}
   $('catpt').textContent=txt;d.showModal()}
 function aplicaPreset(c){catAtual=c||null;
-  if(c){$('o-grau').checked=true;$('g-grau').value=CAT[c].n;$('o-pag').checked=true;$('o-dc').checked=c!=='R';if(c!=='R'&&!$('g-dc').value.trim())$('g-dc').focus()}
+  if(c){$('g-grau').value=CAT[c].n;$('o-grau').checked=!temGr(CAT[c].n);$('o-pag').checked=!tem('pag');$('o-dc').checked=c!=='R'&&!tem('dc');if($('o-dc').checked&&!$('g-dc').value.trim())$('g-dc').focus()}
   else{$('o-grau').checked=false;$('o-pag').checked=false;$('o-dc').checked=false}
   versao++;final=null;$('baixar').hidden=true;rotulo();atualizaCat();if(srcDoc)pv.refresh()}
 document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>aplicaPreset(b.dataset.c));
@@ -432,6 +450,7 @@ dropzone($('drop'),{label:'Arraste o PDF aqui',accept:'application/pdf,.pdf',fil
     if(doc.isEncrypted){bytes=null;throw new Error('o PDF tem senha. Remova a senha na ferramenta “Senha do PDF” antes.')}
     const i=$('info');i.hidden=false;i.textContent=f.name+' · '+plural(doc.getPageCount(),'página','páginas')+' · '+fmtSize(f.size);
     srcDoc=doc;pvCount=doc.getPageCount();document.querySelector('.cols').scrollIntoView({behavior:'smooth',block:'start'});$('pvvazio').hidden=true;$('pvwrap').hidden=false;pv.index=0;pv.now();
+    await lerOrigem(bytes);
     $('go').disabled=false;status('Arquivo carregado. A pré-visualização ao lado muda conforme as opções; depois clique em processar.');
   }catch(e){status('Erro: '+libError(e),true)}finally{busy=false}}});
 
