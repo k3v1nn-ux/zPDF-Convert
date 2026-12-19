@@ -6,6 +6,10 @@ Versionamento: `MAIOR.MENOR.CORREÇÃO`. Correção = ajuste/bug; Menor = funcio
 
 Documento sigiloso: o botão "Sem grau" passou a se chamar "Personalizar".
 
+## 2.7.8
+
+Documento sigiloso: passa de "alpha" para **beta** (aviso na ferramenta e cartão da página inicial).
+
 ## 2.7.7
 
 Documento sigiloso: a leitura do que o PDF enviado já traz ficou mais precisa. O grau e a paginação só contam no cabeçalho ou no rodapé das páginas, e o Documento Controlado só vale em caixa alta. Testado com um PDF real de 3 páginas (guia do kit), que cita os três graus no corpo do texto e antes gerava falsos positivos.
