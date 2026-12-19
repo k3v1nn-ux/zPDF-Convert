@@ -2,6 +2,10 @@
 
 Versionamento: `MAIOR.MENOR.CORREÇÃO`. Correção = ajuste/bug; Menor = funcionalidade nova; Maior = mudança que quebra o uso.
 
+## 2.6.5
+
+Base de apoio: a LAI vem antes da LGPD e há uma nova seção **Graus de sigilo** (o que Reservado, Secreto e Ultrassecreto exigem). Página inicial: cartões na ordem de implantação.
+
 ## 2.6.4
 
 Documento sigiloso: a tarja à mão mostra a área enquanto você arrasta; novo botão **Desfazer a última** (e Ctrl+Z); os campos de senha só aparecem ao marcar a proteção; campo de **senha de proprietário** (opcional, com explicação); requisitos de senha na tela (mínimo de 12 caracteres).
