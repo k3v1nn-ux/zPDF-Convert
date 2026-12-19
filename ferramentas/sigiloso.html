@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Documento sigiloso</title>
-<link rel="stylesheet" href="comum.css?v=2.7.5">
+<link rel="stylesheet" href="comum.css?v=2.7.6">
 <style>
 .aviso{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--warnbg);border:1px solid var(--warnline);font-size:13px;color:var(--warntx);line-height:1.5;text-align:justify;hyphens:auto}
 .passo{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--soft2)}
@@ -142,7 +142,7 @@
 
 <div class="fonte" id="fonte"></div>
 </div>
-<script src="comum.js?v=2.7.5"></script>
+<script src="comum.js?v=2.7.6"></script>
 <script>
 shell({titulo:'Documento sigiloso',sub:'Envie o PDF uma vez e aplique tarja, marca d’água, limpeza de metadados, verificação e senha de uma só vez, com a base legal de cada passo.',icon:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/>',wide:true});
 (()=>{
@@ -320,7 +320,12 @@ function atualizaCat(){const O=lerOpcoes(),b=$('catinfo');
 function avisoCat(txt){let d=$('catpop');if(!d){d=document.createElement('dialog');d.id='catpop';if(!$('catcss')){const st=document.createElement('style');st.id='catcss';st.textContent='#catpop::backdrop{background:rgba(120,50,0,.55)}#catpop{animation:catpulso .5s ease-out}@keyframes catpulso{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}';document.head.append(st)}
   d.style.cssText='max-width:500px;width:calc(100% - 32px);border:4px solid #d97706;border-radius:16px;padding:0;background:#fffbeb;color:#5c3500;box-shadow:0 10px 40px rgba(0,0,0,.45);overflow:hidden';
   d.innerHTML='<div style="background:#d97706;color:#fff;padding:12px 18px;font-size:18px;font-weight:800">⚠ Atenção: a classificação mudou</div><div style="padding:16px 18px"><p id="catpt" style="margin:0 0 16px;line-height:1.55;font-size:15px;font-weight:600"></p><button type="button" class="go" id="catok" style="background:#d97706;border-color:#d97706">Entendi</button></div>';document.body.append(d);d.querySelector('#catok').onclick=()=>d.close()}
+  d.querySelector('div').textContent='⚠ Atenção: a classificação mudou';$('catok').textContent='Entendi';$('catok').onclick=()=>d.close();if($('catcancel'))$('catcancel').hidden=true;
   $('catpt').textContent=txt;d.showModal()}
+function confirmaCat(txt){return new Promise(res=>{avisoCat(txt);const d=$('catpop');d.querySelector('b,div').textContent='⚠ Confirmação necessária';
+  const ok=$('catok');ok.textContent='Continuar mesmo assim';let can=$('catcancel');if(!can){can=document.createElement('button');can.type='button';can.id='catcancel';can.className='go';can.style.cssText='margin-left:8px;background:transparent;color:#92400e;border:2px solid #d97706';can.textContent='Cancelar';ok.after(can)}can.hidden=false;
+  const fim=v=>{ok.onclick=()=>d.close();can.hidden=true;d.removeEventListener('close',onc);res(v)};let r=false;const onc=()=>fim(r);d.addEventListener('close',onc);
+  ok.onclick=()=>{r=true;d.close()};can.onclick=()=>{r=false;d.close()}})}
 function aplicaPreset(c){catAtual=c||null;
   if(c){$('g-grau').value=CAT[c].n;$('o-grau').checked=!temGr(CAT[c].n);$('o-pag').checked=!tem('pag');$('o-dc').checked=c!=='R'&&!tem('dc');if($('o-dc').checked&&!$('g-dc').value.trim())$('g-dc').focus()}
   else{$('o-grau').checked=false;$('o-pag').checked=false;$('o-dc').checked=false}
@@ -469,6 +474,8 @@ $('go').onclick=async()=>{
     if(O['s-1'].length<12){status('Use uma senha com pelo menos 12 caracteres.',true);return}
     if(O['s-own']&&(O['s-own'].length<12||O['s-own']===O['s-1'])){status('A senha de proprietário deve ter 12 caracteres ou mais e ser diferente da senha para abrir.',true);return}
   }
+  if(O['o-grau']&&origem){const ou=Object.keys(origem.graus).filter(g=>origem.graus[g]>0&&g!==O['g-grau']);
+    if(ou.length&&!await confirmaCat('O texto do arquivo enviado já traz o grau '+ou.join(' e ')+', e você vai marcar '+O['g-grau']+'. O resultado ficará com dois graus diferentes. Deseja continuar assim mesmo?')){status('Processamento cancelado. Ajuste as opções e processe de novo.');return}}
   busy=true;$('go').disabled=true;$('rec').hidden=true;$('vres').textContent='';$('fim').hidden=true;$('baixar').hidden=true;ultimo=null;final=null;
   const say=(m,p)=>{status(m);progress(p)},v0=versao;
   try{

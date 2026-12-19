@@ -6,6 +6,10 @@ Versionamento: `MAIOR.MENOR.CORREÇÃO`. Correção = ajuste/bug; Menor = funcio
 
 Documento sigiloso: o botão "Sem grau" passou a se chamar "Personalizar".
 
+## 2.7.6
+
+Documento sigiloso: se o PDF enviado já traz um grau de sigilo diferente do que será marcado, a ferramenta pede confirmação antes de processar (Continuar mesmo assim ou Cancelar).
+
 ## 2.7.5
 
 Documento sigiloso: o aviso de mudança de classificação agora aparece em destaque (cabeçalho laranja, fundo da tela escurecido).
