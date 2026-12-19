@@ -2,6 +2,10 @@
 
 Versionamento: `MAIOR.MENOR.CORREÇÃO`. Correção = ajuste/bug; Menor = funcionalidade nova; Maior = mudança que quebra o uso.
 
+## 2.7.0
+
+Documento sigiloso: **modelos prontos por grau de sigilo** (Reservado, Secreto, Ultrassecreto), com base no guia do kit. Um clique marca o grau em caixa alta no cabeçalho e no rodapé, a paginação "Página X de Y" e, no Secreto e no Ultrassecreto, a marca diagonal de Documento Controlado (DC) com número de controle. Se alguma opção for desmarcada, um aviso informa que o arquivo deixou de pertencer ao grau e por quê. A verificação final mostra se o arquivo atende alguma categoria, qual não atende e o motivo, e lembra o que precisa ser feito fora da ferramenta (TCI, capa, credencial, envio). Não gera documentos como TCI ou capa.
+
 ## 2.6.6
 
 Documento sigiloso: marca d'água completa (texto ou **imagem**, cor, disposição, tamanho, intensidade e intervalo de páginas, como na ferramenta própria); tarja desenhada pode valer para **todas as páginas**; fluxo mais claro ("1. Processar o PDF" e depois "Baixar o PDF conferido", com instrução para refazer se esqueceu algo).

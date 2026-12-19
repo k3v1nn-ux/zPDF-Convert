@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Novidades</title>
-<link rel="stylesheet" href="ferramentas/comum.css?v=2.6.6">
+<link rel="stylesheet" href="ferramentas/comum.css?v=2.7.0">
 <style>
 .nv h2{margin:0 0 2px;font-size:22px;letter-spacing:-.01em}
 .nv .meta{color:var(--mute);font-size:13px;margin-bottom:14px}
@@ -31,12 +31,13 @@
 <div id="content">
 <div class="nv" id="nv"></div>
 </div>
-<script src="ferramentas/comum.js?v=2.6.6"></script>
+<script src="ferramentas/comum.js?v=2.7.0"></script>
 <script>
 shell({titulo:'Novidades',sub:'O que mudou em cada versão do Ant4res PDF Convert.',icon:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>'});
 
 // Para registrar uma nova versão: acrescente um item NO INÍCIO da lista. Tipos: add (novo), chg (alterado), fix (corrigido).
 const REL=[
+ {v:'2.7.0',d:'19/12/2026',s:'Documento sigiloso: modelos prontos por grau de sigilo.',i:[['add','Documento sigiloso: modelos prontos para Reservado, Secreto e Ultrassecreto, que marcam o grau no cabeçalho e rodapé, a paginação e, nos dois últimos, o Documento Controlado (DC).'],['add','Aviso quando uma opção desmarcada faz o arquivo deixar de pertencer ao grau escolhido.'],['add','Verificação final indica se o arquivo atende alguma categoria, qual não atende e por quê.']]},
  {v:'2.6.6',d:'19/12/2026',s:'Documento sigiloso com marca d’água de imagem e fluxo mais claro.',i:[['add','Documento sigiloso: marca d’água com imagem, cor, disposição, tamanho e intervalo de páginas, como na ferramenta própria.'],['add','Documento sigiloso: tarja desenhada pode ser aplicada em todas as páginas.'],['chg','Documento sigiloso: botões "Processar" e "Baixar o PDF conferido" com instrução clara para refazer algo antes de baixar.']]},
  {v:'2.6.5',d:'19/12/2026',s:'Base de apoio com graus de sigilo.',i:[['add','Base de apoio: nova seção com o que cada grau de sigilo (Reservado, Secreto e Ultrassecreto) exige.'],['chg','Base de apoio: a LAI aparece antes da LGPD.'],['chg','Página inicial: os cartões seguem a ordem em que as ferramentas foram criadas.']]},
  {v:'2.6.4',d:'19/12/2026',s:'Documento sigiloso: tarja mais fácil e senha mais clara.',i:[['chg','Tarja à mão: a área aparece enquanto você arrasta o mouse.'],['add','Tarja à mão: botão Desfazer a última (ou Ctrl+Z).'],['add','Senha: campo de senha de proprietário (opcional) com explicação, e requisitos de senha (mínimo de 12 caracteres).'],['chg','Senha: os campos só aparecem ao marcar a proteção.']]},
