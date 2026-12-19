@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Documento sigiloso</title>
-<link rel="stylesheet" href="comum.css?v=2.7.8">
+<link rel="stylesheet" href="comum.css?v=2.8.0">
 <style>
 .aviso{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--warnbg);border:1px solid var(--warnline);font-size:13px;color:var(--warntx);line-height:1.5;text-align:justify;hyphens:auto}
 .passo{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--soft2)}
@@ -61,6 +61,10 @@
  <label class="chk"><input type="checkbox" id="o-pag">Numerar as páginas como “Página X de Y”</label>
  <label class="chk"><input type="checkbox" id="o-dc">Marca diagonal “Documento Controlado (DC)” com número de controle (Secreto e Ultrassecreto)</label>
  <div class="sub2"><div class="opts"><label>Número de controle do DC<input type="text" id="g-dc" maxlength="40" placeholder="ex.: 001/2026"></label></div></div>
+ <div class="opts"><label>Hipótese de sigilo (LAI, art. 23)<select id="g-hip"><option value="">Não informada</option><option value="I">Art. 23, I — Defesa e soberania nacionais ou integridade do território</option><option value="II">Art. 23, II — Negociações ou relações internacionais do País</option><option value="III">Art. 23, III — Vida, segurança ou saúde da população</option><option value="IV">Art. 23, IV — Estabilidade financeira, econômica ou monetária do País</option><option value="V">Art. 23, V — Planos ou operações estratégicos das Forças Armadas</option><option value="VI">Art. 23, VI — Pesquisa e desenvolvimento científico ou tecnológico; sistemas, bens, instalações ou áreas de interesse estratégico nacional</option><option value="VII">Art. 23, VII — Segurança de instituições ou de altas autoridades nacionais ou estrangeiras e de seus familiares</option><option value="VIII">Art. 23, VIII — Atividades de inteligência, investigação ou fiscalização em andamento, ligadas à prevenção ou repressão de infrações</option></select></label>
+  <label>Prazo de sigilo (anos)<input type="number" id="g-prazo" min="1" max="25" step="1" placeholder="ex.: 5"></label></div>
+ <p class="dica" id="g-prazo-dica" style="margin:4px 0 8px;font-size:12.5px;line-height:1.5;color:var(--mute);text-align:justify">As hipóteses são um resumo do art. 23 da LAI: confira o texto oficial. Prazo máximo (art. 24, § 1º): Reservado 5 anos, Secreto 15 anos, Ultrassecreto 25 anos, contados da produção. Esses dois dados são registrados na verificação e no recibo; a ferramenta não os grava dentro do PDF.</p>
+ <p class="dica" style="margin:0;font-size:12.5px;line-height:1.5;color:var(--mute);text-align:justify"><b>Observação sobre o TCI:</b> o Termo de Classificação de Informação ainda não faz parte da ferramenta (aguardando o modelo oficial). Preencha o TCI à parte, com a hipótese e o prazo registrados aqui.</p>
 </div>
 
 <div class="passo" data-leis="lai7,lai31,lai31i,lgpd6iii,lgpd5xi,lgpd12" data-obs="A LAI manda entregar a parte não sigilosa “com ocultação da parte sob sigilo” (art. 7º, § 2º), em vez de negar o documento todo. A tarja por rasterização é irreversível, o que ajuda a caracterizar anonimização (art. 5º, XI, e art. 12).">
@@ -142,7 +146,7 @@
 
 <div class="fonte" id="fonte"></div>
 </div>
-<script src="comum.js?v=2.7.8"></script>
+<script src="comum.js?v=2.8.0"></script>
 <script>
 shell({titulo:'Documento sigiloso',sub:'Envie o PDF uma vez e aplique tarja, marca d’água, limpeza de metadados, verificação e senha de uma só vez, com a base legal de cada passo.',icon:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/>',wide:true});
 (()=>{
@@ -303,6 +307,13 @@ function faltasCat(O,c){const f=[],n=CAT[c].n;
   if(!O['o-pag']&&!tem('pag'))f.push('falta a paginação “Página X de Y”');
   if(c!=='R'&&!(O['o-dc']&&(O['g-dc']||'').trim())&&!tem('dc'))f.push(O['o-dc']?'falta o número de controle do DC':'falta a marca de Documento Controlado (DC)');
   return f}
+const MAXANOS={RESERVADO:5,SECRETO:15,ULTRASSECRETO:25};
+function linhasHip(O){const out=[];if(!(catAtual||O['o-grau']))return out;const g=O['g-grau'],mx=MAXANOS[g],hip=O['g-hip'],pz=parseInt(O['g-prazo'],10);
+  out.push(hip?{t:'ok',x:'Hipótese de sigilo registrada: LAI, art. 23, inciso '+hip+'. Ela deve constar na decisão de classificação (art. 28) e no TCI.'}:{t:'wn',x:'Hipótese de sigilo (LAI, art. 23) não informada. A decisão de classificação precisa indicar o fundamento (art. 28).'});
+  if(!pz)out.push({t:'wn',x:'Prazo de sigilo não informado. A decisão de classificação precisa indicar o prazo (art. 28). Máximo para '+g+': '+mx+' anos.'});
+  else out.push(pz>mx?{t:'wn',x:'Prazo de '+pz+' anos excede o máximo de '+mx+' anos para '+g+' (LAI, art. 24, § 1º).'}:{t:'ok',x:'Prazo de sigilo registrado: '+pz+' anos (máximo para '+g+': '+mx+' anos).'});
+  out.push({t:'in',x:'TCI: ainda não incluído na ferramenta (aguarda o modelo oficial). Preencha à parte, com a hipótese e o prazo acima.'});
+  return out}
 function checklistCat(O){const out=[],ok=c=>!faltasCat(O,c).length,ks=['R','S','U'];
   if(catAtual){const f=faltasCat(O,catAtual),n=CAT[catAtual].n;
     out.push(f.length?{t:'wn',x:'Categoria '+n+': NÃO atendida, porque '+f.join('; ')+'.'}:{t:'ok',x:'Categoria '+n+': atendida pelo que a ferramenta cumpre (grau no cabeçalho e rodapé, paginação'+(catAtual!=='R'?', DC nº '+O['g-dc']:'')+').'});
@@ -313,6 +324,7 @@ function checklistCat(O){const out=[],ok=c=>!faltasCat(O,c).length,ks=['R','S','
   if(origem){const d=[];if(O['o-grau']&&temGr(O['g-grau']))d.push('o grau');if(O['o-pag']&&tem('pag'))d.push('a paginação');if(O['o-dc']&&tem('dc'))d.push('o DC');if(d.length)out.push({t:'in',x:'O arquivo enviado já trazia '+d.join(', ')+' no texto; a marca foi aplicada de novo e pode ficar repetida. Confira o resultado.'});const ou=Object.keys(origem.graus).filter(g=>origem.graus[g]>0&&(O['o-grau']?g!==O['g-grau']:false));if(ou.length)out.push({t:'in',x:'O texto do arquivo enviado já trazia o grau '+ou.join(' e ')+', diferente do grau marcado agora ('+O['g-grau']+'). Confira.'})}
   const alvo=catAtual||(['R','S','U'].find(ok));
   if(alvo)out.push({t:'in',x:'Fora da ferramenta, para o grau '+CAT[alvo].n+' (confira antes de enviar): '+CAT[alvo].ext.join('; ')+'. Resumo do guia do kit; confira as normas oficiais.'});
+  out.push(...linhasHip(O));
   return out}
 function atualizaCat(){const O=lerOpcoes(),b=$('catinfo');
   if(catAtual){const f=faltasCat(O,catAtual);b.textContent='Grau escolhido: '+CAT[catAtual].n+(f.length?'. Pendente: '+f.join('; ')+'.':'. Tudo o que a ferramenta cumpre para este grau está marcado.')}
@@ -331,6 +343,7 @@ function aplicaPreset(c){catAtual=c||null;
   else{$('o-grau').checked=false;$('o-pag').checked=false;$('o-dc').checked=false}
   versao++;final=null;$('baixar').hidden=true;rotulo();atualizaCat();if(srcDoc)pv.refresh()}
 document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>aplicaPreset(b.dataset.c));
+$('g-grau').addEventListener('change',()=>{const m=MAXANOS[$('g-grau').value];$('g-prazo').max=m;$('g-prazo').placeholder='até '+m});
 ['o-grau','g-grau','o-pag','o-dc','g-dc'].forEach(id=>$(id).addEventListener('change',e=>{
   if(catAtual){const O=lerOpcoes(),f=faltasCat(O,catAtual),soNum=f.length===1&&/número de controle/.test(f[0])&&id!=='g-dc';
     if(f.length&&!soNum){const n=CAT[catAtual].n,sat=['R','S','U'].filter(k=>!faltasCat(O,k).length).map(k=>CAT[k].n);catAtual=null;
@@ -405,7 +418,7 @@ async function testarSenha(buf,pw){
 const man=new Map();
 let bytes=null,fname='',nomeArq='',busy=false,ultimo=null,final=null,srcDoc=null,pvCount=0,versao=0;
 function lerOpcoes(){
-  const O={};document.querySelectorAll('.passo input[type=checkbox],.passo select,.passo input[type=text],.passo input[type=password]').forEach(e=>{if(e.id)O[e.id]=e.type==='checkbox'?e.checked:e.value});
+  const O={};document.querySelectorAll('.passo input[type=checkbox],.passo select,.passo input[type=text],.passo input[type=number],.passo input[type=password]').forEach(e=>{if(e.id)O[e.id]=e.type==='checkbox'?e.checked:e.value});
   O.mtexto=(O['m-texto']||'').trim();O.mop=O['m-op'];
   O.man=Object.fromEntries([...man].filter(([,a])=>a.length));
   O.extras=$('t-extra').value.split(/[\n;]+/).map(s=>s.trim()).filter(Boolean);return O;

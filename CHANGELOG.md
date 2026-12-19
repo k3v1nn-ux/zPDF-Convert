@@ -6,6 +6,10 @@ Versionamento: `MAIOR.MENOR.CORREÇÃO`. Correção = ajuste/bug; Menor = funcio
 
 Documento sigiloso: o botão "Sem grau" passou a se chamar "Personalizar".
 
+## 2.8.0
+
+Documento sigiloso: menu com as **hipóteses de sigilo** (LAI, art. 23, incisos I a VIII, em resumo) e campo para o **prazo** em anos, com conferência do máximo de cada grau (art. 24, § 1º). Os dois dados aparecem na verificação final e no recibo. Observação na página: o TCI ainda não faz parte da ferramenta (aguarda o modelo oficial). Hipóteses e prazos conferidos com o texto oficial do Planalto (resumo, sem citação literal).
+
 ## 2.7.8
 
 Documento sigiloso: passa de "alpha" para **beta** (aviso na ferramenta e cartão da página inicial).
