@@ -2,6 +2,10 @@
 
 Versionamento: `MAIOR.MENOR.CORREÇÃO`. Correção = ajuste/bug; Menor = funcionalidade nova; Maior = mudança que quebra o uso.
 
+## 2.6.4
+
+Documento sigiloso: a tarja à mão mostra a área enquanto você arrasta; novo botão **Desfazer a última** (e Ctrl+Z); os campos de senha só aparecem ao marcar a proteção; campo de **senha de proprietário** (opcional, com explicação); requisitos de senha na tela (mínimo de 12 caracteres).
+
 ## 2.6.3
 
 Documento sigiloso: o aviso passa a dizer "versão alpha" (em vez de "alfa"), no topo da ferramenta e no cartão da página inicial.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Documento sigiloso</title>
-<link rel="stylesheet" href="comum.css?v=2.6.3">
+<link rel="stylesheet" href="comum.css?v=2.6.4">
 <style>
 .aviso{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--warnbg);border:1px solid var(--warnline);font-size:13px;color:var(--warntx);line-height:1.5;text-align:justify;hyphens:auto}
 .passo{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--soft2)}
@@ -61,7 +61,7 @@
   <p style="margin-bottom:4px">Outros textos a cobrir, como nome de pessoa ou número de processo:</p>
   <textarea id="t-extra" rows="2" placeholder="Maria Fulana de Tal; Processo 1234/2026"></textarea>
   <p class="dica" style="margin:6px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute);text-align:justify;hyphens:auto"><b>Como preencher:</b> digite o texto como aparece no documento (maiúsculas e minúsculas não importam; acentos, sim). Para procurar <b>vários</b>, separe com <b>ponto e vírgula</b> ou coloque um por linha. Exemplo: <i>Maria Fulana de Tal; Processo 1234/2026</i>. Pode ser uma frase, mas ela só é achada se estiver inteira na mesma linha do documento; se não achar, procure partes menores (por exemplo, só o sobrenome).</p>
-  <p class="dica" style="margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute);text-align:justify;hyphens:auto"><b>Tarja à mão:</b> na pré-visualização ao lado, <b>arraste o mouse (ou o dedo) sobre a página</b> para cobrir uma área, como uma assinatura, um nome ou um trecho de imagem. Clique numa tarja já desenhada para removê-la. Vale para a página que está aberta. <span id="manN">Nenhuma tarja à mão.</span> <button type="button" class="lnk" id="manLimpa" style="background:none;border:0;padding:0;color:var(--g2);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer" hidden>Limpar todas</button></p>
+  <p class="dica" style="margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute);text-align:justify;hyphens:auto"><b>Tarja à mão:</b> na pré-visualização ao lado, <b>arraste o mouse (ou o dedo) sobre a página</b> para cobrir uma área, como uma assinatura, um nome ou um trecho de imagem. Para desfazer, use <b>Desfazer a última</b> (ou Ctrl+Z); clique numa tarja já desenhada para removê-la. Vale para a página que está aberta. <span id="manN">Nenhuma tarja à mão.</span> <button type="button" class="lnk" id="manDes" style="background:none;border:0;padding:0;color:var(--g2);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer" hidden>Desfazer a última</button> <button type="button" class="lnk" id="manLimpa" style="background:none;border:0;padding:0;color:var(--g2);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer" hidden>Limpar todas</button></p>
   <div class="opts"><label>Qualidade das páginas tarjadas<select id="t-dpi"><option value="150">150 dpi (menor)</option><option value="200" selected>200 dpi</option><option value="300">300 dpi (melhor)</option></select></label></div>
   <p class="obs" style="margin-top:8px">As páginas com tarja viram imagem (o texto sob a tarja é removido de verdade); as demais ficam como estão. Se o PDF for digitalizado, rode antes o <a href="ocr.html">OCR</a>.</p>
  </div>
@@ -90,10 +90,13 @@
 <div class="passo" data-leis="lgpd46,lgpd6vii,lai25" data-obs="A senha reduz o risco de acesso não autorizado durante o envio e o armazenamento. As restrições de impressão e cópia dependem do leitor de PDF e não são uma garantia absoluta. Envie a senha por um canal diferente do arquivo.">
  <h3><i>5</i>Proteger com senha</h3>
  <label class="chk"><input type="checkbox" id="o-senha">Proteger o PDF final com senha (AES-256)</label>
- <div class="sub2"><div class="opts">
-  <label>Senha<input type="password" id="s-1" autocomplete="new-password"></label>
+ <div class="sub2" id="s-box" hidden><div class="opts">
+  <label>Senha para abrir o PDF<input type="password" id="s-1" autocomplete="new-password"></label>
   <label>Repita a senha<input type="password" id="s-2" autocomplete="new-password"></label>
  </div>
+ <p class="dica" style="margin:6px 0 10px;font-size:12.5px;line-height:1.5;color:var(--mute);text-align:justify"><b>Requisitos:</b> mínimo de <b>12 caracteres</b>; recomenda-se misturar letras maiúsculas e minúsculas, números e símbolos, e não usar nome, data de nascimento ou número de processo. Envie a senha por um canal diferente do usado para enviar o arquivo.</p>
+ <div class="opts"><label>Senha de proprietário (opcional)<input type="password" id="s-own" autocomplete="new-password"></label></div>
+ <p class="dica" style="margin:6px 0 10px;font-size:12.5px;line-height:1.5;color:var(--mute);text-align:justify"><b>Para que serve:</b> a senha para abrir é a que quem recebe digita. A <b>senha de proprietário</b> é a sua chave para alterar depois as restrições de impressão, cópia e edição. Se deixar em branco, será gerada uma senha aleatória, mostrada uma vez ao final (anote). Mínimo de 12 caracteres, se preenchida, e diferente da senha para abrir.</p>
  <label class="chk"><input type="checkbox" id="s-print">Bloquear impressão</label>
  <label class="chk"><input type="checkbox" id="s-copy">Bloquear cópia de texto</label>
  <label class="chk"><input type="checkbox" id="s-edit">Bloquear edição</label></div>
@@ -113,7 +116,7 @@
 
 <div class="fonte" id="fonte"></div>
 </div>
-<script src="comum.js?v=2.6.3"></script>
+<script src="comum.js?v=2.6.4"></script>
 <script>
 shell({titulo:'Documento sigiloso',sub:'Envie o PDF uma vez e aplique tarja, marca d’água, limpeza de metadados, verificação e senha de uma só vez, com a base legal de cada passo.',icon:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/>',wide:true});
 (()=>{
@@ -304,27 +307,35 @@ const pv=previewPanel($('pv'),{count:()=>pvCount,draw:async(i,box,msg,stale)=>{
   await showPdfBytes(box,b,stale);
   const cv=box.querySelector('canvas');if(cv&&!stale()&&O['o-tarja'])ligarDesenho(cv,i);
 }});
-function manResumo(){const n=[...man.values()].reduce((a,b)=>a+b.length,0);$('manN').textContent=n?plural(n,'tarja à mão','tarjas à mão')+' no total.':'Nenhuma tarja à mão.';$('manLimpa').hidden=!n;final=null;$('baixar').hidden=true;versao++}
+function manResumo(){const n=[...man.values()].reduce((a,b)=>a+b.length,0);$('manN').textContent=n?plural(n,'tarja à mão','tarjas à mão')+' no total.':'Nenhuma tarja à mão.';$('manLimpa').hidden=!n;$('manDes').hidden=!n;final=null;$('baixar').hidden=true;versao++}
 function ligarDesenho(cv,pg){
   cv.style.cursor='crosshair';cv.style.touchAction='none';let ini=null;
   const pos=e=>{const r=cv.getBoundingClientRect();return [Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]};
-  cv.onpointerdown=e=>{ini=pos(e);cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);e.preventDefault()};
-  cv.onpointerup=e=>{if(!ini)return;const f=pos(e),a=ini;ini=null;const r=cv.getBoundingClientRect();
+  let ban=null,c0=null;const mkBan=()=>{ban=document.createElement('div');ban.style.cssText='position:fixed;z-index:50;pointer-events:none;background:rgba(0,0,0,.35);border:2px dashed #fff;outline:1px solid #000';document.body.append(ban)};const rmBan=()=>{if(ban){ban.remove();ban=null}};
+  cv.onpointermove=e=>{if(!ini||!ban)return;const x0=Math.min(c0[0],e.clientX),y0=Math.min(c0[1],e.clientY);ban.style.cssText+=';left:'+x0+'px;top:'+y0+'px;width:'+Math.abs(e.clientX-c0[0])+'px;height:'+Math.abs(e.clientY-c0[1])+'px'};
+  cv.onpointercancel=()=>{ini=null;rmBan()};
+  cv.onpointerdown=e=>{rmBan();mkBan();c0=[e.clientX,e.clientY];ini=pos(e);cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);e.preventDefault()};
+  cv.onpointerup=e=>{rmBan();if(!ini)return;const f=pos(e),a=ini;ini=null;const r=cv.getBoundingClientRect();
     const x=Math.min(a[0],f[0]),y=Math.min(a[1],f[1]),w=Math.abs(f[0]-a[0]),h=Math.abs(f[1]-a[1]),lista=man.get(pg)||[];
     if(w*r.width<6&&h*r.height<6){const k=lista.findIndex(q=>f[0]>=q.x&&f[0]<=q.x+q.w&&f[1]>=q.y&&f[1]<=q.y+q.h);if(k<0)return;lista.splice(k,1)}
-    else lista.push({x,y,w,h});
+    else{const r1={x,y,w,h};lista.push(r1);hist.push({pg,r:r1})}
     man.set(pg,lista);manResumo();pv.refresh()};
 }
-$('manLimpa').onclick=()=>{man.clear();manResumo();if(srcDoc)pv.refresh()};
+$('manLimpa').onclick=()=>{hist.length=0;man.clear();manResumo();if(srcDoc)pv.refresh()};
+const hist=[];
+function desfazer(){const h=hist.pop();if(!h)return;const l=man.get(h.pg)||[];const k=l.lastIndexOf(h.r);if(k>=0)l.splice(k,1);manResumo();pv.refresh()}
+$('manDes').onclick=desfazer;
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test((e.target.tagName||''))){e.preventDefault();desfazer()}});
 let tdeb;
 const aoMudar=e=>{versao++;final=null;$('baixar').hidden=true;
   if(srcDoc&&e.target&&/^(t-|m-|o-tarja$|o-marca$)/.test(e.target.id||'')){clearTimeout(tdeb);tdeb=setTimeout(()=>pv.refresh(),600)}};
+$('o-senha').addEventListener('change',()=>{$('s-box').hidden=!$('o-senha').checked});
 const temEtapa=()=>['o-tarja','o-marca','o-meta','o-senha'].some(id=>$(id).checked);
 const rotulo=()=>{$('go').textContent=temEtapa()?'Processar e baixar PDF':'Só verificar (não altera o arquivo)'};
 ['o-tarja','o-marca','o-meta','o-senha'].forEach(id=>$(id).addEventListener('change',rotulo));rotulo();
 
 dropzone($('drop'),{label:'Arraste o PDF aqui',accept:'application/pdf,.pdf',filter:isPdf,erro:'Selecione um arquivo PDF.',onFiles:async([f])=>{
-  if(busy)return;busy=true;progress(null);status('Lendo o PDF…');$('go').disabled=true;$('rec').hidden=true;$('vres').textContent='';$('fim').hidden=true;$('baixar').hidden=true;$('pvwrap').hidden=true;$('pvvazio').hidden=false;srcDoc=null;ultimo=null;final=null;man.clear();manResumo();
+  if(busy)return;busy=true;progress(null);status('Lendo o PDF…');$('go').disabled=true;$('rec').hidden=true;$('vres').textContent='';$('fim').hidden=true;$('baixar').hidden=true;$('pvwrap').hidden=true;$('pvvazio').hidden=false;srcDoc=null;ultimo=null;final=null;man.clear();hist.length=0;manResumo();
   try{await needPdfLib();bytes=new Uint8Array(await f.arrayBuffer());fname=baseName(f.name);nomeArq=f.name;
     const doc=await PDFLib.PDFDocument.load(bytes,{ignoreEncryption:true,updateMetadata:false});
     if(doc.isEncrypted){bytes=null;throw new Error('o PDF tem senha. Remova a senha na ferramenta “Senha do PDF” antes.')}
@@ -342,7 +353,8 @@ $('go').onclick=async()=>{
   if(O['o-senha']){
     if(!O['s-1']){status('Digite a senha de proteção.',true);return}
     if(O['s-1']!==O['s-2']){status('As duas senhas não são iguais.',true);return}
-    if(O['s-1'].length<4){status('Use uma senha com pelo menos 4 caracteres.',true);return}
+    if(O['s-1'].length<12){status('Use uma senha com pelo menos 12 caracteres.',true);return}
+    if(O['s-own']&&(O['s-own'].length<12||O['s-own']===O['s-1'])){status('A senha de proprietário deve ter 12 caracteres ou mais e ser diferente da senha para abrir.',true);return}
   }
   busy=true;$('go').disabled=true;$('rec').hidden=true;$('vres').textContent='';$('fim').hidden=true;$('baixar').hidden=true;ultimo=null;final=null;
   const say=(m,p)=>{status(m);progress(p)},v0=versao;
@@ -358,7 +370,7 @@ $('go').onclick=async()=>{
     if(O['o-senha']){
       say('Protegendo com senha…',92);await needQpdf();
       const fl=[];if(O['s-print'])fl.push('--print=none');if(O['s-copy'])fl.push('--extract=n');if(O['s-edit'])fl.push('--modify=none','--annotate=n','--assemble=n');
-      ownerPw=rnd(20);
+      ownerPw=O['s-own']||rnd(20);
       const out=await qpdfRun(cur,['--encrypt',O['s-1'],ownerPw,'256',...fl,'--','/in.pdf','/out.pdf']);
       const b=out.buffer.slice(out.byteOffset,out.byteOffset+out.byteLength);
       if(!await testarSenha(b,O['s-1']))throw new Error('a conferência da senha falhou; o arquivo não foi baixado.');
@@ -371,7 +383,7 @@ $('go').onclick=async()=>{
     if(mudou){final={bytes:cur,name:fname+' - sigiloso.pdf'};$('baixar').hidden=false}
     const fim=$('fim');fim.hidden=false;fim.textContent='';
     fim.append(cx('b',null,mudou?'Pronto ('+fmtSize(cur.length)+'). Confira a verificação e clique em “Confirmar e baixar PDF”.'+(O['o-senha']?' O arquivo baixado terá a senha.':'')+'':'Verificação concluída.'),document.createTextNode(' '+(avisos?'A verificação achou '+plural(avisos,'ponto','pontos')+' de atenção (veja acima). Leia o documento antes de compartilhar.':'Nenhum ponto de atenção automático. Ainda assim, leia o documento antes de compartilhar.')));
-    if(O['o-senha']&&(O['s-print']||O['s-copy']||O['s-edit']))fim.append(document.createElement('br'),document.createTextNode('Senha de proprietário (para alterar as restrições depois; anote agora): '+ownerPw));
+    if(O['o-senha']&&(O['s-print']||O['s-copy']||O['s-edit']))fim.append(document.createElement('br'),document.createTextNode(O['s-own']?'Restrições aplicadas; a senha de proprietário é a que você digitou.':'Senha de proprietário (para alterar as restrições depois; anote agora): '+ownerPw));
     if(O['o-rec']){$('rec').hidden=false}
     progress(100);status(mudou?'Pronto! Confira a verificação e confirme o download.':'Verificação concluída.');
   }catch(e){status('Erro: '+libError(e),true);progress(null)}finally{busy=false;$('go').disabled=false}
