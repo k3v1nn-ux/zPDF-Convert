@@ -1,5 +1,5 @@
 /* Funções comuns das ferramentas PDF. Tudo roda no navegador; nada é enviado a servidor. */
-const VERSION='2.7.4'; // manter igual à constante de ../index.html
+const VERSION='2.7.5'; // manter igual à constante de ../index.html
 const $=id=>document.getElementById(id);
 
 /* Tema claro/escuro: segue o sistema até a pessoa escolher; a escolha fica salva neste navegador */
