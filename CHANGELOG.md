@@ -6,6 +6,10 @@ Versionamento: `MAIOR.MENOR.CORREÇÃO`. Correção = ajuste/bug; Menor = funcio
 
 Documento sigiloso: o botão "Sem grau" passou a se chamar "Personalizar".
 
+## 2.8.1
+
+Revisão com os decretos (Planalto): o Documento Controlado (DC) é **obrigatório só no Ultrassecreto** (Decreto 7.845/2012, arts. 21 e 22) e opcional nos demais; o guia do kit dizia o contrário para o Secreto. Credencial de segurança vale para todo acesso a informação classificada (art. 18). Base de apoio e lista de itens "fora da ferramenta" atualizadas, com a lista de itens do TCI (Decreto 7.724/2012, art. 31). A verificação passa a dizer "marcações completas/incompletas" (e não "atende a categoria") e lembra que a classificação exige decisão formal e TCI.
+
 ## 2.8.0
 
 Documento sigiloso: menu com as **hipóteses de sigilo** (LAI, art. 23, incisos I a VIII, em resumo) e campo para o **prazo** em anos, com conferência do máximo de cada grau (art. 24, § 1º). Os dois dados aparecem na verificação final e no recibo. Observação na página: o TCI ainda não faz parte da ferramenta (aguarda o modelo oficial). Hipóteses e prazos conferidos com o texto oficial do Planalto (resumo, sem citação literal).

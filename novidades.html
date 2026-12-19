@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Novidades</title>
-<link rel="stylesheet" href="ferramentas/comum.css?v=2.8.0">
+<link rel="stylesheet" href="ferramentas/comum.css?v=2.8.1">
 <style>
 .nv h2{margin:0 0 2px;font-size:22px;letter-spacing:-.01em}
 .nv .meta{color:var(--mute);font-size:13px;margin-bottom:14px}
@@ -31,12 +31,13 @@
 <div id="content">
 <div class="nv" id="nv"></div>
 </div>
-<script src="ferramentas/comum.js?v=2.8.0"></script>
+<script src="ferramentas/comum.js?v=2.8.1"></script>
 <script>
 shell({titulo:'Novidades',sub:'O que mudou em cada versão do Ant4res PDF Convert.',icon:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>'});
 
 // Para registrar uma nova versão: acrescente um item NO INÍCIO da lista. Tipos: add (novo), chg (alterado), fix (corrigido).
 const REL=[
+ {v:'2.8.1',d:'19/12/2026',s:'Regras de marcação conferidas com os decretos.',i:[['fix','Documento sigiloso: o Documento Controlado (DC) passa a ser exigido só no Ultrassecreto; no Secreto é opcional, conforme o Decreto 7.845/2012.'],['chg','Verificação final: usa "marcações completas ou incompletas" e lembra que a classificação depende de decisão formal e TCI.'],['chg','Base de apoio: graus de sigilo e itens do TCI conferidos com os decretos.']]},
  {v:'2.8.0',d:'19/12/2026',s:'Documento sigiloso: hipótese de sigilo e prazo.',i:[['add','Documento sigiloso: menu com as hipóteses de sigilo do art. 23 da LAI e campo de prazo, conferido com o máximo de cada grau.'],['add','Hipótese e prazo aparecem na verificação final e no recibo.']]},
  {v:'2.7.8',d:'19/12/2026',s:'Documento sigiloso agora é beta.',i:[['chg','Documento sigiloso: passou de alpha para beta, já com os principais recursos das ferramentas individuais.']]},
  {v:'2.7.7',d:'19/12/2026',s:'Documento sigiloso: leitura mais precisa do que o PDF já traz.',i:[['fix','Documento sigiloso: palavras como RESERVADO ou SECRETO no corpo do texto não são mais confundidas com a marcação de grau; só contam no cabeçalho ou rodapé.']]},
